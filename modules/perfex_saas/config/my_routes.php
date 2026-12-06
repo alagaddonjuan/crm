@@ -20,6 +20,8 @@ if (perfex_saas_is_tenant()) {
     $route['admin/apps/modules'] = 'perfex_saas/admin/tenant_modules_page';
     $route['admin/apps/modules/(:any)'] = 'perfex_saas/admin/tenant_modules_page/$1';
     $route['admin/apps/modules/(:any)/(:any)/(:any)'] = 'perfex_saas/admin/tenant_modules_page/$1/$2/$3';
+    $route['admin/apps/onboarding'] = 'perfex_saas/admin/onboarding';
+    $route['admin/apps/onboarding/(:any)'] = 'perfex_saas/admin/onboarding/$1';
 
     // Ensure this custom routes is defined if the tenant is identified by request uri segment
     if ($tenant->http_identification_type === PERFEX_SAAS_TENANT_MODE_PATH) {
@@ -81,6 +83,8 @@ if (!perfex_saas_is_tenant()) {
 
     // Client routes
     $route['clients/packages/(:any)/select'] = 'perfex_saas/perfex_saas_client/subscribe/$1';
+    $route['clients/saas_growth'] = 'perfex_saas/saas_growth';
+    $route['clients/saas_growth/(:any)'] = 'perfex_saas/saas_growth/$1';
     $route['clients/my_account'] = 'perfex_saas/perfex_saas_client/my_account';
     $route['clients/my_account/cancel_subscription'] = 'perfex_saas/perfex_saas_client/cancel_saas_subscription';
     $route['clients/my_account/resume_subscription'] = 'perfex_saas/perfex_saas_client/resume_saas_subscription';

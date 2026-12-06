@@ -58,6 +58,7 @@ $view_path = module_dir_path(PERFEX_SAAS_MODULE_NAME, 'views');
 
     <!-- subscription management -->
     <div class="ps-view tw-mt-8" id="subscription" style="display:none;">
+        <?php require(__DIR__ . '/includes/coupon_box.php'); ?>
         <?php require(__DIR__ . '/../packages/list.php'); ?>
     </div>
     <?php endif; ?>

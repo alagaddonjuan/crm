@@ -3,10 +3,12 @@
 <?php
 $CI = &get_instance();
 
+$CI->load->model(PERFEX_SAAS_MODULE_NAME . '/perfex_saas_growth_model');
 $total_packages = $CI->db->count_all_results(perfex_saas_table('packages'));
 $total_companies = $CI->db->count_all_results(perfex_saas_table('companies'));
 $total_subscriptions = $CI->db->where(perfex_saas_column('packageid') . ' >', 0)->count_all_results(db_prefix() . 'invoices');
 $invoices_total = $CI->perfex_saas_model->get_invoices_total([]);
+$growth_analytics = $CI->perfex_saas_growth_model->get_analytics_summary();
 
 $money_icon = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="tw-w-6 tw-h-6 tw-text-neutral-500">
@@ -19,12 +21,16 @@ $money_icon = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 
         <div class="panel-body padding-10">
             <div class="widget-dragger"></div>
 
-            <p class="tw-font-medium tw-flex tw-items-center tw-mb-0 tw-space-x-1.5 rtl:tw-space-x-reverse tw-p-1.5">
-                <?= $money_icon; ?>
-
-                <span class="tw-text-neutral-700">
-                    <?= _l('perfex_saas_dashboard_statistic'); ?>
+            <p class="tw-font-medium tw-flex tw-items-center tw-justify-between tw-mb-0 tw-p-1.5">
+                <span class="tw-flex tw-items-center tw-space-x-1.5 rtl:tw-space-x-reverse">
+                    <?= $money_icon; ?>
+                    <span class="tw-text-neutral-700">
+                        <?= _l('perfex_saas_dashboard_statistic'); ?>
+                    </span>
                 </span>
+                <a href="<?= admin_url(PERFEX_SAAS_ROUTE_NAME . '/analytics'); ?>" class="btn btn-default btn-xs">
+                    <i class="fa fa-chart-line"></i> <?= _l('perfex_saas_q4i_analytics'); ?>
+                </a>
             </p>
 
             <hr class="-tw-mx-3 tw-mt-3 tw-mb-6">
@@ -91,6 +97,26 @@ $money_icon = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 
                                     <span class="tw-ml-1"><?= _l('perfex_saas_total_revenue_paid'); ?></span>
                                 </div>
                                 <span class="tw-font-semibold tw-shrink-0 text-success"><?= app_format_money($invoices_total['paid'], $invoices_total['currency']); ?></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-md-6 tw-mb-2">
+                        <div class="top_stats_wrapper">
+                            <div class="tw-text-neutral-800 mtop5 tw-flex tw-items-center tw-justify-between">
+                                <div class="tw-font-medium tw-inline-flex text-neutral-600 tw-items-center mr-2">
+                                    <i class="fa fa-repeat tw-mr-2"></i> <?= _l('perfex_saas_q4i_mrr'); ?>
+                                </div>
+                                <span class="tw-font-semibold tw-shrink-0 text-primary"><?= app_format_money($growth_analytics['mrr'], $invoices_total['currency']); ?></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-md-6 tw-mb-2">
+                        <div class="top_stats_wrapper">
+                            <div class="tw-text-neutral-800 mtop5 tw-flex tw-items-center tw-justify-between">
+                                <div class="tw-font-medium tw-inline-flex text-neutral-600 tw-items-center mr-2">
+                                    <i class="fa fa-clock tw-mr-2"></i> <?= _l('perfex_saas_q4i_trials'); ?> / <?= _l('perfex_saas_q4i_churn_rate'); ?>
+                                </div>
+                                <span class="tw-font-semibold tw-shrink-0"><?= (int) $growth_analytics['on_trial']; ?> / <?= $growth_analytics['churn_rate']; ?>%</span>
                             </div>
                         </div>
                     </div>

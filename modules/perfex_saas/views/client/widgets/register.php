@@ -40,6 +40,19 @@ $can_use_customdomain = (int)$package->metadata->enable_custom_domain && (int)pe
 
     <!-- package slug -->
     <input type="hidden" value="<?= $package->slug; ?>" name="<?= perfex_saas_route_id_prefix('plan');?>" />
+
+    <?php
+    $capturedRef    = function_exists('perfex_saas_growth_get_captured_referral_code') ? perfex_saas_growth_get_captured_referral_code() : '';
+    $capturedCoupon = isset($CI->session) ? (string) $CI->session->userdata('q4i_saas_coupon_code') : '';
+    ?>
+    <div class="row tw-mt-2">
+        <div class="col-md-6 tw-mb-2">
+            <?= render_input('q4i_coupon_code', _l('perfex_saas_q4i_coupon_optional'), $capturedCoupon, 'text', ['placeholder' => 'e.g. LAUNCH50'], [], 'text-left'); ?>
+        </div>
+        <div class="col-md-6 tw-mb-2">
+            <?= render_input('q4i_referral_code', _l('perfex_saas_q4i_ref_optional'), $capturedRef, 'text', ['placeholder' => 'e.g. Q4IXXXX'], [], 'text-left'); ?>
+        </div>
+    </div>
 </div>
 
 

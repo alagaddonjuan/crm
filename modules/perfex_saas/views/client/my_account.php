@@ -317,6 +317,7 @@ if ($can_customize && $invoice && $invoice->subscription_id && ($invoice->subscr
             </div>
         </div>
         <?= form_close(); ?>
+        <?php require(__DIR__ . '/includes/coupon_box.php'); ?>
     </div>
 </div>
 
