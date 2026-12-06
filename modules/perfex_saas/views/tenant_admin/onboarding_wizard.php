@@ -180,6 +180,10 @@ function q4iSaveOnboardingStep(step, nextStep) {
         if (crtPreset) {
             payload.q4i_crt_preset = crtPreset;
         }
+        var accPreset = $('input[name="q4i_acc_preset_choice"]:checked').val();
+        if (accPreset) {
+            payload.q4i_acc_preset = accPreset;
+        }
     } else if (step === 2) {
         payload.theme_id = $('#q4i_ob_theme').val() || '';
     } else if (step === 3) {
