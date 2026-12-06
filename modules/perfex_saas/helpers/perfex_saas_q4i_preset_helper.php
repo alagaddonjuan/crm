@@ -94,6 +94,7 @@ function perfex_saas_q4i_starter_package_definitions()
         'q4i_restaurant',
         'q4i_lounge',
         'q4i_hotel',
+        'q4i_clinic',
     ]);
 
     return [

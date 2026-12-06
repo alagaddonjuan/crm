@@ -160,6 +160,10 @@ function q4iSaveOnboardingStep(step, nextStep) {
         if (htlPreset) {
             payload.q4i_htl_preset = htlPreset;
         }
+        var clnPreset = $('input[name="q4i_cln_preset_choice"]:checked').val();
+        if (clnPreset) {
+            payload.q4i_cln_preset = clnPreset;
+        }
     } else if (step === 2) {
         payload.theme_id = $('#q4i_ob_theme').val() || '';
     } else if (step === 3) {
