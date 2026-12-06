@@ -1,0 +1,7 @@
+Reporting-MTA: dns; vmi3749806.contaboserver.net
+
+Action: delivered
+Final-Recipient: rfc822;neergiver@gmail.com
+Status: 2.0.0
+Remote-MTA: dns; relay.mailbaby.net
+Diagnostic-Code: smtp; 250 Ok

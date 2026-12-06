@@ -1,0 +1,1463 @@
+{
+	"info": {
+		"_postman_id": "29515829-3958-4ba3-a532-8e559acb2439",
+		"name": "PSB9 Virtual Copy",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "20449645"
+	},
+	"item": [
+		{
+			"name": "CreateStaticVirtualAccount",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJkMWU4M2QyZDAyYjk3MzQ4OWE4Y2Q3MzJiNDQyM2M1NzhhN2QyZTJhYzhhN2RkYWFiNGZlYzZmNzIxNmQzMzNlODg3Nzk0ZDZiMjY4MmRiMGE1MjNmYzI2MWY4Y2VmZWI1ZGUwZWViYzM0NWQ4OTg1MTVhYmEyNjk0Y2VkNzNhNiIsInJvbGUiOiJ6eE1GeEF2c3RDR1BUa1FaaFBQYXV0L3I1SDh6eHF0YUQwdDVHTVErYlFmSWh4Yk1wQXpQRk0rUmlkdGZGYjFRTkNkWWFPdkxMQ1dYbk1oMGg3b01HTVE4MHR6RnRiV0ZQdG1jZE4xUUNrVnNGS041RUI2THNjbDF6M3orSTY2ZytpenlXdHhIcFQydW50bS9HUGk3YnZKVmVyUEZWVHMyVHZjLzc4eXRKTGhZR2FTcTNudllHeFh6VDVSZ0pLd0YwK08vVjJEa09jd1Zad3FFazcxbWJVcHN6ZlNTVzZVMXhiZTAzOUpNaDhua3lMVUZDL3ovU3pYNnpFTmhiTU5uQXV2VEhNaStKTjc1ZkphbXV5UFhCUlVXc1hlckpqU1hFempndGNCYkQ5SUYwNWJobEgrdGNON3MxN2F3MGlPME4yMS84TFNyRFFzbUpROElCQ1ppcFd3MG5rNjFMWktBVjNBendMUjZCcWFDcG5kbU56MHFnMzNiSXRFbG1sVFYiLCJuYmYiOjE2ODgyMjc2MzIsImV4cCI6MTY4ODIzNDgzMiwiaWF0IjoxNjg4MjI3NjMyLCJpc3MiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwiLCJhdWQiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwifQ.3KsoxcQLEKmEYkt2VGWfq7EnrqHCrbydhqz4yg5ydvS3xkXdzBSc5Eo4yd7ZnZ9he7VqXvEv08K7y7Eygm5mYQ"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202307014083659123456103\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 350,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Amaechi Muonagor\",\r\n      \"type\": \"STATIC\"\r\n    }\r\n  },\r\n  \"beneficiarytocredit\": {\r\n    \"accountumber\": \"1100000299\",\r\n    \"bankcode\":\"120001\",\r\n    \"feeamount\":3.75\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+			},
+			"response": [
+				{
+					"name": "CreateStaticVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456100\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Ayinla Azeez\",\r\n      \"type\": \"STATIC\"\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:23:28 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "CreateStaticVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456200\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Ayinla Azeez\",\r\n      \"type\": \"STATIC\"\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:46:31 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "304"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"00\",\n    \"message\": \"Success\",\n    \"transaction\": {\n        \"reference\": \"20230606083659123456200\"\n    },\n    \"order\": {\n        \"amount\": 100,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"EXACT\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Ayinla Azeez\",\n            \"type\": \"STATIC\",\n            \"expiry\": null,\n            \"number\": \"5030000116\",\n            \"bank\": \"9PSB\"\n        }\n    }\n}"
+				},
+				{
+					"name": "CreateStaticVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456200\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Ayinla Azeez\",\r\n      \"type\": \"STATIC\"\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:51:44 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "349"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference number must be unique.\",\n    \"transaction\": {\n        \"reference\": \"20230606083659123456200\"\n    },\n    \"order\": {\n        \"amount\": 100,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"EXACT\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Ayinla Azeez\",\n            \"type\": \"STATIC\",\n            \"expiry\": null,\n            \"number\": null,\n            \"bank\": null\n        }\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "GetAuthenticationToken",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"publickey\": \"\",\r\n  \"privatekey\": \"\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/authenticate"
+			},
+			"response": [
+				{
+					"name": "GetAuthenticationToken",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"publickey\": \"195A1646D3274A6DBEB0CDC2C10CDE6A\",\r\n  \"privatekey\": \"9IWxL3OfOC4GO6JIQan4qlx9X8wBcz8YVjd1xizN_HR4gdlsrW0Mf7EUDQt5d1tC\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/authenticate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:23:16 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "79"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"access_token\": null,\n    \"expires_in\": 0,\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "GetAuthenticationToken",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"publickey\": \"195A1646D3274A6DBEB0CDC2C10CDE6A\",\r\n  \"privatekey\": \"9IWxL3OfOC4GO6JIQan4qlx9X8wBcz8YVjd1xizN_HR4gdlsrW0Mf7EUDQt5d1tC\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/authenticate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:44:59 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "1183"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"access_token\": \"eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJjNjc4Zjc0MWM2NjU2YmM4NmUwMDk0OGE0ZGI1ZTRkYTFiZWUxM2RiYjNjMjEzZjkwZTU4YjE5NWI0YTAwZDE3NGU2NjA1NTc0OGRlYTcyMjg0YTEyMTAzYjRkZjVkZmRmNjQwMDdhNjhiYzYwYjBhMWQ5M2U4NTg4YzQ5NWIyYyIsInJvbGUiOiJ0cTJpd3piUWUxM1NDRi9rVDBNQjV5cnU1NVpMOEZacnFUYkppM2JsK2EyNnFwT283MVpwNSt1VjAxZmxBVUpxUmpTVVYxSDJTb1BVazNld3h1UXY3YlFCbkg2bjRCbGloUittNCtIR2ZvejBzUjFicVdUZ1lqdzQ4WjJpSHRnTkNhUWxQMzZybGhKUHdETVJSYnlPejA2RzV1TzdOLzhyYzJxWnp5bWJJYTkrSTd6K3JRclJpY1hpQjJaSmJDL1FhcVlCZGtzRXlPMnN1cG5qc1hjNVcyb3k3bmdNcUFjeXNaQjd6c3NFdnFsK0tvWStWNElhekx6MDdyN2E1Y25MelhvYjZaa2hmUkVJTG1sTnlPdkJaV2xiVUpta0lLQU5GSTNZNU9RdU80Z3dSRVg3Z1h2K2lTTEk1S0ViOWxKWVpmRGN6aTRMem9qUnZJdVpTNVNFcUJ4QXlNYlV1dUxhSXZlcDEyNEpSQnl1bzlGNUJWeW5CVWIwZ3Z6QVMrUVUiLCJuYmYiOjE2ODY0ODM4OTksImV4cCI6MTY4NjQ5MTA5OSwiaWF0IjoxNjg2NDgzODk5LCJpc3MiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwiLCJhdWQiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwifQ.0mdBaNIoiM_RTeCMUv3oukkpNcMGotyGa0VJzxV8EVBADsH4uvV5c11LACl2Vr6Tm83uxc3xJHxsAAkb4JdsoQ\",\n    \"expires_in\": 7200,\n    \"code\": \"00\",\n    \"message\": \"Success\"\n}"
+				}
+			]
+		},
+		{
+			"name": "CreateDynamicVirtualAccount",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJkMWU4M2QyZDAyYjk3MzQ4OWE4Y2Q3MzJiNDQyM2M1NzhhN2QyZTJhYzhhN2RkYWFiNGZlYzZmNzIxNmQzMzNlODg3Nzk0ZDZiMjY4MmRiMGE1MjNmYzI2MWY4Y2VmZWI1ZGUwZWViYzM0NWQ4OTg1MTVhYmEyNjk0Y2VkNzNhNiIsInJvbGUiOiJ6eE1GeEF2c3RDR1BUa1FaaFBQYXV0L3I1SDh6eHF0YUQwdDVHTVErYlFmSWh4Yk1wQXpQRk0rUmlkdGZGYjFRTkNkWWFPdkxMQ1dYbk1oMGg3b01HTVE4MHR6RnRiV0ZQdG1jZE4xUUNrVnNGS041RUI2THNjbDF6M3orSTY2ZytpenlXdHhIcFQydW50bS9HUGk3YnZKVmVyUEZWVHMyVHZjLzc4eXRKTGhZR2FTcTNudllHeFh6VDVSZ0pLd0YwK08vVjJEa09jd1Zad3FFazcxbWJVcHN6ZlNTVzZVMXhiZTAzOUpNaDhua3lMVUZDL3ovU3pYNnpFTmhiTU5uQXV2VEhNaStKTjc1ZkphbXV5UFhCUlVXc1hlckpqU1hFempndGNCYkQ5SUYwNWJobEgrdGNON3MxN2F3MGlPME4yMS84TFNyRFFzbUpROElCQ1ppcFd3MG5rNjFMWktBVjNBendMUjZCcWFDcG5kbU56MHFnMzNiSXRFbG1sVFYiLCJuYmYiOjE2ODgyMjc2MzIsImV4cCI6MTY4ODIzNDgzMiwiaWF0IjoxNjg4MjI3NjMyLCJpc3MiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwiLCJhdWQiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwifQ.3KsoxcQLEKmEYkt2VGWfq7EnrqHCrbydhqz4yg5ydvS3xkXdzBSc5Eo4yd7ZnZ9he7VqXvEv08K7y7Eygm5mYQ"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202307014083659123456104\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 250,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Chidinma Anyanwu\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  },\r\n  \"beneficiarytocredit\": {\r\n    \"accountumber\": \"1100000299\",\r\n    \"bankcode\":\"120001\",\r\n    \"feeamount\":3.50\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+			},
+			"response": [
+				{
+					"name": "CreateDynamicVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456101\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Bolaji Oreagba\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:23:50 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "CreateDynamicVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456300\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Bolaji Oreagba\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:47:31 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "357"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"00\",\n    \"message\": \"Success\",\n    \"transaction\": {\n        \"reference\": \"20230606083659123456300\"\n    },\n    \"order\": {\n        \"amount\": 100,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"EXACT\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Bolaji Oreagba\",\n            \"type\": \"DYNAMIC\",\n            \"expiry\": {\n                \"hours\": 1,\n                \"date\": \"2023-06-11T13:47:31.7993952+01:00\"\n            },\n            \"number\": \"5030000013\",\n            \"bank\": \"9PSB\"\n        }\n    }\n}"
+				},
+				{
+					"name": "CreateDynamicVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456300\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Bolaji Oreagba\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://10.185.223.35/iva-api/v1/merchant/virtualaccount/create"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:52:07 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "371"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference number must be unique.\",\n    \"transaction\": {\n        \"reference\": \"20230606083659123456300\"\n    },\n    \"order\": {\n        \"amount\": 100,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"EXACT\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Bolaji Oreagba\",\n            \"type\": \"DYNAMIC\",\n            \"expiry\": {\n                \"hours\": 1,\n                \"date\": null\n            },\n            \"number\": null,\n            \"bank\": null\n        }\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "ReallocateVirtualAccount",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJkMWU4M2QyZDAyYjk3MzQ4OWE4Y2Q3MzJiNDQyM2M1NzhhN2QyZTJhYzhhN2RkYWFiNGZlYzZmNzIxNmQzMzNlODg3Nzk0ZDZiMjY4MmRiMGE1MjNmYzI2MWY4Y2VmZWI1ZGUwZWViYzM0NWQ4OTg1MTVhYmEyNjk0Y2VkNzNhNiIsInJvbGUiOiJ6eE1GeEF2c3RDR1BUa1FaaFBQYXV0L3I1SDh6eHF0YUQwdDVHTVErYlFmSWh4Yk1wQXpQRk0rUmlkdGZGYjFRTkNkWWFPdkxMQ1dYbk1oMGg3b01HTVE4MHR6RnRiV0ZQdG1jZE4xUUNrVnNGS041RUI2THNjbDF6M3orSTY2ZytpenlXdHhIcFQydW50bS9HUGk3YnZKVmVyUEZWVHMyVHZjLzc4eXRKTGhZR2FTcTNudllHeFh6VDVSZ0pLd0YwK08vVjJEa09jd1Zad3FFazcxbWJVcHN6ZlNTVzZVMXhiZTAzOUpNaDhua3lMVUZDL3ovU3pYNnpFTmhiTU5uQXV2VEhNaStKTjc1ZkphbXV5UFhCUlVXc1hlckpqU1hFempndGNCYkQ5SUYwNWJobEgrdGNON3MxN2F3MGlPME4yMS84TFNyRFFzbUpROElCQ1ppcFd3MG5rNjFMWktBVjNBendMUjZCcWFDcG5kbU56MHFnMzNiSXRFbG1sVFYiLCJuYmYiOjE2ODgyMjc2MzIsImV4cCI6MTY4ODIzNDgzMiwiaWF0IjoxNjg4MjI3NjMyLCJpc3MiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwiLCJhdWQiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwifQ.3KsoxcQLEKmEYkt2VGWfq7EnrqHCrbydhqz4yg5ydvS3xkXdzBSc5Eo4yd7ZnZ9he7VqXvEv08K7y7Eygm5mYQ"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202307014083659123456102\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 150,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Amaech Chidiebere\",\r\n      \"number\":\"5030000075\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  },\r\n  \"beneficiarytocredit\": {\r\n        \"accountumber\": \"0051762787\",\r\n        \"bankcode\": \"999998\",\r\n        \"feeamount\":4.20\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reallocate"
+			},
+			"response": [
+				{
+					"name": "ReallocateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"2023060514145591234560\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 1500,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Olufunke Rhodalene\",\r\n      \"number\":\"5030000075\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 12\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reallocate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:23:58 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "ReallocateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202306051414559123460\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 1500,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Olufunke Rhodalene\",\r\n      \"number\":\"5030000075\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 12\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reallocate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:48:31 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "382"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference number must be unique.\",\n    \"transaction\": {\n        \"reference\": \"2023060514145591234560\"\n    },\n    \"order\": {\n        \"amount\": 1500,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"ANY\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Olufunke Rhodalene\",\n            \"type\": \"DYNAMIC\",\n            \"expiry\": {\n                \"hours\": 12,\n                \"date\": null\n            },\n            \"number\": \"5030000075\",\n            \"bank\": null\n        }\n    }\n}"
+				},
+				{
+					"name": "ReallocateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202306051414559123261\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 1500,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Olufunke Rhodalene\",\r\n      \"number\":\"5030000075\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 12\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reallocate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:49:00 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "359"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"00\",\n    \"message\": \"Success\",\n    \"transaction\": {\n        \"reference\": \"202306051414559123261\"\n    },\n    \"order\": {\n        \"amount\": 1500,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"ANY\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Olufunke Rhodalene\",\n            \"type\": \"DYNAMIC\",\n            \"expiry\": {\n                \"hours\": 12,\n                \"date\": \"2023-06-12T00:49:00.4689189+01:00\"\n            },\n            \"number\": \"5030000075\",\n            \"bank\": \"9PSB\"\n        }\n    }\n}"
+				},
+				{
+					"name": "ReallocateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"202306051414559123261\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 1500,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"ANY\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Olufunke Rhodalene\",\r\n      \"number\":\"5030000075\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 12\r\n      }\r\n    }\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reallocate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:52:24 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "381"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference number must be unique.\",\n    \"transaction\": {\n        \"reference\": \"202306051414559123261\"\n    },\n    \"order\": {\n        \"amount\": 1500,\n        \"currency\": \"NGN\",\n        \"description\": \"Test TRF\",\n        \"country\": \"NGA\",\n        \"amounttype\": \"ANY\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"Olufunke Rhodalene\",\n            \"type\": \"DYNAMIC\",\n            \"expiry\": {\n                \"hours\": 12,\n                \"date\": null\n            },\n            \"number\": \"5030000075\",\n            \"bank\": null\n        }\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "DeactivateVirtualAccount",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJjNWRiNzNiNDQwNGRiZmE1YTM0ZTMyZGFkZGEzMTQzZmYyMjM4MTUxYjIxYmQzYTNlNDg5ZTU5MjVmYzZiOWNmZGFjYzczMGI3MWViMzhkNjBlNGEyY2U4MGY4MGRiNzM1Zjg1ZWVkN2UxNWJlMmY3YmQ2M2MyYmY1MDg1YTljMiIsInJvbGUiOiJUQ0NMd2ZyQzljbkFNZi9XNWN5UlJYYXcvc0ZVY0hrcllKdFc4UlkwZHA5dGd0Y2dOR3lGbGtxbk1PZkNDTFNKc1YyUjNvZkNCdXFrRm8zYjExUFpOUDQ2Ukl3aFB5V3VtUTB2c2YrTkdaMWtkK0xuUG5iUmhQNnRSVmtyM3RYRWd4aHpubkpFYWo3ZlJ6T2o0d1FyMmhMQ2RuYmdlWGxQMWo2c1JvMCtVQ08ydHV4MTMweWhHbmVKQnJ5c09sQnBhdzg3QkxkaDZpUWYydmY4U2FRaU9CTmVUMDgwZE9ZMmxPdkRKZWdOSFdrM0xidU1XTm9pK0Z4alhPdDExWVYybkJzVUZLZmFlZ0ZTZmVRVm1ISktlUHVqOFhhV1BOcGVGY2c4Vy9ycWZ6cml5dHplOXlpVzQwL1VSNUU5cktJSXdFNmR3Wk9aRDVRNzFGTHhzUHByOGc9PSIsIm5iZiI6MTY4NjI5NzM2MCwiZXhwIjoxNjg2MzA0NTYwLCJpYXQiOjE2ODYyOTczNjAsImlzcyI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCIsImF1ZCI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCJ9.shrTOEIPV7d5diroqAi8wvhWz_LmoWmNSErdA5XKf3lP1WeQtr4LSmusQ26m0MxOrsPFxugNefmn372MMeDgcg"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456101\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/deactivate"
+			},
+			"response": [
+				{
+					"name": "DeactivateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456101\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/deactivate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:24:06 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "DeactivateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456101\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/deactivate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:49:25 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "211"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"00\",\n    \"message\": \"Success\",\n    \"transaction\": {\n        \"reference\": \"20230606093659123456101\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"9PSB Agent/OLAIDE ABASS\",\n            \"type\": \"STATIC\",\n            \"expiry\": null,\n            \"number\": \"5030000051\",\n            \"bank\": \"9PSB\"\n        }\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "ReactivateVirtualAccount",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJjNWRiNzNiNDQwNGRiZmE1YTM0ZTMyZGFkZGEzMTQzZmYyMjM4MTUxYjIxYmQzYTNlNDg5ZTU5MjVmYzZiOWNmZGFjYzczMGI3MWViMzhkNjBlNGEyY2U4MGY4MGRiNzM1Zjg1ZWVkN2UxNWJlMmY3YmQ2M2MyYmY1MDg1YTljMiIsInJvbGUiOiJUQ0NMd2ZyQzljbkFNZi9XNWN5UlJYYXcvc0ZVY0hrcllKdFc4UlkwZHA5dGd0Y2dOR3lGbGtxbk1PZkNDTFNKc1YyUjNvZkNCdXFrRm8zYjExUFpOUDQ2Ukl3aFB5V3VtUTB2c2YrTkdaMWtkK0xuUG5iUmhQNnRSVmtyM3RYRWd4aHpubkpFYWo3ZlJ6T2o0d1FyMmhMQ2RuYmdlWGxQMWo2c1JvMCtVQ08ydHV4MTMweWhHbmVKQnJ5c09sQnBhdzg3QkxkaDZpUWYydmY4U2FRaU9CTmVUMDgwZE9ZMmxPdkRKZWdOSFdrM0xidU1XTm9pK0Z4alhPdDExWVYybkJzVUZLZmFlZ0ZTZmVRVm1ISktlUHVqOFhhV1BOcGVGY2c4Vy9ycWZ6cml5dHplOXlpVzQwL1VSNUU5cktJSXdFNmR3Wk9aRDVRNzFGTHhzUHByOGc9PSIsIm5iZiI6MTY4NjI5NzM2MCwiZXhwIjoxNjg2MzA0NTYwLCJpYXQiOjE2ODYyOTczNjAsImlzcyI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCIsImF1ZCI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCJ9.shrTOEIPV7d5diroqAi8wvhWz_LmoWmNSErdA5XKf3lP1WeQtr4LSmusQ26m0MxOrsPFxugNefmn372MMeDgcg"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456100\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reactivate"
+			},
+			"response": [
+				{
+					"name": "ReactivateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456100\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reactivate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:24:14 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "ReactivateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456100\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"5030000051\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reactivate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:49:55 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "211"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"00\",\n    \"message\": \"Success\",\n    \"transaction\": {\n        \"reference\": \"20230606093659123456100\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": \"9PSB Agent/OLAIDE ABASS\",\n            \"type\": \"STATIC\",\n            \"expiry\": null,\n            \"number\": \"5030000051\",\n            \"bank\": \"9PSB\"\n        }\n    }\n}"
+				},
+				{
+					"name": "ReactivateVirtualAccount",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606093659123456100\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"number\": \"503000005177777\"\r\n    }\r\n  }\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/reactivate"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:53:13 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "251"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - account number to deactivate not found.\",\n    \"transaction\": {\n        \"reference\": \"20230606093659123456100\"\n    },\n    \"customer\": {\n        \"account\": {\n            \"name\": null,\n            \"type\": null,\n            \"expiry\": null,\n            \"number\": \"503000005177777\",\n            \"bank\": null\n        }\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "ConfirmVirtualPayment",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJjNWRiNzNiNDQwNGRiZmE1YTM0ZTMyZGFkZGEzMTQzZmYyMjM4MTUxYjIxYmQzYTNlNDg5ZTU5MjVmYzZiOWNmZGFjYzczMGI3MWViMzhkNjBlNGEyY2U4MGY4MGRiNzM1Zjg1ZWVkN2UxNWJlMmY3YmQ2M2MyYmY1MDg1YTljMiIsInJvbGUiOiJUQ0NMd2ZyQzljbkFNZi9XNWN5UlJYYXcvc0ZVY0hrcllKdFc4UlkwZHA5dGd0Y2dOR3lGbGtxbk1PZkNDTFNKc1YyUjNvZkNCdXFrRm8zYjExUFpOUDQ2Ukl3aFB5V3VtUTB2c2YrTkdaMWtkK0xuUG5iUmhQNnRSVmtyM3RYRWd4aHpubkpFYWo3ZlJ6T2o0d1FyMmhMQ2RuYmdlWGxQMWo2c1JvMCtVQ08ydHV4MTMweWhHbmVKQnJ5c09sQnBhdzg3QkxkaDZpUWYydmY4U2FRaU9CTmVUMDgwZE9ZMmxPdkRKZWdOSFdrM0xidU1XTm9pK0Z4alhPdDExWVYybkJzVUZLZmFlZ0ZTZmVRVm1ISktlUHVqOFhhV1BOcGVGY2c4Vy9ycWZ6cml5dHplOXlpVzQwL1VSNUU5cktJSXdFNmR3Wk9aRDVRNzFGTHhzUHByOGc9PSIsIm5iZiI6MTY4NjI5NzM2MCwiZXhwIjoxNjg2MzA0NTYwLCJpYXQiOjE2ODYyOTczNjAsImlzcyI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCIsImF1ZCI6IjlQU0JfU2VydmljZV9JbnRlcm5hbCJ9.shrTOEIPV7d5diroqAi8wvhWz_LmoWmNSErdA5XKf3lP1WeQtr4LSmusQ26m0MxOrsPFxugNefmn372MMeDgcg"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"reference\": \"20230606083659123456103\",\r\n  \"sessionid\": \"\",\r\n  \"amount\": 120,\r\n  \"accountnumber\": \"5030000013\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/confirmpayment"
+			},
+			"response": [
+				{
+					"name": "ConfirmVirtualPayment",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"reference\": \"20230606083659123456102\",\r\n  \"sessionid\": \"\",\r\n  \"amount\": 120,\r\n  \"accountnumber\": \"5030000013\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/confirmpayment"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:24:21 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "44"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"code\": \"S1\",\n    \"message\": \"Invalid Credential\"\n}"
+				},
+				{
+					"name": "ConfirmVirtualPayment",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"reference\": \"20230606083659123456102\",\r\n  \"sessionid\": \"\",\r\n  \"amount\": 120,\r\n  \"accountnumber\": \"5030000013\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/confirmpayment"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:50:22 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "564"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"transactions\": [\n        {\n            \"transaction\": {\n                \"reference\": \"20230606083659123456102\",\n                \"sessionid\": \"999169230607093526326281438501\",\n                \"date\": \"2023-06-07T09:35:29\"\n            },\n            \"customer\": {\n                \"account\": {\n                    \"name\": \"9PSB Agent/Ajadi Taofeek\",\n                    \"number\": \"5030000013\",\n                    \"bank\": \"9PSB\",\n                    \"senderbankcode\": \"120001\",\n                    \"senderbankname\": \"9PSB\",\n                    \"senderaccountnumber\": \"1100000024\",\n                    \"sendername\": \"9PSBAgent\"\n                }\n            },\n            \"order\": {\n                \"amount\": 120,\n                \"currency\": \"NGN\",\n                \"description\": \"9PSBAgent/1100000024/TRF TEST NIP WITH NA/9PSB Agent-Ajadi Tao/9PSB230607093526297062701\"\n            },\n            \"message\": \"Success\",\n            \"code\": \"00\"\n        }\n    ],\n    \"code\": \"00\",\n    \"message\": \"Success\"\n}"
+				},
+				{
+					"name": "ConfirmVirtualPayment",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"reference\": \"20230606083659123456102\",\r\n  \"sessionid\": \"\",\r\n  \"amount\": 120,\r\n  \"accountnumber\": \"503000001322222222\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/confirmpayment"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:50:52 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "111"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"transactions\": null,\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference or sessionid is mandatory\"\n}"
+				},
+				{
+					"name": "ConfirmVirtualPayment",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"reference\": \"20230606083659123456102444444\",\r\n  \"sessionid\": \"\",\r\n  \"amount\": 120,\r\n  \"accountnumber\": \"5030000013\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/confirmpayment"
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Cache-Control",
+							"value": "no-cache"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json; charset=utf-8"
+						},
+						{
+							"key": "Expires",
+							"value": "-1"
+						},
+						{
+							"key": "Server",
+							"value": "Microsoft-IIS/10.0"
+						},
+						{
+							"key": "X-AspNet-Version",
+							"value": "4.0.30319"
+						},
+						{
+							"key": "X-Powered-By",
+							"value": "ASP.NET"
+						},
+						{
+							"key": "Date",
+							"value": "Sun, 11 Jun 2023 11:51:18 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "111"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"transactions\": null,\n    \"code\": \"47\",\n    \"message\": \"Invalid transaction request - reference or sessionid is mandatory\"\n}"
+				}
+			]
+		},
+		{
+			"name": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiIxOTVBMTY0NkQzMjc0QTZEQkVCMENEQzJDMTBDREU2QSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2hhc2giOiJkMWU4M2QyZDAyYjk3MzQ4OWE4Y2Q3MzJiNDQyM2M1NzhhN2QyZTJhYzhhN2RkYWFiNGZlYzZmNzIxNmQzMzNlODg3Nzk0ZDZiMjY4MmRiMGE1MjNmYzI2MWY4Y2VmZWI1ZGUwZWViYzM0NWQ4OTg1MTVhYmEyNjk0Y2VkNzNhNiIsInJvbGUiOiJ6eE1GeEF2c3RDR1BUa1FaaFBQYXV0L3I1SDh6eHF0YUQwdDVHTVErYlFmSWh4Yk1wQXpQRk0rUmlkdGZGYjFRTkNkWWFPdkxMQ1dYbk1oMGg3b01HTVE4MHR6RnRiV0ZQdG1jZE4xUUNrVnNGS041RUI2THNjbDF6M3orSTY2ZytpenlXdHhIcFQydW50bS9HUGk3YnZKVmVyUEZWVHMyVHZjLzc4eXRKTGhZR2FTcTNudllHeFh6VDVSZ0pLd0YwK08vVjJEa09jd1Zad3FFazcxbWJVcHN6ZlNTVzZVMXhiZTAzOUpNaDhua3lMVUZDL3ovU3pYNnpFTmhiTU5uQXV2VEhNaStKTjc1ZkphbXV5UFhCUlVXc1hlckpqU1hFempndGNCYkQ5SUYwNWJobEgrdGNON3MxN2F3MGlPME4yMS84TFNyRFFzbUpROElCQ1ppcFd3MG5rNjFMWktBVjNBendMUjZCcWFDcG5kbU56MHFnMzNiSXRFbG1sVFYiLCJuYmYiOjE2ODgyMjc2MzIsImV4cCI6MTY4ODIzNDgzMiwiaWF0IjoxNjg4MjI3NjMyLCJpc3MiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwiLCJhdWQiOiI5UFNCX1NlcnZpY2VfSW50ZXJuYWwifQ.3KsoxcQLEKmEYkt2VGWfq7EnrqHCrbydhqz4yg5ydvS3xkXdzBSc5Eo4yd7ZnZ9he7VqXvEv08K7y7Eygm5mYQ"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"transaction\": {\r\n    \"reference\": \"20230606083659123456300\"\r\n  },\r\n  \"order\": {\r\n    \"amount\": 100,\r\n    \"currency\": \"NGN\",\r\n    \"description\": \"Test TRF\",\r\n    \"country\": \"NGA\",\r\n    \"amounttype\": \"EXACT\"\r\n  },\r\n  \"customer\": {\r\n    \"account\": {\r\n      \"name\": \"Bolaji Oreagba\",\r\n      \"type\": \"DYNAMIC\",\r\n      \"expiry\": {\r\n        \"hours\": 1\r\n      }\r\n    }\r\n  }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "https://baastest.9psb.com.ng/iva-api/v1/merchant/virtualaccount/create"
+			},
+			"response": []
+		}
+	]
+}

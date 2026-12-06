@@ -1,0 +1,11 @@
+Reporting-MTA: dns; googlemail.com
+Arrival-Date: Sat, 23 May 2026 23:10:13 -0700 (PDT)
+X-Original-Message-ID: <CA+SFwKYXPc=j1p6CatMMFkMiqX9FqzYqooydKTe-mK75z-6unQ@mail.gmail.com>
+
+Final-Recipient: rfc822; postpaidexperience@airtel.com.ng
+Action: failed
+Status: 5.1.1
+Remote-MTA: dns; mxb-0074ce01.gslb.pphosted.com. (143.55.148.84, the server
+ for the domain airtel.com.ng.)
+Diagnostic-Code: smtp; 550 5.1.1 User Unknown
+Last-Attempt-Date: Sat, 23 May 2026 23:10:15 -0700 (PDT)

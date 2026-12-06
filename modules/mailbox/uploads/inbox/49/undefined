@@ -1,0 +1,62 @@
+ARC-Seal: i=1; a=rsa-sha256; t=1779602714; cv=none;
+        d=google.com; s=arc-20240605;
+        b=b3AzrIle6m3b63h4NYqEP/ceJF+FH0VjlK6X3OV5ddoBQrIM6lhQTJeeRYGB83qp8+
+         ADcgwPAdT+i4B21wYCAkatAyJnejldY+Q/utkYRCE0AI+XTmnDIKN/DMVaSTzqY3O2jY
+         XVu5RHMN29L0VQvZ+Bb2VMMDW5k7SXZruvz7eaqibGoUUmnlIvgJwFLi3BusbyQakRu3
+         tm1YT6tqBOAIi0um3cbBrvSI/tC1n51fqIFfjYv94HwuyLPcYM62ux7OV/xtCqipjRo7
+         C0C2eeB3w6SI8F1xCYbq/RoC8pew8wXtI/H0PyHhdBeAY6jm30Py4bgTpRxK3qMt+sZF
+         suOQ==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=cc:to:subject:message-id:date:from:mime-version:dkim-signature;
+        bh=tvOClFhJRvpP7VyMHNCmlXMZntOE4rPBaTNvsjkgpVo=;
+        fh=qB8TUcuKanFKidPCZ8Gh527+0l//M9SmWj/nLe6tAks=;
+        b=KrkeggTHgaMjcJfTeoEGrhHMw43UbJ1IkBeEv7mJbdpM+1rIR/7cxg9TGq/0o9Ls2X
+         mXJmHcHlaodzPwP+wDH0t+DneSU9N2j1WQMXaTcWtBk8s/FrtjJia7WIQVcWN7SFcC0I
+         Qb8+UwAbW7fwIanCWaq6O8LC1v3CG7WdFHkYnyhApClRHtgW+921j+pUTRjsLY16c+5L
+         FQtGxv6dvYuUMcmrgLdoNrn20KJ/1zNXPeRkkceDBV4GJvnLJyAz2HCGDAnyUL89BhHY
+         Vn4QykuV/Ew8rZUcsRjBUY5Ep9OgnulbUvhWhWAd+4c1Zaw5HQx+1QqNsdrCVV8uh/Bb
+         bX2A==;
+        darn=airtel.ng.com
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=q4iltd-com.20251104.gappssmtp.com; s=20251104; t=1779602714; x=1780207514; darn=airtel.ng.com;
+        h=cc:to:subject:message-id:date:from:mime-version:from:to:cc:subject
+         :date:message-id:reply-to;
+        bh=tvOClFhJRvpP7VyMHNCmlXMZntOE4rPBaTNvsjkgpVo=;
+        b=w0brtGJGfniBEhHDL9fnblJfds3p+4ttc64onSe2SYyJ9j5MtkdC+b1AvSb2mT7eok
+         uPS645GsftQc3a9ZNyzbYkpbIaRIcNSRzfGEXzOMCeAgg7En4phfRajc8t4iKB1ADgw4
+         FLHrZywjYs0gzhYhoqRUvypx8mpeMrIUTS0RUtgbUuG3IrZSoTefuTaHsXXWY5l7aze5
+         WGlEPEVyP8HQxpFEx+XCJLwlSG1FTICsyeCWmiQSYVyv0ylb4RxfHtR0cL0M19RecL9y
+         PlIq//FMds9T45FS3WrQWkb/xBk9VOSZOGpAZrZ2nj47xw6j5B1697cOLQvUQnViefnq
+         J5Mg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20251104; t=1779602714; x=1780207514;
+        h=cc:to:subject:message-id:date:from:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to;
+        bh=tvOClFhJRvpP7VyMHNCmlXMZntOE4rPBaTNvsjkgpVo=;
+        b=WnC1pT2Z3j6SYg63jL4PPhXuJhgpL24M3sfTrEBYzKk0ZkMyeoItpGjTAcwIuUWq78
+         Xb30WBrOfpFZitGXkYG+IlHvXpwbxfmjPPpvRrCFJK+t4yLBryl7O3BVo1/73WFqBFiz
+         ZBZXZWvsfSiNGu7nYnEEqgE36jHBWZqiF8C1byUeYEEoLKBD6wqUtX043BDZmwUst2QD
+         Y7IT7FMacX4l66rfProLjBU6zMdYWVL/yO5vtDai/0YghmVGlIABVwlWkrehr2fNWHxu
+         p6UTcKmm+MeEQhhrkLD0qV8CltRXUOFUQqJxSA4WeKQQCrZks6+5ANvG7/r6p1nJeEVo
+         8TLg==
+X-Gm-Message-State: AOJu0Yw/azcgSm2lUc/aepIp6USRqy/qI5xzvHOncnWbVZdEgHoROpzU
+	dnLmgGVbhS2DjWFUM2L5hQUBoLjGoJO/bDvaQacXEOG0v5loCp8tH5rwh49wORZld5MkU6qTjBZ
+	GGJ8mP/VL6ZUG3GhkzI9Z6Hx6LD/XNjpr0kKxg3aSvcjFyEAu4trHh902DwSXDtqr
+X-Gm-Gg: Acq92OH1UZhsmDv9eeJBO7EmkGvVjg1TYLxtm3VQdaqVNQ+nV+KdSb+Z9fC4b9TIJzn
+	cnxm6rVwco6i92CVSELmpcVEX4fyZ7ne67prJy6WDTZhysEoEBmypQgYwhYJmQHqaFL6L17p/VX
+	2WRVLAXCQsoNU3qBVs8f9iaqmPTtjGfCQCDkYUXwsJvLrb/tDiLE/Nro2/WDsFC62CzyBu45TGu
+	jdUBHYO9bq52bOnh79Fm0Hb2a2uvlcuPV1Cv7vemZemtnj/XzgYzwIhgEaolhWOZVhrF+VdUj+3
+	GLOj2bidSPA4MxO9HJ0O6g==
+X-Received: by 2002:a05:690e:120e:b0:65e:b380:b6c5 with SMTP id
+ 956f58d0204a3-65eca8a097emr7212267d50.21.1779602713999; Sat, 23 May 2026
+ 23:05:13 -0700 (PDT)
+MIME-Version: 1.0
+From: Michael Alaga <michael.a@q4iltd.com>
+Date: Sun, 24 May 2026 02:05:02 -0400
+X-Gm-Features: AVHnY4IaWEWR9nSxKlJxER91w48tZ93UIK2gAgeeQ-Rb8ZYovMBASa8euTnvAkQ
+Message-ID: <CA+SFwKYmNa7DZNzKxL5t6PdJYmeuZ=KxeBTdr1k0c7uF1pnjKQ@mail.gmail.com>
+Subject: CREDIT LIMIT INCREASE ON 09045936806
+To: postpaidexperience@airtel.ng.com
+Cc: "malikalagamichael@gmail.com" <malikalagamichael@gmail.com>
+Content-Type: multipart/alternative; boundary="0000000000009c07d506528a0bc0"

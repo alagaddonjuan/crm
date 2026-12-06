@@ -1,0 +1,60 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mailbaby.net;
+ q=dns/txt; s=key3; bh=6ru0ImNCFW6lEcuxVI2AdhXOHbs4vJtB2zaVRi671rw=;
+ h=from:subject:date:message-id:to:mime-version:content-type:content-transfer-encoding:in-reply-to:references:feedback-id;
+ b=az9vC0sBpRZJI4IvbDTpkWMObGSTgcy03zbBTuGlvZNGW9kwNEPDMQwg+7/1qG9S17Jo2IIFL
+ PK94Kd8e2BBthka/ornW58HABOaHUth8Wh++A/z9vOoTq9W15OLkYlWagCim0bZJJ40hf1pt67r
+ FZNrZxhQ+XK71+fJAl3vhYk=
+Received: from mb-nj-kvm1.internal (mb-nj-kvm1.internal [10.10.2.10])
+  (Authenticated sender: mb91207)
+ by relay0-bqueue-i.mailbaby.net (MailBabyMTA) with ESMTPSA id 1a1834ec3dc0003c63.001
+ for <neergiver@gmail.com>
+ (version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384);
+ Wed, 28 Oct 2026 16:18:59 +0000
+X-Zone-Loop: 9a92a25986f09bb9acbbdb8ae82a920e7a5d8101cfbc
+ARC-Authentication-Results: i=1;	rspamdcluster16.mailbaby.net;	auth=pass
+ smtp.auth=mb91207 smtp.mailfrom=michael.a@q4iltd.com
+ARC-Seal: i=1; a=rsa-sha256; d=mailbaby.net; s=detka; cv=none;
+ t=1793204339;
+	b=mBu5N+uaPmMLWXTqRU96fW0aQH7s3cARqCCDSpCfO0bdqsP58oMsADpPnkPY9YFA/WGwHb
+	r8PpEk5PEMjxD1QoOQ3XRNjSDNQxRw5KuihT9d1gxgMX55E0tXA4DjskboCs1So6th4cCL
+	7dTCIR8+seJvfxRGYwJEp/JPF/8NV51LF9V/tTB2o+YcybZXtcsNeDwjDN1TOm35neMJWq
+	GS3tJNax7UM3ipZUq5Q4Dhq/JyBH8ktitbc2R2tMe+bbA0aL5FEzOWl+D/T2CwKN7nS4Hl
+	JPevKQxKQeqHFdm12kyduk9jGmM4xKl2RdGIrUJwKUrfahflSeMq/XFBtJFmDw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=mailbaby.net;	s=detka; t=1793204339;
+ h=from:from:reply-to:subject:subject:date:date:
+	 message-id:message-id:message-id:to:to:cc:mime-version:mime-version:
+	 content-type:content-type:
+	 content-transfer-encoding:content-transfer-encoding:
+	 in-reply-to:in-reply-to:references:references;
+	bh=6ru0ImNCFW6lEcuxVI2AdhXOHbs4vJtB2zaVRi671rw=;
+	b=bZ0DsoDiE9mqpLlpMjQvNrzkl3MB8isWQlMKfAK1AEgq4qCb/FL5Co1eOxlHm/0fsEWSTD
+	0n8fjOi+bOEtatrFQGMKDtI5iBQvmKLykt/O79M2FXdnRK7TuWKmcR+y+wDGNI+1W70gRF
+	1I8NZMUy0Dp99ubE1IFIJXFyd8Oz0KSeXVspP9w5psdMhsCOxd2AHU//dRo+P1Pmq5z4K8
+	rkSbp31d7Dbx0WZlkk/CSbBrSakn5xfGNVTjXrMrS/ToJUujb5pqAWEgFzIOzRJzJKmreV
+	7ygCdDCJP3gB8tgiCf1i0wxYG5SQC7sglpNeWThwXRpffs+/AzsPu8yblmWpZg==
+X-MAILBABY-ORIGIN: PASS
+X-NS-SCAN: PASS
+X-SPF: pass
+Feedback-ID: mb91207:q4iltd.com:5b795a515d5d5d435d505f47:mbaby
+X-MB-ID: mb91207|q4iltd.com
+Received: from [127.0.0.1] (helo=crm.q4iltd.com)
+	by vps2dollar35971027 with esmtpa (Exim 4.99.5)
+	(envelope-from <michael.a@q4iltd.com>)
+	id 1xM6Md-00000002AUl-17Oo
+	for neergiver@gmail.com;
+	Wed, 28 Oct 2026 12:18:59 -0400
+Date: Wed, 28 Oct 2026 17:18:59 +0100
+To: neergiver@gmail.com
+From: Michael alaga <michael.a@q4iltd.com>
+Subject: FW: Mailbox Diagnostic SMTP Test - 2026-10-28 15:50:58
+Message-ID: <STeXYd90ireQeLIwSvY4UYp6T4xtPbUvJFcSpHMbNA@crm.q4iltd.com>
+X-Priority: 3
+X-Mailer: PHPMailer 6.11.1 (https://github.com/PHPMailer/PHPMailer)
+Message-ID: <1793204339.6ae220731ad97@crm.q4iltd.com>
+In-Reply-To: RROGuUjDDY7iLbveYSdeiMwdkRWOFMPfKk3wG5Nk@crm.q4iltd.com
+References: RROGuUjDDY7iLbveYSdeiMwdkRWOFMPfKk3wG5Nk@crm.q4iltd.com
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+ boundary="b1=_STeXYd90ireQeLIwSvY4UYp6T4xtPbUvJFcSpHMbNA"
+Content-Transfer-Encoding: 8bit

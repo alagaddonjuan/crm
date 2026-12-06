@@ -1,0 +1,93 @@
+BEGIN:VCALENDAR
+METHOD:REQUEST
+PRODID:Microsoft Exchange Server 2010
+VERSION:2.0
+BEGIN:VTIMEZONE
+TZID:W. Central Africa Standard Time
+BEGIN:STANDARD
+DTSTART:16010101T000000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0100
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:16010101T000000
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0100
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+ORGANIZER;CN=Jennifer Mathias:mailto:jennifer.mathias@9psb.com.ng
+ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=MICHAEL.A@
+ Q4ILTD.COM:mailto:MICHAEL.A@Q4ILTD.COM
+ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=Peace Gulu
+ wa:mailto:Peace.Guluwa@9psb.com.ng
+ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=Sylvester 
+ Emmanuel:mailto:Sylvester.Emmanuel@9psb.com.ng
+DESCRIPTION;LANGUAGE=en-US:\n______________________________________________
+ __________________________________\nMicrosoft Teams meeting\nJoin: https:/
+ /teams.microsoft.com/meet/335613720522566?p=0ae4kh2JY67K9rD3ci\nMeeting ID
+ : 335 613 720 522 566\nPasscode: 7TB2BF9C\n_______________________________
+ _\nNeed help?<https://aka.ms/JoinTeamsMeeting?omkt=en-US> | System referen
+ ce<https://teams.microsoft.com/l/meetup-join/19%3ameeting_YmUzYjg5NTYtMGYx
+ Ny00NWIzLWE5ZDctN2FhMjYwMWQ0YzZh%40thread.v2/0?context=%7b%22Tid%22%3a%224
+ ab80ab2-712d-49b3-83b1-46c532dcab11%22%2c%22Oid%22%3a%22cea641af-e274-4e69
+ -be61-6a62de12ab46%22%7d>\nFor organizers: Meeting options<https://teams.m
+ icrosoft.com/meetingOptions/?organizerId=cea641af-e274-4e69-be61-6a62de12a
+ b46&tenantId=4ab80ab2-712d-49b3-83b1-46c532dcab11&threadId=19_meeting_YmUz
+ Yjg5NTYtMGYxNy00NWIzLWE5ZDctN2FhMjYwMWQ0YzZh@thread.v2&messageId=0&languag
+ e=en-US>\n________________________________________________________________
+ ________________\nDISCLAIMER: This message may contain confidential inform
+ ation which is meant only for intended recipient(s). Do not disseminate\, 
+ distribute or copy this mail without the consent of the sender. If you are
+  not the intended recipient(s)\, and have received this email by mistake k
+ indly notify Info.Security@9psb.com.ng immediately by mail and delete this
+  email from your system. Email transmission cannot be guaranteed to be sec
+ ure or error-free as information could be intercepted\, corrupted\, lost\,
+  destroyed\, arrive late or incomplete\, or contain viruses. 9-Payment Ser
+ vice Bank therefore does not accept liability for any errors or omissions 
+ in the contents of the message\, which may arise as a result of email tran
+ smission.\n
+UID:040000008200E00074C5B7101A82E00800000000482F957F1F2BDD01000000000000000
+ 01000000061C893DECA865D43AC19B07C41903ECE
+SUMMARY;LANGUAGE=en-US:\;PARTNERSHIP OPPORTUNITY: 9PSB & Q4I LIMITED
+DTSTART;TZID=W. Central Africa Standard Time:20260814T140000
+DTEND;TZID=W. Central Africa Standard Time:20260814T143000
+CLASS:PUBLIC
+PRIORITY:5
+DTSTAMP:20260814T125451Z
+TRANSP:OPAQUE
+STATUS:CONFIRMED
+SEQUENCE:2
+LOCATION;LANGUAGE=en-US:Microsoft Teams Meeting
+X-MICROSOFT-CDO-APPT-SEQUENCE:2
+X-MICROSOFT-CDO-OWNERAPPTID:2124966582
+X-MICROSOFT-CDO-BUSYSTATUS:TENTATIVE
+X-MICROSOFT-CDO-INTENDEDSTATUS:BUSY
+X-MICROSOFT-CDO-ALLDAYEVENT:FALSE
+X-MICROSOFT-CDO-IMPORTANCE:1
+X-MICROSOFT-CDO-INSTTYPE:0
+X-MICROSOFT-ONLINEMEETINGINFORMATION:{"OnlineMeetingChannelId":null\,"Onlin
+ eMeetingProvider":3}
+X-MICROSOFT-SKYPETEAMSMEETINGURL:https://teams.microsoft.com/l/meetup-join/
+ 19%3ameeting_YmUzYjg5NTYtMGYxNy00NWIzLWE5ZDctN2FhMjYwMWQ0YzZh%40thread.v2/
+ 0?context=%7b%22Tid%22%3a%224ab80ab2-712d-49b3-83b1-46c532dcab11%22%2c%22O
+ id%22%3a%22cea641af-e274-4e69-be61-6a62de12ab46%22%7d
+X-MICROSOFT-SCHEDULINGSERVICEUPDATEURL:https://api.scheduler.teams.microsof
+ t.com/teams/4ab80ab2-712d-49b3-83b1-46c532dcab11/cea641af-e274-4e69-be61-6
+ a62de12ab46/19_meeting_YmUzYjg5NTYtMGYxNy00NWIzLWE5ZDctN2FhMjYwMWQ0YzZh@th
+ read.v2/0
+X-MICROSOFT-SKYPETEAMSPROPERTIES:{"cid":"19:meeting_YmUzYjg5NTYtMGYxNy00NWI
+ zLWE5ZDctN2FhMjYwMWQ0YzZh@thread.v2"\,"rid":0\,"mid":0\,"uid":null\,"priva
+ te":true\,"type":0}
+X-MICROSOFT-DONOTFORWARDMEETING:FALSE
+X-MICROSOFT-DISALLOW-COUNTER:FALSE
+X-MICROSOFT-REQUESTEDATTENDANCEMODE:DEFAULT
+X-MICROSOFT-ISRESPONSEREQUESTED:TRUE
+X-MICROSOFT-LOCATIONDISPLAYNAME:Microsoft Teams Meeting
+X-MICROSOFT-LOCATIONSOURCE:None
+X-MICROSOFT-LOCATIONS:[{"DisplayName":"Microsoft Teams Meeting"\,"LocationA
+ nnotation":""\,"LocationUri":""\,"LocationStreet":""\,"LocationCity":""\,"
+ LocationState":""\,"LocationCountry":""\,"LocationPostalCode":""\,"Locatio
+ nFullAddress":""}]
+END:VEVENT
+END:VCALENDAR

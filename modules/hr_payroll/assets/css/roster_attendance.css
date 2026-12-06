@@ -1,0 +1,442 @@
+/* ==========================================================================
+   HYBRID ROSTER & ATTENDANCE STYLES (Q4I LTD / HR PAYROLL)
+   ========================================================================== */
+
+/* Top Navbar Widget */
+.navbar-checkin-wrapper {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 12px;
+    padding: 10px 0;
+}
+
+.btn-checkin-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none !important;
+}
+
+.btn-checkin-trigger.state-out {
+    background: #0ea5e9;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.35);
+}
+.btn-checkin-trigger.state-out:hover {
+    background: #0284c7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.45);
+}
+
+.btn-checkin-trigger.state-in {
+    background: #ecfdf5;
+    color: #065f46 !important;
+    border: 1px solid #a7f3d0;
+}
+.btn-checkin-trigger.state-in:hover {
+    background: #d1fae5;
+}
+
+.btn-checkin-trigger.state-done {
+    background: #f1f5f9;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1;
+}
+
+/* Pulsing Live Dot */
+.pulse-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #10b981;
+    display: inline-block;
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulse-green 1.8s infinite;
+}
+
+@keyframes pulse-green {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+/* Clock Out Quick Button */
+.btn-quick-clockout {
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 12px;
+    background: #ef4444;
+    color: #fff !important;
+    border: none;
+    margin-left: 8px;
+    transition: background 0.2s ease;
+}
+.btn-quick-clockout:hover {
+    background: #dc2626;
+}
+
+/* Modal Mode Selector Pills */
+.mode-selector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 18px 0;
+}
+
+.mode-card-option {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #ffffff;
+}
+
+.mode-card-option:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.mode-card-option.selected {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.mode-card-option .mode-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.mode-card-option .mode-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 3px;
+}
+
+.mode-card-option .mode-desc {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Badges for Attendance & Roster */
+.roster-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-onsite {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.badge-remote {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.badge-flexible {
+    background: #faf5ff;
+    color: #7e22ce;
+    border: 1px solid #e9d5ff;
+}
+
+.badge-off {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+
+.badge-ontime {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.badge-late {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #ffedd5;
+}
+
+/* Dashboard Summary Cards */
+.roster-summary-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.roster-summary-card .card-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.roster-summary-card .card-label {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.roster-summary-card .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.card-icon-blue { background: #e0f2fe; color: #0284c7; }
+.card-icon-green { background: #dcfce7; color: #16a34a; }
+.card-icon-purple { background: #f3e8ff; color: #9333ea; }
+.card-icon-orange { background: #ffedd5; color: #ea580c; }
+
+/* Interactive Matrix Table */
+.roster-table-responsive {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.roster-grid-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+.roster-grid-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+    vertical-align: middle;
+    padding: 10px 6px;
+    border-bottom: 2px solid #e2e8f0;
+    min-width: 42px;
+}
+
+.roster-grid-table th.th-staff {
+    min-width: 180px;
+    text-align: left;
+    padding-left: 14px;
+    position: sticky;
+    left: 0;
+    background: #f8fafc;
+    z-index: 2;
+}
+
+.roster-grid-table td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 6px 4px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.roster-grid-table td.td-staff {
+    text-align: left;
+    font-weight: 600;
+    color: #1e293b;
+    padding-left: 14px;
+    position: sticky;
+    left: 0;
+    background: #ffffff;
+    z-index: 1;
+    border-right: 2px solid #e2e8f0;
+}
+
+.roster-grid-table tr:hover td.td-staff {
+    background: #f8fafc;
+}
+
+.roster-grid-table .is-weekend {
+    background: #f8fafc;
+    color: #94a3b8;
+}
+
+.roster-grid-table .is-today {
+    background: #eff6ff !important;
+    border-left: 2px solid #3b82f6;
+    border-right: 2px solid #3b82f6;
+}
+
+.roster-cell-badge {
+    cursor: pointer;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    transition: transform 0.15s ease;
+}
+.roster-cell-badge:hover {
+    transform: scale(1.1);
+}
+
+/* ==========================================================================
+   GPS Geofence Status Banners
+   ========================================================================== */
+.geo-status-banner {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 10px;
+    transition: all 0.2s ease;
+}
+.geo-status-banner.geo-loading {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+}
+.geo-status-banner.geo-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+.geo-status-banner.geo-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+.geo-status-banner.geo-info {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+}
+.geo-status-banner i {
+    font-size: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Inline pulsating indicator */
+.pulse-indicator-inline {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #3b82f6;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+    animation: pulse-blue 1.5s infinite;
+}
+
+@keyframes pulse-blue {
+    0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+}
+
+/* ==========================================================================
+   Mobile Floating Action Bar
+   ========================================================================== */
+.hrp-mobile-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background: #ffffff;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.12);
+    border-top: 1px solid #e2e8f0;
+    padding: 8px 14px;
+}
+.hrp-mobile-bar .mobile-bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.hrp-mobile-bar .mobile-bar-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.hrp-mobile-bar .btn-mobile-clockin {
+    background: #0ea5e9;
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+.hrp-mobile-bar .btn-mobile-clockout {
+    background: #ef4444;
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+@media (min-width: 769px) {
+    .hrp-mobile-bar {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-bottom: 55px !important;
+    }
+    .navbar-checkin-wrapper {
+        margin-right: 4px;
+        padding: 5px 0;
+    }
+    .btn-checkin-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+    }
+    .checkin-intime {
+        display: none;
+    }
+}
+

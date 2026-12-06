@@ -1,0 +1,13 @@
+Reporting-MTA: dns; vps2dollar35971027
+
+Action: failed
+Final-Recipient: rfc822;malik.a@q4iltd.com
+Status: 5.0.0
+
+Action: failed
+Final-Recipient: rfc822;Tobi.Ezekiel@q4iltd.com
+Status: 5.0.0
+
+Action: failed
+Final-Recipient: rfc822;ololade.adelani@q4iltd.com
+Status: 5.0.0

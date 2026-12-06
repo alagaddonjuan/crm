@@ -1,0 +1,14 @@
+Reporting-MTA: dns; googlemail.com
+Arrival-Date: Mon, 01 Jun 2026 22:13:20 -0700 (PDT)
+X-Original-Message-ID: <CA+SFwKaZ5rtrGErCHKbUzxFczROJeaWbdiHXZHop2-Mb1T3cYg@mail.gmail.com>
+
+Final-Recipient: rfc822; postpaidexperience@airtel.ng.com
+Action: failed
+Status: 5.4.3
+Diagnostic-Code: smtp; DNS Error: DNS type 'mx' lookup of airtel.ng.com responded with code NOERROR
+ DNS type 'mx' lookup of airtel.ng.com had no relevant answers.
+ DNS type 'aaaa' lookup of airtel.ng.com responded with code NOERROR
+ DNS type 'aaaa' lookup of airtel.ng.com had no relevant answers.
+ DNS type 'a' lookup of airtel.ng.com responded with code NOERROR
+ DNS type 'a' lookup of airtel.ng.com had no relevant answers.
+Last-Attempt-Date: Mon, 01 Jun 2026 22:13:20 -0700 (PDT)

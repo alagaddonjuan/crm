@@ -1,0 +1,18 @@
+Return-path: <michael.a@q4iltd.com>
+Received: from localhost ([::1] helo=q4iltd.com)
+	by vmi3749806.contaboserver.net with esmtpa (Exim 4.97)
+	(envelope-from <michael.a@q4iltd.com>)
+	id 1xSWXQ-00000000q6p-13Uw
+	for neergiver@gmail.com;
+	Sun, 15 Nov 2026 10:28:40 +0100
+MIME-Version: 1.0
+Date: Sun, 15 Nov 2026 12:28:39 +0300
+From: michael.a@q4iltd.com
+To: neergiver@gmail.com
+Subject: USSD SERVICES
+Message-ID: <dc4139ca8aa6353883f6da987bbf7e11@q4iltd.com>
+X-Sender: michael.a@q4iltd.com
+Disposition-Notification-To: michael.a@q4iltd.com
+Content-Type: multipart/alternative;
+ boundary="=_23fbbeec30c6a7a5907b282c92c444e1"
+X-SPF-Fail: YES

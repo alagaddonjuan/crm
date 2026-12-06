@@ -1,0 +1,110 @@
+Return-path: <michael.a@q4iltd.com>
+Received: from [127.0.0.1] (helo=q4iltd.com)
+	by vps2dollar35971027 with esmtpa (Exim 4.99.5)
+	(envelope-from <michael.a@q4iltd.com>)
+	id 1xFacW-0000000Absk-2Fx5
+	for neergiver@gmail.com;
+	Sat, 10 Oct 2026 13:12:28 -0400
+MIME-Version: 1.0
+Date: Sat, 10 Oct 2026 13:12:28 -0400
+From: michael.a@q4iltd.com
+To: Neergiver <neergiver@gmail.com>
+Subject: USSD SERVICES
+Message-ID: <06d84c105440d43c904ca46d787ede2c@q4iltd.com>
+X-Sender: michael.a@q4iltd.com
+Content-Type: multipart/alternative;
+ boundary="=_3efd3cc381fc79b7d829b9b525a26096"
+
+--=_3efd3cc381fc79b7d829b9b525a26096
+Content-Transfer-Encoding: 7bit
+Content-Type: text/plain; charset=US-ASCII;
+ format=flowed
+
+Hi {{First_Name}},
+
+Thank you for your payment! This email confirms that your transaction 
+was successful and your invoice is now marked as paid.
+
+Payment Details:
+
+	*
+
+Invoice Number: {{Invoice_Number}}
+	*
+
+Date: {{Payment_Date}}
+	*
+
+Amount Paid: {{Amount_Paid}}
+	*
+
+Payment Method: {{Payment_Method}}
+
+Order Summary:
+
+	*
+
+Service: {{Service_Name}}
+	*
+
+Total: {{Order_Total}}
+
+You can download a PDF copy of your invoice from your billing dashboard 
+here: {{Invoice_Link}}
+
+If you have any questions about this billing cycle, contact our team at 
+billing@q4iltd.com.
+
+Regards, Billing Department Q4I Limited https://q4iltd.com [1]
+
+Links:
+------
+[1] https://www.google.com/search?q=https://q4iltd.com
+--=_3efd3cc381fc79b7d829b9b525a26096
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=UTF-8
+
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=
+=3DUTF-8" /></head><body style=3D'font-size: 10pt; font-family: Verdana,Gen=
+eva,sans-serif'>
+<p data-path-to-node=3D"10">Hi {{First_Name}},</p>
+<p data-path-to-node=3D"11">Thank you for your payment! This email confirms=
+ that your transaction was successful and your invoice is now marked as pai=
+d.</p>
+<p data-path-to-node=3D"12"><strong data-path-to-node=3D"12" data-index-in-=
+node=3D"0">Payment Details:</strong></p>
+<ul data-path-to-node=3D"13">
+<li>
+<p data-path-to-node=3D"13,0,0">Invoice Number: {{Invoice_Number}}</p>
+</li>
+<li>
+<p data-path-to-node=3D"13,1,0">Date: {{Payment_Date}}</p>
+</li>
+<li>
+<p data-path-to-node=3D"13,2,0">Amount Paid: {{Amount_Paid}}</p>
+</li>
+<li>
+<p data-path-to-node=3D"13,3,0">Payment Method: {{Payment_Method}}</p>
+</li>
+</ul>
+<p data-path-to-node=3D"14"><strong data-path-to-node=3D"14" data-index-in-=
+node=3D"0">Order Summary:</strong></p>
+<ul data-path-to-node=3D"15">
+<li>
+<p data-path-to-node=3D"15,0,0">Service: {{Service_Name}}</p>
+</li>
+<li>
+<p data-path-to-node=3D"15,1,0">Total: {{Order_Total}}</p>
+</li>
+</ul>
+<p data-path-to-node=3D"16">You can download a PDF copy of your invoice fro=
+m your billing dashboard here: {{Invoice_Link}}</p>
+<p data-path-to-node=3D"17">If you have any questions about this billing cy=
+cle, contact our team at billing@q4iltd.com.</p>
+<p data-path-to-node=3D"18">Regards, Billing Department Q4I Limited <a clas=
+s=3D"ng-star-inserted" href=3D"https://www.google.com/search?q=3Dhttps://q4=
+iltd.com" target=3D"_blank" rel=3D"noopener" data-hveid=3D"0" data-ved=3D"0=
+CAAQ_4QMahgKEwiIkYL846-XAxUAAAAAHQAAAAAQ2wI">https://q4iltd.com</a></p>
+</body></html>
+
+--=_3efd3cc381fc79b7d829b9b525a26096--

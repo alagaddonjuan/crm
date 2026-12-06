@@ -1,0 +1,36 @@
+Return-path: <michael.a@q4iltd.com>
+Received: from [127.0.0.1] (helo=q4iltd.com)
+	by vps2dollar35971027 with esmtpa (Exim 4.99.5)
+	(envelope-from <michael.a@q4iltd.com>)
+	id 1xF8ey-0000000A0S1-1hon
+	for malikalagamichael@gmail.com;
+	Fri, 09 Oct 2026 07:21:08 -0400
+MIME-Version: 1.0
+Date: Fri, 09 Oct 2026 07:21:08 -0400
+From: michael.a@q4iltd.com
+To: Malikalagamichael <malikalagamichael@gmail.com>
+Subject: E-LETTER HEAD
+Message-ID: <0d3c57c7cbcf7f94cecd2660bb4fb0c4@q4iltd.com>
+X-Sender: michael.a@q4iltd.com
+Content-Type: multipart/alternative;
+ boundary="=_d625a900733f6702294105397df6049d"
+
+--=_d625a900733f6702294105397df6049d
+Content-Transfer-Encoding: 7bit
+Content-Type: text/plain; charset=US-ASCII;
+ format=flowed
+
+Hello Team,
+
+This is a test for emails going forward
+--=_d625a900733f6702294105397df6049d
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=UTF-8
+
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=
+=3DUTF-8" /></head><body style=3D'font-size: 10pt; font-family: Verdana,Gen=
+eva,sans-serif'>
+<p>Hello Team,<br /><br />This is a test for emails going forward</p>
+</body></html>
+
+--=_d625a900733f6702294105397df6049d--

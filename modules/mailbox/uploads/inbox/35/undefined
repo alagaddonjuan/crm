@@ -1,0 +1,390 @@
+ARC-Seal: i=2; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=fail;
+ b=sOuXs0CmaDwvOJ8yWj6NYATRbvlIyelkoOm1hmy/9RftUy0jBMYsmvsSRNDrLtwOld5VHtbQ77/wftSeqfPPpoePmJb5jZXzMtyhqxXmdxY1yKUhqOyXxG3hXSNnsRMVLBsnKMulGUWYFdyAThhvWTVDLG5vHS/rOsc8jg21pmiqS/w/fDLMq3GCx/uPk0VHO9OGq4UiBdYGvwgIxRUoaaGKnJ6jYNmoiCun0nPwpDX+0+NuVWC2//6azey5HAGLIbrPzk8mNrAPmtv3dF8mHS6QOaDqAjg7lbhvZhiBQfnygBC0TWusyN58d9Fo4cuJ9zLItV6PtGLNw2bg+DJIsQ==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=8w47wd01p5xnyeJtwbYCJsPlO//FuG5o4X+L83A8hAw=;
+ b=BpO54UpWGfT13xoR50E4X5fsGMtsD5uQ142pQ8Z+ELVTVP7qCI+Oolz6dtx5Bk56zl8+gUxXrWsRSxAKNbn9EVFl/6+mwYrcGS4LRQ3KSXX2Hl6fXSHctWhCEWxWrTY3JZMTTmyAPw/tF9K273yHElr87JQM/C44GDeDzGPXj+wv20Txd8BdiRp4qNAWVs5tpN5y4KdUA37vPNx3pk4ON7FgdZMY8jAv7/QVLT7ZFXDKi0xd60psW+Xfw9JsAhn1DiHLuR5Ak0/M6crkxqyMu+Lp6Wxai+ytASAhRqqwLkI0uCxHIPTzhe7giOOqmXi6PTm9Rh40z9VRykeUPnDmeg==
+ARC-Authentication-Results: i=2; mx.microsoft.com 1; spf=none (sender ip is
+ 143.55.148.84) smtp.rcpttodomain=ng.airtel.com smtp.mailfrom=q4iltd.com;
+ dmarc=none action=none header.from=q4iltd.com; dkim=fail (body hash did not
+ verify) header.d=q4iltd-com.20251104.gappssmtp.com; arc=fail (47)
+Received: from MA5P287CA0322.INDP287.PROD.OUTLOOK.COM (2603:1096:a01:21a::10)
+ by PN0PR01MB9382.INDPRD01.PROD.OUTLOOK.COM (2603:1096:c01:10f::7) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.92.7; Wed, 3 Jun 2026
+ 07:14:20 +0000
+Received: from MA1PEPF00007265.INDPRD01.PROD.OUTLOOK.COM
+ (2603:1096:a01:21a:cafe::7b) by MA5P287CA0322.outlook.office365.com
+ (2603:1096:a01:21a::10) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.21.92.7 via Frontend Transport; Wed, 3
+ Jun 2026 07:14:20 +0000
+Authentication-Results: spf=none (sender IP is 143.55.148.84)
+ smtp.mailfrom=q4iltd.com; dkim=fail (body hash did not verify)
+ header.d=q4iltd-com.20251104.gappssmtp.com;dmarc=none action=none
+ header.from=q4iltd.com;compauth=none reason=405
+Received-SPF: None (protection.outlook.com: q4iltd.com does not designate
+ permitted sender hosts)
+Received: from mx08-0074ce01.pphosted.com (143.55.148.84) by
+ MA1PEPF00007265.mail.protection.outlook.com (10.167.242.7) with Microsoft
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.21.92.5 via
+ Frontend Transport; Wed, 3 Jun 2026 07:14:19 +0000
+Received: from pps.filterd (m0420610.ppops.net [127.0.0.1])
+	by mx08-0074ce01.pphosted.com (8.18.1.11/8.18.1.11) with ESMTP id 6535gLum3086225
+	for <postpaidexperience@ng.airtel.com>; Wed, 3 Jun 2026 11:14:17 +0400
+Authentication-Results-Original: ppops.net;	spf=none
+ smtp.mailfrom=michael.a@q4iltd.com;	dkim=pass header.s=20251104
+ header.d=q4iltd-com.20251104.gappssmtp.com;	dmarc=none
+Received: from mail-yw1-f178.google.com (mail-yw1-f178.google.com [209.85.128.178])
+	by mx08-0074ce01.pphosted.com (PPS) with ESMTPS id 4ejeaj06dn-1
+	(version=TLSv1.3 cipher=TLS_AES_128_GCM_SHA256 bits=128 verify=NOT)
+	for <PostpaidExperience@ng.airtel.com>; Wed, 03 Jun 2026 11:14:17 +0400 (ZP4)
+Received: by mail-yw1-f178.google.com with SMTP id 00721157ae682-7e10f91425fso2714547b3.0
+        for <PostpaidExperience@ng.airtel.com>; Wed, 03 Jun 2026 00:14:17 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1780470856; cv=none;
+        d=google.com; s=arc-20240605;
+        b=ZhU6KzKeyn+gycCh+7xLX60DCbPEmdtmpVKvaE60Eaxcuuf86zCyVjs9Yc9rsE3KKX
+         h6xgYOFo1KoRlxGUlpEC3Dp3OMNjydRhyb8TtAmaokZ0uw/+jeaBK4BN25SLqc166VdP
+         eyKGkBcrk4EwjGxEZlKEMXD/1pBhHIfkK1/jKa2yFPCHnSWZOa8t9Z1ibM4bTHAnEk66
+         3XerI5VlT27XIx1BY4/UlUktmBwfUDLut1136kjn+seOWxoaI3HNaVUecKwV+P+Dekxi
+         GJNRX/N/lVXIYoZ/AnzlPagDcrz9L3OxVAiQi5F0NN9kbeqAizK5usqdgwGPqb4QFU+z
+         I+qw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :dkim-signature;
+        bh=pWQxgbTmgyCrkLJ2SRRc8hKdJ1gWFVtJCE4w//GQEFk=;
+        fh=9NXwW+sWaKBHMK85IhXfySLNvCoglxjVnZrFvKtXYOg=;
+        b=f9doffgCKRkNGgrBYsZOhdz5lCr/I1vVDZKTuvCbH7DLR/Vhp8CEG5A5WUtLETteuE
+         lxBoPB6VICOIxDZbaOx5YDo4tJbV+A/rEleoX+0aUbJSOUy5dnG67JxBTTKg79UyG7P9
+         46YRxX1u7xGlTeqW+m1e+ggp40DhhH29+HOHfYI8y1hAQqBtcUXsRL0elVTyRlRwxpDX
+         vdC8Hei+1keWOOmS5W+FLGPWL3aLOTWNoXVEJpAhsV3jJGfN4WHDwqpJFl+hzpsEUXMw
+         CKzHrmF+N4icrvhJFLztAqIB3kbmi769FPIwL55YfUWh89FVXi4eo6qXs/QiBhFYsKQa
+         K1EA==;
+        darn=ng.airtel.com
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=q4iltd-com.20251104.gappssmtp.com; s=20251104; t=1780470856; x=1781075656; darn=ng.airtel.com;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :from:to:cc:subject:date:message-id:reply-to;
+        bh=pWQxgbTmgyCrkLJ2SRRc8hKdJ1gWFVtJCE4w//GQEFk=;
+        b=m/lentjPreSGxhVtmD9kJ9Kl1j7rexXjR/y2ErLlp1Q58lyb8N0TQYNpRNJJ9XDt5Y
+         lyoI+jbeSUP+p4/XlAVpNdhWizESH3u3JsGeuyZfCK7oAOYPYhiucvlLH1I8wtOYRMas
+         wSyqQbN24r3AvwGOrxnRLTONzEeQUpDnlDtakdPMvTpvFt3fZg8dbEyR8PXAWORT+quR
+         UzNQOzAu/tkLBTP2Rp96HWv2dXGiPDRQS6l9OaJVYj2OXh4hhJ7g5f0pzV904KTwjgym
+         Gh2EMWvE3QnYkjoOV8jFtItW7xClPuReepf+ZTeyH9jYFDTZdxoY4utkmvhQrmUUKwT9
+         aeJA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20251104; t=1780470856; x=1781075656;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :x-gm-gg:x-gm-message-state:from:to:cc:subject:date:message-id
+         :reply-to;
+        bh=pWQxgbTmgyCrkLJ2SRRc8hKdJ1gWFVtJCE4w//GQEFk=;
+        b=b6zrzjwGkF2OSZLC8Xwm3RoMtS4KtUurxlvi8pLiMfusQGHTlQnRwZ5/gce6CjNjUH
+         tv7+eb01qxX+F5Jjyrw4m15i3dxFe4L9aDExFwC8rccMmT7w+N/vZhii3GqQc9VDNKJv
+         SKLQVpRozexc714Yd/3/xj9CZvolWZD0FVGAaW5ps1SxWX6HlxT/B8aM7Oaw9o+lex6g
+         DT+kwA4/0VHXVZjevlOkdJmZd9QVz9A40ohJZuSrSYeuPlA0iA3unj1o0LHQ3CyO236Y
+         aPwiSmIQYyA++WxeXK/9lJvDOQOQyMFbgKGc+xE1KT441cDROyTzdBOz+jZ3AETYGSCG
+         kwLA==
+X-Gm-Message-State: AOJu0YwdP5qTQmuBPZX2yRXmBgJdWMIZfuP2DjH2fiDfNUodi7r9xsyk
+	5tN+UYYUCfua3avf9Fv3mQ7vj4/1I/HF+Ds+kAq7AVsrqOhbdxtpmzag1Z1C+jgT6JuAkJsAIAu
+	HlqzsFW7HTYNF2RXJTIS5B1KEKTGhg8kyN9Bj6dmnNvMAzoPASTUOKxw8ZiIENg==
+X-Gm-Gg: Acq92OGTgXGyFF6Utbi6/mT/vmalXHS0jIUjh2sMjMgG/g7vFiyW2GFrpkP0IT8hy2x
+	iL80f9JZzSFm1/yGkLUObeyQ9tb+pbEg5yOTE6aOKYmzM5H2iFkrmiq++Oh5SBG8RyVJpyKNajy
+	kEqqGeNtA5wCQqqv1mav+O5AkZ1SB0xiykhKqnIxVPH5SjAjTrRWYlIVmNwNYjwfoASKRrreBBk
+	LXcpHMDybSpEkyCN9GrBaxSsaOxviAYX3UwYeyKLg/F0/K8cyv4GficUUiXSbzzv0oNgTwAEg1k
+	Qyztxl6nEubsGXywLw==
+X-Received: by 2002:a05:690c:6b0a:b0:7e8:60bd:979d with SMTP id
+ 00721157ae682-7ea58d5646amr13339367b3.23.1780470856232; Wed, 03 Jun 2026
+ 00:14:16 -0700 (PDT)
+MIME-Version: 1.0
+References: <CA+SFwKaZ5rtrGErCHKbUzxFczROJeaWbdiHXZHop2-Mb1T3cYg@mail.gmail.com>
+In-Reply-To: <CA+SFwKaZ5rtrGErCHKbUzxFczROJeaWbdiHXZHop2-Mb1T3cYg@mail.gmail.com>
+From: Michael Alaga <michael.a@q4iltd.com>
+Date: Wed, 3 Jun 2026 03:14:04 -0400
+X-Gm-Features: AVHnY4IKYqJR6rrABK9ahqQsbIkAU36gOGni-pEYVTC1HEMtkP7ZW7ZJtYbkhE0
+Message-ID: <CA+SFwKY4KxRUW5f_e_ePd9iCwB6f6qrcoEpx3nqXOOgtPA0kng@mail.gmail.com>
+Subject: Re: POSTPAID REGISTRATION
+To: PostpaidExperience@ng.airtel.com
+Content-Type: multipart/alternative; boundary="000000000000eb41e40653542c07"
+X-Proofpoint-GUID: fA-ummOdcyyCvZTtJdU5cG0SJKFkFCNA
+X-Authority-Analysis: v=2.4 cv=RM6D2Yi+ c=1 sm=1 tr=0 ts=6a1fd449 cx=c_pps
+ a=d9nYjDofizGUgDA3bwd8Cw==:117 a=FelO9ux0wxsA:10 a=eLXgPJCrhLoA:10
+ a=Kan8h273Bse8B8Jy5C1n:22 a=bi4tpwfQle3TJmZrXAfb:22 a=8nF_rMNYRd9HGJ9gfu1K:22
+ a=jGXmt2AvAAAA:8 a=_mUcUItf9jO29tnkl80A:9 a=QEXdDO2ut3YA:10
+ a=057kbcDUiGcuWVlrlLAA:9 a=K_lRUzwyyBjKMDuL:21 a=lqcHg5cX4UMA:10
+ a=Zo2KgDUY8O1_hCnezq_m:22 a=4IUk1L_uaeDLTYdCCRG3:22 a=0_p3O2MQMJn0IMKQF04u:22
+X-Proofpoint-Spam-Details-Enc: AW1haW4tMjYwNjAzMDA2NyBTYWx0ZWRfX5OE3alBa/CQv
+ fC6nRGmltAePVGrPqB2R4G3gGin473UeboyJgzsQUBdolKqFqp/8Ez6k5Ze1029cwXzsXBgwA0p
+ glo4JLMAhfdvTbJL9ajnkJPljRJN0+mf1Z/sFfHMTvJq5mGNsCVR/4NAWR78rIk0X42yXJxV0an
+ WNc9N6PH8ySp1GeAZF+Rj1LIiaOtRjgaFX/cuxcdmX4E91+bJIvaOOIuhRvK++ZqRfOAb6VibpG
+ wOkgur/Cl5p8hQ3iq4BiiBI2I3zpDbTPUoIVeluQ18EkMQptA/afMfUQsGGa1KmBT+d0mtK5dzS
+ LCcleq9HllM4o+yjGka5614gc0VL7JXMh34i+GLt4iT229J9l8wT0mCFlH+Cs04gMI0kxY3YGbK
+ uYaQR2svZ9lwdcBm7S7FQiuF/f8sjDBJJvgtc3eitIsuD007v/ZHqfwXXA4se8BxnubdJG58Qih
+ rMWODFxPmgzAWUlPTPI47K0nrxqY79W7qNFw70TRFjEo7gwiwr0ZqM7nN8S6C1Xd6infgnX5UIa
+ /gvKoCfJ+dHIbo6y1PviEAgIaKXlg=
+X-CLX-Response: 1TFkXGxMbEQpMehcbGh4RCllEF2gBfhpgbGkdHUNoEQpYWBdsHm5ibHhmWXp
+ eZhEKeE4XZURnQXtLeEJbH2kRCnlMF2tHfn9saFB6SwVJEQpDSBcbGBoRCkNZFwcYGR4RCkNJFx
+ oEGhoaEQpZTRdnZnIRCl9ZFxkZGhEKX00XZ2ZyEQpZSRcHHxlxGwYHGxofdwYbHh4GGgYaBhwZB
+ hgaGnEbGhoQGncGGgYaBhoGBxgfBhoGGnEaEBp3BhoRClleF2hjeREKSUYXS0NYXk9GS0xYQ0lL
+ dUJFWV5PThEKSUcXeE9NEQpDThdMawdfR0dlTklTU2lccH5eYE5/H0ltGnlgYWxBbGlkaxEKWFw
+ XHwQaBB4YGgUbGgQSGgQbGR4EGRkQGx4aHxoRCl5ZF0J8ckBBEQpNXBcbGBwRCkxaF3hpQk1pEQ
+ pFWRdpEQpMXxd6BQUFBQUFBQUFRBEKTEYXbGtrEQpCTxdoRXsBfE9Pf0kdRxEKQ1oXGBoTBBIfB
+ BsYEgQbHRIRCkJeFxsRCkJFF2dmeF1ucxN5eBliEQpCThdlRGdBe0t4QlsfaREKQkwXbB5uYmx4
+ Zll6XmYRCkJsF2VHHBx+aU1/E29gEQpCQBdvf1kYElhZYW5DaREKQlgXZV1LQx1HQGh6Z2IRCk1
+ eFxsRClpYFxgRCnlDF2AabV5LSE1HS2tpEQpZSxcYHx0RCnBoF2FmZgFEGl1LaEBZEBkaEQpwaB
+ dhZnJkZ0J8WmJhbRAZGhEKcGgXb2JwEkBcTWwTfnAQGRoRCnBoF2wfHkFjfEd7SEtFEBkaEQpwa
+ BdsQkxwZn5iTR5oGRAZGhEKcGgXbGljR15eGl1FRFsQGRoRCnBoF2J5U2ZYYGsSckdjEBsaHxEK
+ cGgXZ25IS0FTcxprTR8QGRoRCnBsF2F9S11kZllgcmUaEBkaEQptfhcbEQpYTRdLESA=
+X-Proofpoint-ORIG-GUID: fA-ummOdcyyCvZTtJdU5cG0SJKFkFCNA
+X-CLX-Shades: MLX
+X-Proofpoint-Banner-Trigger: unknownsender
+X-Proofpoint-Virus-Version: vendor=baseguard
+ engine=ICAP:2.0.293,Aquarius:18.0.1143,Hydra:6.1.125,FMLib:17.12.100.49
+ definitions=2026-06-03_02,2026-05-28_03,2025-10-01_01
+X-Proofpoint-Spam-Details: rule=inbound_notspam policy=inbound score=0
+ adultscore=0 bulkscore=0 priorityscore=104 suspectscore=0 impostorscore=0
+ unknownsenderscore=20 clxscore=191 malwarescore=0 spamscore=0
+ lowpriorityscore=0 phishscore=0 classifier=typeunknown authscore=0 authtc=
+ authcc= route=inbound adjust=0 reason=mlx scancount=1
+ engine=8.22.0-2605210000 definitions=main-2606030067 domainage_hfrom=257
+Return-Path: michael.a@q4iltd.com
+X-EOPAttributedMessage: 0
+X-EOPTenantAttributedMessage: 16c73727-979c-4d82-b3a7-eb6a2fddfe57:0
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic: MA1PEPF00007265:EE_|PN0PR01MB9382:EE_
+X-MS-Office365-Filtering-Correlation-Id: ac0fc028-d29c-49e2-9a3b-08dec13fbb8e
+X-Microsoft-Antispam:
+ BCL:0;ARA:13230040|82310400026|43022699015|8096899003|13003099007|22082099003|19002099003|16102099003|5063699009|11063799006|56012099006|18003699003;
+X-Microsoft-Antispam-Message-Info:
+ =?us-ascii?Q?eyjiJd05hrQ43Z4g1uhJsFIrEnwGO+oWnW6TKcACLkhSFUibg85VoAFL38hS?=
+ =?us-ascii?Q?U+KFiUZQYJXIRVPhPeyNgRFukPkU+6KF2EHiEHoaBZvYxCCMAmKHu4FQDI0B?=
+ =?us-ascii?Q?EAUOzcqlhNydWQzEN+fj15qIJ0rOLGId2flNk17p032zMy6qN6hKnfQ4zm07?=
+ =?us-ascii?Q?HZJT2WsHS44GSRDTn6jZmJWbvQ7NWFChwo2KMd6W+jxUVAxs6IsfiaVKvFxe?=
+ =?us-ascii?Q?foQPSRDgxCh0opZAWKVOvWoBHmDqf6ewaewIvDkMk0u+sbmPb/yP+IMuCMvV?=
+ =?us-ascii?Q?qrRpk/MvjQEgqExUrURQAr282BdEYB+9V+6oHcAR9lEpJ2aSEF95bB3Vbt0N?=
+ =?us-ascii?Q?MiI6Ea0nXgdlhKahSnxGvkqaJBkRIR0tpbbmX5234ItwWfIifvs2JjIiGUo8?=
+ =?us-ascii?Q?Ao9vWggRkEgFRrGdA9YDLtlzqfpcquS8M8Sw1Ooft+LePeywec2p3RaCOJWb?=
+ =?us-ascii?Q?nhEnXIV8hkVFRUI3Ojdo3aEQsvz81UcQ3JV8PixyEguxS9DhADSQNBZTByn1?=
+ =?us-ascii?Q?IWIIsIJ6Hx1XZHsixH68VDT5vCbl3ugcQ0sx1FKMyYdTgBIDw9fBgB7jR8pA?=
+ =?us-ascii?Q?6+VJCHrGL/W4xTf1KkMVwjeFLRIyeE+tFCEDclaCzRcW/EchxNm25MhpBV5v?=
+ =?us-ascii?Q?GdQdpLACBLjxaOrNlankbpASn6RVlT3AvgYZjX5HeR8Cx/pwjHL5XtCNPQTB?=
+ =?us-ascii?Q?IAqy9X9idWEZ0JtnE0EQ/Q+7rppg14yBzxbX8D7RlE7ofw2Vc2OJFZIrjP3U?=
+ =?us-ascii?Q?HrHJdNcfYbZgkl5JvREj1a9SEc48JVnOnNiZg6341Vr80nt32kLyvrufI9md?=
+ =?us-ascii?Q?jjqwrgAMr8CXOnO8GF3OkRFLPRIDToYmzBip30kjfe9S1PbfkiJzEuEA0qZh?=
+ =?us-ascii?Q?u3flJVopNndTUPu+zuwwu7/2vLsZoua2t5mWdqzU9K9icCzlyJqz+vPaFdNU?=
+ =?us-ascii?Q?hzP6VmRuQg+i36zh+nAYqTwKdJ28Wseh8MiQnmYrc1b9rVPOZGlChdE96X4e?=
+ =?us-ascii?Q?v6bU57OTGa87B3zkGXBRNgWS1CBIo4EwUuXDtouGqJe4Wa0QQ+jq9XybH/MP?=
+ =?us-ascii?Q?bBH/stm50fvXyz5pYUQFQjileb2wPczmEulH4VWidUatphbS5GphhGPjwVX8?=
+ =?us-ascii?Q?0KqYhfeZX9wg23mMqr7UArARTFaFfOuNOaA9q9efZltxXweHiGTBYgUQut1U?=
+ =?us-ascii?Q?B/cdQtXEm8KioSQJd4ww4/znoWG32e/zeAFDEZVlucNIOULkiY92iCjXhROP?=
+ =?us-ascii?Q?wxbzxD7HjZx6Y3Fwaf0I83wt2xXgeqjujyzokfUUuJhuO7igmNJbrVJeiw92?=
+ =?us-ascii?Q?A3n3Sl0HuGPNxLqdDkLn+Kz9daN9xp8lSZjZa9Tm4dh+hir1oeZNi2EjWhBo?=
+ =?us-ascii?Q?O9aqKpy0EjXuUYlWgKLd9abewpHzxhIxVRCiLszQQuzhwDTwFZ+DpOxCQZOb?=
+ =?us-ascii?Q?uqdYLBhNnOWU8ABrAaDjxHiGoCU7Jl3PSvaYRomdmNhc59ePvrpr2/6CDlVj?=
+ =?us-ascii?Q?y7sACwIhOevSKo9CpBtcg3MOSUCy7LjDtsT7QB0KUCoUnfmV68iWyABYFnyB?=
+ =?us-ascii?Q?VCILBRzKfZVvRgcyaZhpSKUq+pBqVwSfycaqZhJpdvduuWkqJpv+IDakLviY?=
+ =?us-ascii?Q?D1ZD3mzhwv/EuKgEUWKqG0R+H48S2bPVOgGFKPawu6iGqkXL6QP/387LilY+?=
+ =?us-ascii?Q?QX1F7NTl5Y5NVB5+rg+7Gdt7e59rVPa4TcqgzxlcmJ/ZF/hP7RMVqH7yzEvi?=
+ =?us-ascii?Q?MbibRUQjahiEoKzM6Hl0tOAsZ5uTVPxG2caXXlsG799drMCxu6qYxiQ7NXM+?=
+ =?us-ascii?Q?w1Wi270Fu6l6EH9gcXOH5Y/hNyX1oUELC89j3f2GnGr3qGOOiezeW0XO3nho?=
+ =?us-ascii?Q?ailMRkd0KsxyAvcIZ3DH5laFid4RiU1/9rbqkuOc80I38hqFDIRiEpaj4N4x?=
+ =?us-ascii?Q?MEJ73FC6bBXWb65fevYw6l0gAYsERYqWn6QA/+oGFsPABXrWTckdLpPtWLdJ?=
+ =?us-ascii?Q?mALyi9ZDI30ZmdLdqzSbL1aXYF7OnT2u05tFfwzMRAl/9Au0gR883eDmxPVj?=
+ =?us-ascii?Q?uSGJc1G1fthAw4gAM5j50Gv7GXg8ipAj1qQw5JGWsQhGtpxI2BmQ5IzMPUgV?=
+ =?us-ascii?Q?uwo+9Burc8CFC0HVLhHa3lJvY2OWQceZNcO4Cyzg6go12yGPu8gQf+R/ChCq?=
+ =?us-ascii?Q?5eeKqz0ssML5q/bly8Km+aGSqzsUJPpObr4O6YD4nblxnYtKVIym5hQOUWUW?=
+ =?us-ascii?Q?8mVgBki5ilDU0vEaFIFdBIS/VebLyAmJinwBml03dt8skg6bTVyCENd/WEc3?=
+ =?us-ascii?Q?oYWOnnITVO9Gxc9WJSQMKMaiq8xrl6/lpFu809IePjy/rA5eEnhUbb0z/RW+?=
+ =?us-ascii?Q?+ly1oTMics/2OF25duyf8QNP2ol1OMmIQ/g5tgjlY7d+9J8AkB0FCFegaJvk?=
+ =?us-ascii?Q?4LZjqNLHyfhq+ShYDLuSxWO4hN0FK7HqR2BbIXa6yg4GSHwd9cAP2ln8pdSv?=
+ =?us-ascii?Q?ZEg6GdkMvqu8S3UeBly18H46qMVd+B39ZkpuirjxFPWsi+2pykYs/p/8/NM9?=
+ =?us-ascii?Q?ArozfdX2Q258HSdbhpEIy0Su9+5JBWunVfdEHgEIqlXFpuYyRlNxfEtsd9WT?=
+ =?us-ascii?Q?l2FwuR2hly/vy18BpVFwfgfjPt7L3N/+bophOGQaTpvOFbu1zX1Z4Pg8K6I3?=
+ =?us-ascii?Q?ZawH0JkedEsGPomJ34qIE/q471I7LpuiWloaXEJ+oyZYok/sgjMOhwYrp5cv?=
+ =?us-ascii?Q?kqxetmKU8cz/Pyplapxu//nLXpB8SOurgeOa9ZD5WQBZMwoPtu66Khwvangm?=
+ =?us-ascii?Q?XixBAcZuSFlxb2y5R/wd/zY3t/mkBf4U3+y9hhavbwb72LIB7uZDHFQY?=
+X-Forefront-Antispam-Report:
+ CIP:143.55.148.84;CTRY:US;LANG:en;SCL:1;SRV:;IPV:CAL;SFV:NSPM;H:mx08-0074ce01.pphosted.com;PTR:mx08-0074ce01.pphosted.com;CAT:NONE;SFS:(13230040)(82310400026)(43022699015)(8096899003)(13003099007)(22082099003)(19002099003)(16102099003)(5063699009)(11063799006)(56012099006)(18003699003);DIR:INB;
+X-MS-Exchange-ForwardingLoop:
+ ForwardingHandled;16c73727-979c-4d82-b3a7-eb6a2fddfe57
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 03 Jun 2026 07:14:19.8488
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: ac0fc028-d29c-49e2-9a3b-08dec13fbb8e
+X-MS-Exchange-CrossTenant-Id: 16c73727-979c-4d82-b3a7-eb6a2fddfe57
+X-MS-Exchange-CrossTenant-AuthSource:
+ MA1PEPF00007265.INDPRD01.PROD.OUTLOOK.COM
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: PN0PR01MB9382
+
+--000000000000eb41e40653542c07
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear Team,
+
+I would like to add this line 07010966709 to postpaid as well. What are the
+additional charges? Or what are the requirements for this to take effect?
+
+Regards,
+
+On Tue, Jun 2, 2026 at 1:13=E2=80=AFAM Michael Alaga <michael.a@q4iltd.com>=
+ wrote:
+
+> Dear Team,
+>
+> I would like to add this line 07010966709 to postpaid as well. What are
+> the additional charges? Or what are the requirements for this to take
+> effect?.
+>
+> Regards,
+>
+
+--000000000000eb41e40653542c07
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<head><!-- BaNnErBlUrFlE-HeAdEr-start -->
+<style>
+  #pfptBannerpljrynb { all: revert !important; display: block !important;
+    visibility: visible !important; opacity: 1 !important;
+    background-color: #dcd4d0 !important;
+    max-width: none !important; max-height: none !important }
+  .pfptPrimaryButtonpljrynb:hover, .pfptPrimaryButtonpljrynb:focus {
+    background-color: #b8b2ae !important; }
+  .pfptPrimaryButtonpljrynb:active {
+    background-color: #95908d !important; }
+  html:root, html:root>body { all: revert !important; display: block !impor=
+tant;
+    visibility: visible !important; opacity: 1 !important; }
+</style>
+
+<!-- BaNnErBlUrFlE-HeAdEr-end -->
+</head><!-- BaNnErBlUrFlE-BoDy-start -->
+<!-- Preheader Text : BEGIN -->
+<div style=3D"display:none !important;display:none;visibility:hidden;mso-hi=
+de:all;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;opacity:0=
+;overflow:hidden;">
+Dear Team, I would like to add this line 07010966709 to postpaid as well. W=
+hat are the additional charges? Or what are the requirements for this to ta=
+ke effect? Regards, On Tue, Jun 2, 2026 at 1:=E2=80=8A13 AM Michael Alaga &=
+lt;michael.=E2=80=8Aa@=E2=80=8Aq4iltd.=E2=80=8Acom&gt;</div>
+<!-- Preheader Text : END -->
+
+<!-- Email Banner : BEGIN -->
+<div style=3D"display:none !important;display:none;visibility:hidden;mso-hi=
+de:all;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;opacity:0=
+;overflow:hidden;">ZjQcmQRYFpfptBannerStart</div>
+
+<!--[if ((ie)|(mso))]>
+  <table border=3D"0" cellspacing=3D"0" cellpadding=3D"0" width=3D"100%" st=
+yle=3D"padding: 0px 0px 10px 0px; direction: ltr" lang=3D"en"><tr><td>
+    <table border=3D"0" cellspacing=3D"0" cellpadding=3D"0" style=3D"paddin=
+g: 0px 8px 6px 8px; width: 100%; border-radius:4px; border-top:4px solid #9=
+5908d;background-color:#dcd4d0;"><tr><td valign=3D"top">
+      <table align=3D"left" border=3D"0" cellspacing=3D"0" cellpadding=3D"0=
+" style=3D"padding: 0px 8px 4px 8px; font-size: 12px; line-height: 16px">
+	<tr><td style=3D"color:#000000; font-family: 'Arial', sans-serif; font-wei=
+ght:bold; font-size:14px; line-height: 20px; direction: ltr">
+	  This Message Is From an Untrusted Sender
+	</td></tr>
+	<tr><td style=3D"color:#000000; font-weight:normal; font-family: 'Arial', =
+sans-serif; font-size:12px; direction: ltr">
+          You have not previously corresponded with this sender.
+	</td></tr>
+
+      </table>
+      <![if ie]><br clear=3D"all"><![endif]>
+      <table align=3D"right" border=3D"0" cellspacing=3D"0" cellpadding=3D"=
+0" style=3D"padding: 0px 0px 4px 0px; font-size: 14px; line-height: 36px"><=
+tr>
+	<td style=3D"direction: ltr">&nbsp;&nbsp;<a target=3D"_blank" href=3D"http=
+s://us-phishalarm-ewt.proofpoint.com/EWT/v1/NkTqMbIja80B!NQtSVQ3JvS_r4IX_su=
+Apgs9gHF4UlJJufeOQn32QFl7gFk-_S96N5de2667gasnWcA-L5rDGstnUNkysKw0eNmXHcSyBF=
+Zx47X3EVfrkWG1GMR-mZEK5inQOdsV3D36RJ9jH$" style=3D"mso-padding-alt: 7px; pa=
+dding: 7px; border-radius: 2px; border: 1px solid #666666; "><strong style=
+=3D"font-weight: normal; color: #000000; text-decoration: none; font-family=
+: 'Arial', sans-serif; font-size: 14px;">&nbsp;&nbsp;Report&nbsp;Suspicious=
+&nbsp;&nbsp;</strong></a>&nbsp;&nbsp;&zwnj; </td>
+      </tr></table>
+    </td></tr></table>
+  </td></tr></table>
+<![endif]-->
+
+<![if !((ie)|(mso))]>
+  <div dir=3D"ltr" lang=3D"en" id=3D"pfptBannerpljrynb" style=3D"all: rever=
+t !important; display:block !important; text-align: left !important; margin=
+: 0 0 10px 0 !important; padding:7px 16px 8px 16px !important; border-radiu=
+s: 4px !important; min-width: 200px !important; background-color: #dcd4d0 !=
+important; background-color: #dcd4d0; border-top: 4px solid #95908d !import=
+ant; border-top: 4px solid #95908d;">
+    <div id=3D"pfptBannerpljrynb" style=3D"all: unset !important; float:lef=
+t !important; display:block !important; margin: 1px 0 1px 0 !important; max=
+-width: 600px !important;">
+      <div id=3D"pfptBannerpljrynb" style=3D"all: unset !important; display=
+:block !important; visibility: visible !important; background-color: #dcd4d=
+0 !important; color:#000000 !important; color:#000000; font-family: 'Arial'=
+, sans-serif !important; font-family: 'Arial', sans-serif; font-weight:bold=
+ !important; font-weight:bold; font-size:14px !important; line-height:1.29 =
+!important; line-height:1.29">
+	This Message Is From an Untrusted Sender
+      </div>
+      <div id=3D"pfptBannerpljrynb" style=3D"all: unset !important; display=
+:block !important; visibility: visible !important; background-color: #dcd4d=
+0 !important; color:#000000 !important; color:#000000; font-weight:normal; =
+font-family: 'Arial', sans-serif !important; font-family: 'Arial', sans-ser=
+if; font-size:12px !important; line-height:1.5 !important; line-height:1.5;=
+ margin-top:2px !important;">
+You have not previously corresponded with this sender.
+      </div>
+
+    </div>
+    <div id=3D"pfptBannerpljrynb" style=3D"all: unset !important; float: ri=
+ght !important; display: block !important; display: block; margin-left: 16p=
+x !important; margin-top: 1px !important; text-align: right !important; wid=
+th: fit-content !important; font-size: 12px !important">
+<a id=3D"pfptBannerpljrynb" href=3D"https://us-phishalarm-ewt.proofpoint.co=
+m/EWT/v1/NkTqMbIja80B!NQtSVQ3JvS_r4IX_suApgs9gHF4UlJJufeOQn32QFl7gFk-_S96N5=
+de2667gasnWcA-L5rDGstnUNkysKw0eNmXHcSyBFZx47X3EVfrkWG1GMR-mZEK5inQOdsV3D36R=
+J9jH$"
+    style=3D"all: unset !important; display: inline-block !important; text-=
+decoration: none">
+    <div class=3D"pfptPrimaryButtonpljrynb" style=3D"display: inline-block =
+!important; display: inline-block; visibility: visible !important; opacity:=
+ 1 !important; color: #000000 !important; color: #000000; font-family: 'Ari=
+al', sans-serif !important; font-family: 'Arial', sans-serif; font-size: 14=
+px !important;  font-weight: normal !important; text-decoration: none !impo=
+rtant; border-radius: 2px !important; margin-top: 3px !important; margin-bo=
+ttom: 3px !important; margin-left: 16px !important; padding: 7.5px 16px !im=
+portant; white-space: nowrap !important; width: fit-content !important;
+	border: 1px solid #666666">
+	Report&nbsp;Suspicious
+    </div>
+</a>
+    </div>
+    <div style=3D"clear: both !important; display: block !important; visibi=
+lity: hidden !important; line-height: 0 !important; font-size: 0.01px !impo=
+rtant; height: 0px">&nbsp;</div>
+  </div>
+<![endif]>
+
+<div style=3D"display:none !important;display:none;visibility:hidden;mso-hi=
+de:all;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;opacity:0=
+;overflow:hidden;">ZjQcmQRYFpfptBannerEnd</div>
+<!-- Email Banner : END -->
+
+<!-- BaNnErBlUrFlE-BoDy-end -->
+<div dir=3D"ltr">Dear Team,<div><br></div><div>I would like to add this lin=
+e 07010966709 to postpaid as well. What are the additional charges? Or what=
+ are the requirements for this to take effect?<br><br>Regards,</div></div><=
+br><div class=3D"gmail_quote gmail_quote_container"><div dir=3D"ltr" class=
+=3D"gmail_attr">On Tue, Jun 2, 2026 at 1:13=E2=80=AFAM Michael Alaga &lt;<a=
+ href=3D"mailto:michael.a@q4iltd.com">michael.a@q4iltd.com</a>&gt; wrote:<b=
+r></div><blockquote class=3D"gmail_quote" style=3D"margin:0px 0px 0px 0.8ex=
+;border-left:1px solid rgb(204,204,204);padding-left:1ex"><div dir=3D"ltr">=
+Dear Team,<div><br></div><div>I would like to add this line 07010966709 to =
+postpaid as well. What are the additional charges? Or what are the requirem=
+ents for this to take effect?.<br><br>Regards,</div></div>
+</blockquote></div>
+
+--000000000000eb41e40653542c07--
