@@ -3,9 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Database Backup
-Description: Default module to perform database backup
+Module Name: Q4I Database Backup
+Description: Automated and on-demand database backup utility for Q4I CRM.
 Version: 2.3.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

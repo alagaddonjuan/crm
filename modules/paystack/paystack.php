@@ -5,10 +5,10 @@
  */
 defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Paystack
-Description: Paystack module for invoice payment.
-Author: Boxvibe Technologies 
-Author URI: https://www.boxvibe.com
+Module Name: Q4I Paystack
+Description: Paystack online payment gateway for Q4I CRM & SaaS invoices.
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Version: 1.0.0
 Requires at least: 2.3.*
 */

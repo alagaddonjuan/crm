@@ -6,9 +6,11 @@ use Perfexcrm\EInvoice\OutputWriter;
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: e-Invoice
-Description: Default module for e-Invoice
+Module Name: Q4I e-Invoice
+Description: Electronic invoicing and structured invoice export for Q4I CRM.
 Version: 1.0.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 3.3.*
 */
 

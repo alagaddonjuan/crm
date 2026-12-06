@@ -4,10 +4,10 @@
  */
 defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Rave by flutterwave
-Description: rave module for invoive payment for more info click on Author Name
-Author: Techy4m
-Author URI: https://codecanyon.net/user/techy4m/portfolio
+Module Name: Q4I Flutterwave (Rave)
+Description: Flutterwave online payment gateway for Q4I CRM & SaaS invoices.
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Version: 1.0.0
 Requires at least: 2.3.*
 */

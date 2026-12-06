@@ -3,9 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Menu Setup
-Description: Default module to apply changes to the menus
+Module Name: Q4I Menu Setup
+Description: Customize sidebar and setup navigation menus in Q4I CRM.
 Version: 2.3.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

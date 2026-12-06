@@ -70,7 +70,7 @@
                 <div class="form-group">
                     <label for="report_recipients" class="control-label"><small class="req text-danger">* </small>Recipient Email Addresses (Comma Separated)</label>
                     <textarea id="report_recipients" name="recipients" class="form-control" rows="2" required="required" placeholder="e.g. client@brand.com, marketing@agency.com, executive@acme.com"></textarea>
-                    <p class="help-block text-muted small">Notifications will be dispatched automatically via Perfex CRM's mailer during cron execution.</p>
+                    <p class="help-block text-muted small">Notifications will be dispatched automatically via Q4I CRM's mailer during cron execution.</p>
                 </div>
 
                 <div class="form-group">

@@ -2,9 +2,11 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: CSV Export Manager
-Description: Default module for Exporting data in CSV
+Module Name: Q4I CSV Export Manager
+Description: Bulk CSV data exporter for Q4I CRM records.
 Version: 1.0.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.9.3
 */
 define('EXPORTS_MODULE_NAME', 'exports');

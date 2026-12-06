@@ -3,9 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Surveys
-Description: Default module for sending surveys
+Module Name: Q4I Surveys
+Description: Customer feedback and campaign surveys for Q4I CRM.
 Version: 2.3.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

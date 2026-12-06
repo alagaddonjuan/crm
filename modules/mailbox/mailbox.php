@@ -22,12 +22,12 @@ if (!function_exists('decode_mime_header')) {
 }
 
 /*
-Module Name: Email CRM
-Module URI: 
-Description: Email CRM is a webmail client for Perfex's dashboard.
+Module Name: Q4I Email CRM
+Module URI: https://q4iltd.com
+Description: Integrated webmail and IMAP/SMTP email client for Q4I CRM.
 Version: 1.0.0
 Requires at least: 3.0
-Author: Michael Alaga
+Author: Q4 International Ltd
 Author URI: https://q4iltd.com
 */
 

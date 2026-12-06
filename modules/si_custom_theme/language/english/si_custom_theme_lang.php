@@ -36,7 +36,7 @@ $lang['si_ct_settings']              = 'Settings';
 $lang['si_ct_settings'] = 'Custom Theme Settings';#settings
 $lang['si_ct_settings_validate']     = 'Validate';
 $lang['si_ct_settings_purchase_code_help'] = "You have received purchase code in your email, while you purchased this module. Kindly add that code here and validate to activate this module.";
-$lang['si_ct_settings_valid_purchase_help'] = "It is recommended to purchase this module only from <a href='https://codecanyon.net/user/sejalinfotech/portfolio' target='_blank'>https://codecanyon.net/</a>. DO NOT PURCHASE SCRIPT FROM OTHER NULLED WEBSITES. They are unauthorized to sell this script and may alter the module and laced the code with malware or compromising code that can/will cause harm to your server.<br/>";
+$lang['si_ct_settings_valid_purchase_help'] = "Enter your valid module license purchase code to activate theme management.<br/>";
 $lang['si_ct_settings_activated_info'] = "You have successfully activated this module. To setup your theme styles, Click here";
 #settings db fields
 $lang['si_ct_settings_activation_code'] = 'Enter Module Licence Purchase Code';
@@ -119,7 +119,7 @@ $lang['si_ct_thumbnail_color_1']                   = 'Thumbnail Color 1';
 $lang['si_ct_thumbnail_color_2']                   = 'Thumbnail Color 2';
 $lang['si_ct_thumbnail_color_3']                   = 'Thumbnail Color 3';
 
-$lang['si_ct_note_for_version']					   = 'Note : <font color="red">**</font> Fields are for Lower version of Perfex CRM, not for 3.0 or higher';	
+$lang['si_ct_note_for_version']					   = 'Note : <font color="red">**</font> Fields are for legacy versions prior to Q4I CRM 3.0';	
 $lang['si_ct_toggle_dark_mode']                    = 'Toggle Dark Theme Mode';
 $lang['si_ct_settings_daily_rotation']             = 'Enable Daily Q4I Theme Rotation (Theme Changes Every Day)';
 $lang['si_ct_settings_dynamic_logo']              = 'Enable Dynamic Q4I Logo (Adapts to Dark / Light Theme)';

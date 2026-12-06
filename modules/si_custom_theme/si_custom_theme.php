@@ -1,10 +1,10 @@
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Dynamic Customized Theme
-Description: Advanced Theme that will provide predefined templates and easy customization as per your choice. 
-Author: Sejal Infotech
-Author URI: https://www.sejalinfotech.com
+Module Name: Q4I Dynamic Theme
+Description: Dynamic customizable themes, dark mode, and brand presets for Q4I CRM.
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Version: 1.2.5
 Requires at least: 2.3.*
 */

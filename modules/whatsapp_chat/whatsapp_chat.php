@@ -3,8 +3,10 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: WhatsApp Chat
-Description: WhatsApp chat module for Perfex CRM
+Module Name: Q4I WhatsApp Chat
+Description: WhatsApp live chat integration for Q4I CRM admin and client portals.
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Version: 1.0
 Requires at least: 2.3.*
 */

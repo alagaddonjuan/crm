@@ -3,9 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Goals
-Description: Default module for defining goals
+Module Name: Q4I Goals
+Description: Revenue, activity, and team target tracking for Q4I CRM.
 Version: 2.3.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

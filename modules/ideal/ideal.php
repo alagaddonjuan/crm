@@ -2,9 +2,11 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Stripe Ideal V2
-Description: Stripe Ideal Payment module
+Module Name: Q4I iDEAL Payments
+Description: Stripe iDEAL payment gateway for Q4I CRM.
 Version: 1.0.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 3.1.6
 */
 

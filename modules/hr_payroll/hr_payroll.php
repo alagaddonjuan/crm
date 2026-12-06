@@ -3,11 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: HR Payroll
-Description: This module encompasses everything that goes into onboarding and paying your employees, including Hybrid Remote tracking.
+Module Name: Q4I HR & Payroll
+Description: Complete employee onboarding, attendance, hybrid remote tracking, and payroll management for Q4I CRM.
 Version: 1.1.0
 Requires at least: 2.3.*
-Author: Q4I Ltd
+Author: Q4 International Ltd
 Author URI: https://q4iltd.com
 */
 

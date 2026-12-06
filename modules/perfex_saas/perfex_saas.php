@@ -3,12 +3,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Perfex SAAS
-Description: Simple comprehensive module to convert Perfex CRM to SAAS, multi-tenancy or multi-company
+Module Name: Q4I SaaS
+Description: Multi-tenancy, subscription billing, and workspace provisioning engine for Q4I CRM.
 Version: 0.3.4
 Requires at least: 3.1.*
-Author: ulutfa
-Author URI: https://codecanyon.net/user/ulutfa
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 defined('PERFEX_SAAS_VERSION_NUMBER') or define('PERFEX_SAAS_VERSION_NUMBER', '0.3.4');
 
@@ -126,7 +126,8 @@ function perfex_saas_module_init_menu_items()
     ) {
 
         $badge = [];
-        if (get_option('perfex_saas_latest_version') !== (string)PERFEX_SAAS_VERSION_NUMBER) {
+        $latestVersion = (string) get_option('perfex_saas_latest_version');
+        if ($latestVersion !== '' && version_compare($latestVersion, (string) PERFEX_SAAS_VERSION_NUMBER, '>')) {
             $badge = [
                 'value' => '!',
                 'color' => '',

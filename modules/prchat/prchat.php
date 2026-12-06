@@ -1,10 +1,10 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Q4 Chat
-Description: Real-Time Chat, Audio/Video Calling & AI Chatbot for Perfex CRM - Built for Q4
+Module Name: Q4I Chat & AI Assistant
+Description: Real-time chat, audio/video calling, and AI chatbot for Q4I CRM.
 Version: 2.0.0
-Author: Alaga Michael for Q4
-Author URI: https://q4.com
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.2
 */
 

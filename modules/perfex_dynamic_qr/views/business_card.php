@@ -137,7 +137,7 @@
 
     <!-- Footer -->
     <footer class="text-center text-[11px] text-slate-600 py-4">
-        &copy; <?php echo date('Y'); ?> <?php echo html_escape(get_option('companyname')); ?>. Powered by Perfex CRM.
+        &copy; <?php echo date('Y'); ?> <?php echo html_escape(get_option('companyname')); ?>. Powered by Q4I CRM.
     </footer>
 
     <script>

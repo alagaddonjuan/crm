@@ -118,7 +118,7 @@ $label4 = perfex_saas_input_label_with_hint('perfex_saas_alternative_base_host')
         <div class="proxy row">
             <div class="col-sm-8">
                 <?php $value = get_option('perfex_saas_landing_page_url'); ?>
-                <?= render_input('settings[perfex_saas_landing_page_url]', _l('perfex_saas_landing_page_url') . perfex_saas_form_label_hint('perfex_saas_landing_page_url_hint'), $value, 'text', ['placeholder' => 'https://mycrm.com/home']); ?>
+                <?= render_input('settings[perfex_saas_landing_page_url]', _l('perfex_saas_landing_page_url') . perfex_saas_form_label_hint('perfex_saas_landing_page_url_hint'), $value, 'text', ['placeholder' => 'https://q4iltd.com']); ?>
             </div>
             <div class="col-sm-4">
                 <?php $value = get_option('perfex_saas_landing_page_url_mode'); ?>

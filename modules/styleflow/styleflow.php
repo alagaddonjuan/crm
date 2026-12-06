@@ -3,11 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Styleflow
-Description: Enhance the visual appeal of your invoices with the Styleflow module for Perfex CRM. This powerful extension empowers clients to customize and choose from a variety of professionally designed invoice templates, adding a personalized touch to their financial communications.
+Module Name: Q4I Invoice Templates
+Description: Customizable, modern invoice templates and styling studio for Q4I CRM.
 Version: 1.0.0
-Author: LenzCreative
-Author URI: https://codecanyon.net/user/lenzcreativee/portfolio
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 1.0.*
 */
 
@@ -15,11 +15,6 @@ define('STYLEFLOW_MODULE_NAME', 'styleflow');
 
 hooks()->add_action('admin_init', 'styleflow_module_init_menu_items');
 hooks()->add_action('admin_init', 'styleflow_permissions');
-	//Nulled	
-//hooks()->add_action('styleflow_init', STYLEFLOW_MODULE_NAME . '_appint');
-//hooks()->add_action('pre_activate_module', STYLEFLOW_MODULE_NAME . '_preactivate');
-//hooks()->add_action('pre_deactivate_module', STYLEFLOW_MODULE_NAME . '_predeactivate');
-//hooks()->add_action('pre_uninstall_module', STYLEFLOW_MODULE_NAME . '_uninstall');
 
 /**
  * Load the module helper

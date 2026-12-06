@@ -77,7 +77,7 @@
                                 <p>Every social media project starts inside a <strong>Workspace</strong> (e.g., <em>Q4 Brands</em>). Workspaces keep analytics, posts, and client reporting cleanly separated:</p>
                                 <ol style="padding-left:18px; line-height:1.7;">
                                     <li>Open <strong>Social Analytics &rarr; Workspaces Management</strong>.</li>
-                                    <li>Click <strong>+ New Workspace</strong>, name your brand/project, and optionally link a <strong>Perfex CRM Client</strong>.</li>
+                                    <li>Click <strong>+ New Workspace</strong>, name your brand/project, and optionally link a <strong>Q4I CRM Client</strong>.</li>
                                     <li>Linking a CRM Client automatically unlocks lead attribution, paid invoice revenue tracking, and the Client Portal dashboard.</li>
                                 </ol>
 
@@ -121,7 +121,7 @@
                                 <ul style="padding-left:18px; line-height:1.7;">
                                     <li><strong>Publish Immediately:</strong> Sends live posts directly to connected Facebook, Instagram, Threads, X, and LinkedIn accounts.</li>
                                     <li><strong>Schedule Date &amp; Time / Auto-Poster Queue:</strong> Pick a custom time OR choose <strong>Add to Auto-Poster Queue</strong> to automatically slot posts at peak hours (e.g., <code>09:00, 14:00, 18:00</code>).</li>
-                                    <li><strong>Evergreen Recycling:</strong> Turn on <em>Enable Automated Cron Auto-Posting</em> on the right panel of <strong>Create &amp; Auto-Post</strong> so Perfex Cron automatically publishes queued content and recycles top performers when your queue empties.</li>
+                                    <li><strong>Evergreen Recycling:</strong> Turn on <em>Enable Automated Cron Auto-Posting</em> on the right panel of <strong>Create &amp; Auto-Post</strong> so Q4I Cron automatically publishes queued content and recycles top performers when your queue empties.</li>
                                 </ul>
 
                                 <hr />

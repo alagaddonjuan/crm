@@ -3,12 +3,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Human Resources Management
-Description: Human Resource Management module for Perfex
+Module Name: Q4I HR Management
+Description: Human Resource Management module for Q4I CRM.
 Version: 2.3.0
 Requires at least: 2.3.*
-Author: Themesic Interactive
-Author URI: https://codecanyon.net/user/themesic/portfolio
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 
 define('HRM_MODULE_NAME', 'hrm');

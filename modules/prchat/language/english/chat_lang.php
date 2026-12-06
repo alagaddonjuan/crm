@@ -277,7 +277,7 @@ $lang['chat_send_forward'] = 'Send';
 $lang['chat_admin_role'] = 'Admin';
 $lang['chat_pusher_setup_error'] = 'Seems that your Pusher account it is not setup correctly.';
 $lang['chat_pusher_setup_link'] = 'Setup Pusher now';
-$lang['chat_pusher_tutorial_link'] = 'See example how to setup Pusher from Perfex CRM documentation';
+$lang['chat_pusher_tutorial_link'] = 'See example how to setup Pusher from Q4I CRM documentation';
 $lang['chat_remove_message'] = 'Remove';
 $lang['chat_primary_badge'] = 'Primary';
 $lang['chat_new_message_received'] = 'New message received';
@@ -633,7 +633,7 @@ $lang['chatbot_gdpr_default_consent'] = 'By chatting, you agree to our privacy p
 $lang['chatbot_gdpr_privacy_url'] = 'Privacy Policy URL';
 $lang['chatbot_gdpr_privacy_url_help'] = 'Link to your privacy policy page shown in the widget consent prompt.';
 $lang['chatbot_gdpr_privacy_url_auto'] = 'Auto-detected from your GDPR settings. Leave empty to use:';
-$lang['chatbot_gdpr_not_enabled'] = 'GDPR is not enabled in your Perfex CRM settings.';
+$lang['chatbot_gdpr_not_enabled'] = 'GDPR is not enabled in your Q4I CRM settings.';
 $lang['chatbot_gdpr_enable_link'] = 'Enable GDPR';
 
 // Widget Translations (served via config endpoint to external sites)
@@ -1259,7 +1259,7 @@ $lang['chatbot_thinking_7'] = 'Working on it...';
 // Auto-close
 $lang['chatbot_auto_close_timeout'] = 'Auto-close Timeout';
 $lang['chatbot_auto_close_timeout_help'] = 'Automatically close inactive conversations after this duration. Protects active escalations and recent staff activity. Requires cron job configured.';
-$lang['chatbot_auto_close_timeout_note'] = 'Conversations will be auto-closed if: no messages for the specified time, not pending escalation, and no staff activity in last 10 minutes. Requires Perfex CRM <strong>cron job</strong> to be running.';
+$lang['chatbot_auto_close_timeout_note'] = 'Conversations will be auto-closed if: no messages for the specified time, not pending escalation, and no staff activity in last 10 minutes. Requires Q4I CRM <strong>cron job</strong> to be running.';
 $lang['chatbot_never'] = 'Never';
 $lang['chatbot_minutes'] = 'minutes';
 $lang['chatbot_conversation_auto_closed'] = 'Conversation auto-closed due to inactivity';

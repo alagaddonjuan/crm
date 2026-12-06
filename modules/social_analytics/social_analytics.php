@@ -3,12 +3,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Advanced Social Media Analytics
+Module Name: Q4I Social Media Analytics
 Module URI: https://q4iltd.com
-Description: Comprehensive social media analytics, reporting, and dashboard for Perfex CRM across Facebook, Instagram, TikTok, X, and YouTube.
+Description: Comprehensive social media analytics, reporting, and dashboard for Q4I CRM across Facebook, Instagram, TikTok, X, and YouTube.
 Version: 1.0.0
 Requires at least: 2.3.*
-Author: Michael Alaga
+Author: Q4 International Ltd
 Author URI: https://q4iltd.com
 */
 

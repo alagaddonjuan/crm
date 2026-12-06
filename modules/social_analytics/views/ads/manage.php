@@ -15,7 +15,7 @@
                             Paid Ad Campaigns Manager &amp; UTM Attribution
                         </h4>
                         <div class="small" style="color:#64748b; margin-top:3px;">
-                            Launch, budget, track, and auto-attribute social media ad campaigns directly to Perfex CRM Leads &amp; Revenue.
+                            Launch, budget, track, and auto-attribute social media ad campaigns directly to Q4I CRM Leads &amp; Revenue.
                         </div>
                     </div>
                     <div class="form-inline" style="display:flex; align-items:center; gap:8px;">
@@ -41,7 +41,7 @@
                 <?php if (empty($ad_account_id)) { ?>
                     <div class="alert alert-info">
                         <i class="fa fa-info-circle mright5"></i>
-                        <strong>Meta Ads Manager Sync Tip:</strong> Campaigns you create here automatically generate UTM attribution links to capture Leads inside Perfex CRM. To also push &amp; pull live Meta Ads spend directly, enter your <strong>Meta Ad Account ID</strong> (e.g. <code>act_123456789</code>) in <a href="<?php echo admin_url('social_analytics/settings?tab=facebook'); ?>">Settings &rarr; Facebook API</a>.
+                        <strong>Meta Ads Manager Sync Tip:</strong> Campaigns you create here automatically generate UTM attribution links to capture Leads inside Q4I CRM. To also push &amp; pull live Meta Ads spend directly, enter your <strong>Meta Ad Account ID</strong> (e.g. <code>act_123456789</code>) in <a href="<?php echo admin_url('social_analytics/settings?tab=facebook'); ?>">Settings &rarr; Facebook API</a>.
                     </div>
                 <?php } ?>
 

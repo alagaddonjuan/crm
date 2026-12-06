@@ -163,7 +163,7 @@ class Qr extends App_Controller
             $vcard .= "EMAIL;TYPE=PREF,INTERNET:" . $staff->email . "\r\n";
         }
         $vcard .= "URL:" . site_url('perfex_dynamic_qr/qr/' . $slug) . "\r\n";
-        $vcard .= "NOTE:Captured from Perfex CRM Dynamic NFC Card\r\n";
+        $vcard .= "NOTE:Captured from Q4I CRM Dynamic NFC Card\r\n";
         $vcard .= "END:VCARD\r\n";
 
         $filename = slug_it($name) . '.vcf';

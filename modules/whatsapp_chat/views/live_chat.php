@@ -30,12 +30,7 @@
                         </div>
                         <br>
                         <br>
-                        <span style="color:rgba(0, 0, 0, 0.5);"><i>Thank you for using our module!
-                        <br>
-                        If you face any issues, our team is always ready to help you at <a href="https://themesic.com/support" target="_blank"><b>Clients Area</b></a>
-                        <br>
-                        <br>
-                        Rating our module with your honest feedback on CodeCanyon is appreciated in advance and will help us.</i></span>
+                        <span style="color:rgba(0, 0, 0, 0.5);"><i>Q4I WhatsApp Live Chat Integration &mdash; Need help? Contact <a href="https://q4iltd.com" target="_blank" rel="noopener noreferrer"><b>Q4 International Ltd</b></a>.</i></span>
                     </div>
                 </div>
             </div>

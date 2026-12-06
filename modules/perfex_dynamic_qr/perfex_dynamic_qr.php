@@ -2,12 +2,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Dynamic QR Code & NFC Digital Business Cards
-Description: Create custom-branded dynamic QR codes for marketing campaigns & staff NFC digital business cards with automatic 2-way lead capture into Perfex CRM.
+Module Name: Q4I Dynamic QR & NFC Cards
+Description: Custom-branded dynamic QR codes for marketing campaigns and staff NFC digital business cards with 2-way lead capture into Q4I CRM.
 Version: 1.0.0
 Requires at least: 2.3.0
-Author: Michael
-Author URI: https://crm.q4iltd.com
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 
 define('PERFEX_DYNAMIC_QR_MODULE_NAME', 'perfex_dynamic_qr');

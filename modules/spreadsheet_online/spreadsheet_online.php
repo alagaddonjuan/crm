@@ -3,12 +3,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Spreadsheet Online
-Description: A powerful spreadsheet editor that lets you do pretty much everything you can do with contemporary spreadsheet software like Excel.
+Module Name: Q4I Spreadsheet Online
+Description: Collaborative online spreadsheet editor and project/client worksheet manager for Q4I CRM.
 Version: 1.0.8
 Requires at least: 2.3.*
-Author: GreenTech Solutions
-Author URI: https://codecanyon.net/user/greentech_solutions
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 
 define('SPREAD_ONLINE_MODULE_NAME', 'spreadsheet_online');

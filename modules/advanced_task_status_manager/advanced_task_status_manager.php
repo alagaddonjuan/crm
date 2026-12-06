@@ -2,11 +2,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Advanced task status manager
-Description: Module for advanced status managment
+Module Name: Q4I Task Status Manager
+Description: Advanced custom status management for projects and tasks in Q4I CRM.
 Version: 1.1.0
-Author: Image Design
-Author URI: https://image-design.pl/
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

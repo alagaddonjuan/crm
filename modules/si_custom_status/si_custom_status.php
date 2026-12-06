@@ -1,8 +1,9 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 /*
-Module Name: Manage Custom Statuses
-Description: Module will allow to add more statuses to Projects and Tasks.
-Author: Sejal Infotech
+Module Name: Q4I Custom Statuses
+Description: Add and manage custom statuses for Projects and Tasks in Q4I CRM.
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Version: 1.0.0
 Requires at least: 1.0.*
 */

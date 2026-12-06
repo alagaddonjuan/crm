@@ -21,25 +21,20 @@
                         <br>
                         <br>
                         <div class="form-group">
-                            <label class="bold" for="whatsapp_chat_clients_and_admin_area">Mobile phone for both Admin & Clients area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded in both frontend and backend of Perfex CRM. Leave this field blank and chat code will not load in both areas."></i></label>
+                            <label class="bold" for="whatsapp_chat_clients_and_admin_area">Mobile phone for both Admin & Clients area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded in both frontend and backend of Q4I CRM. Leave this field blank and chat code will not load in both areas."></i></label>
                             <br><textarea name="whatsapp_chat_clients_and_admin_area" id="whatsapp_chat_clients_and_admin_area" class="form-control" rows="1"><?php echo clear_textarea_breaks(get_option('whatsapp_chat_clients_and_admin_area')); ?></textarea>
                         </div>
                         <div class="form-group">
-                            <label class="bold" for="whatsapp_chat_admin_area">Mobile phone for Admin area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded the backend of Perfex CRM. Leave this field blank and chat code will not load in the backend."></i></label>
+                            <label class="bold" for="whatsapp_chat_admin_area">Mobile phone for Admin area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded in the backend of Q4I CRM. Leave this field blank and chat code will not load in the backend."></i></label>
                             <textarea name="whatsapp_chat_admin_area" id="whatsapp_chat_admin_area" class="form-control" rows="1"><?php echo clear_textarea_breaks(get_option('whatsapp_chat_admin_area')); ?></textarea>
                         </div>
                         <div class="form-group">
-                            <label class="bold" for="whatsapp_chat_clients_area">Mobile phone for Customers area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded the backend of Perfex CRM. Leave this field blank and chat code will not load in the frontend."></i></label>
+                            <label class="bold" for="whatsapp_chat_clients_area">Mobile phone for Customers area chat: <i class="fa fa-question-circle" data-toggle="tooltip" data-title="Enter a mobile phone here if you want WhatsApp Chat to be loaded in the frontend of Q4I CRM. Leave this field blank and chat code will not load in the frontend."></i></label>
                             <textarea name="whatsapp_chat_clients_area" id="whatsapp_chat_clients_area" class="form-control" rows="1"><?php echo clear_textarea_breaks(get_option('whatsapp_chat_clients_area')); ?></textarea>
                         </div>
                         <br>
                         <br>
-                        <span style="color:rgba(0, 0, 0, 0.5);"><i>Thank you for using our module!
-                        <br>
-                        If you face any issues, our team is always ready to help you at <a href="https://themesic.com/support" target="_blank"><b>Clients Area</b></a>
-                        <br>
-                        <br>
-                        Rating our module <a href="https://codecanyon.net/downloads">here</a> will help us continue developing it!</i></span>
+                        <span style="color:rgba(0, 0, 0, 0.5);"><i>Q4I WhatsApp Chat Integration &mdash; Need help? Contact <a href="https://q4iltd.com" target="_blank" rel="noopener noreferrer"><b>Q4 International Ltd</b></a>.</i></span>
                     </div>
                 </div>
             </div>

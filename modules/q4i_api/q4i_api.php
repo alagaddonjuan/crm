@@ -8,6 +8,7 @@ Description: Lightweight token-authenticated REST API bridge for Q4I USSD & Bill
 Version: 1.0.0
 Requires at least: 2.3.*
 Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 
 define('Q4I_API_MODULE_NAME', 'q4i_api');

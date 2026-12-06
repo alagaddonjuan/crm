@@ -3,9 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Theme Style
-Description: Default module to apply additional CSS styles
+Module Name: Q4I Theme Style
+Description: Custom CSS and UI styling manager for Q4I CRM.
 Version: 2.3.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 2.3.*
 */
 

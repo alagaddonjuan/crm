@@ -48,7 +48,7 @@ class Prchat_Controller extends AdminController
       $error_message .= '</div>';
       $error_message .= '<div class="tw-flex-1">';
       $error_message .= '<h4 class="tw-text-lg tw-font-semibold tw-text-neutral-800 tw-mb-3">' . _l('chat_pusher_setup_error') . '</h4>';
-      $error_message .= '<p class="tw-text-sm tw-text-neutral-700 tw-mb-4">' . _l('chat_pusher_setup_link') . ': <a href="' . site_url('admin/settings?group=pusher') . '" class="tw-text-primary-600 tw-font-medium hover:tw-text-primary-700 hover:tw-underline">Perfex CRM Settings → Pusher.com</a></p>';
+      $error_message .= '<p class="tw-text-sm tw-text-neutral-700 tw-mb-4">' . _l('chat_pusher_setup_link') . ': <a href="' . site_url('admin/settings?group=pusher') . '" class="tw-text-primary-600 tw-font-medium hover:tw-text-primary-700 hover:tw-underline">Q4I CRM Settings → Pusher.com</a></p>';
       $error_message .= '<div class="tw-flex tw-items-center tw-gap-2 tw-pt-3 tw-border-t tw-border-danger-200">';
       $error_message .= '<a target="_blank" href="https://help.perfexcrm.com/setup-realtime-notifications-with-pusher-com/" class="tw-inline-flex tw-items-center tw-gap-2 tw-px-4 tw-py-2 tw-bg-white tw-border tw-border-danger-300 tw-rounded-md tw-text-sm tw-font-medium tw-text-danger-700 hover:tw-bg-danger-100 hover:tw-border-danger-400 tw-transition-colors">';
       $error_message .= '<i class="fa fa-external-link tw-text-xs"></i>';

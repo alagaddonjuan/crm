@@ -3,11 +3,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Customers, Staff & Projects Asset Management
-Description: Transform asset management within Perfex CRM using our Advanced Asset Manager module. Seamlessly oversee and track assets across customers, projects, and staff. Streamline asset assignments, monitor statuses, and optimize resource utilization. Elevate organizational efficiency with intuitive asset management capabilities.
+Module Name: Q4I Asset Management
+Description: Enterprise asset tracking and management across customers, projects, and staff inside Q4I CRM.
 Version: 1.0.0
-Author: LenzCreative
-Author URI: https://codecanyon.net/user/lenzcreativee/portfolio
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 1.0.*
 */
 

@@ -6,9 +6,11 @@ use Perfexcrm\Openai\OpenAiProvider;
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: OpenAi Integration
-Description: Default module for Open AI integration
+Module Name: Q4I OpenAI Integration
+Description: OpenAI provider integration for Q4I CRM smart workflows.
 Version: 1.0.0
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 Requires at least: 3.2.*
 */
 

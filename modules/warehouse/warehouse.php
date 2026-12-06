@@ -3,12 +3,12 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Warehouse
-Description: Module manage warehouse, stock imported, stock export, Loss and adjustment,report...
+Module Name: Q4I Inventory & Warehouse
+Description: Complete inventory, stock import/export, loss & adjustment, and warehouse reporting for Q4I CRM.
 Version: 1.2.5
 Requires at least: 2.3.*
-Author: GreenTech Solutions
-Author URI: https://codecanyon.net/user/greentech_solutions
+Author: Q4 International Ltd
+Author URI: https://q4iltd.com
 */
 
 define('WAREHOUSE_MODULE_NAME', 'warehouse');
