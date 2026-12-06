@@ -96,6 +96,7 @@ function perfex_saas_q4i_starter_package_definitions()
         'q4i_hotel',
         'q4i_clinic',
         'q4i_physio',
+        'q4i_beauty',
     ]);
 
     return [
