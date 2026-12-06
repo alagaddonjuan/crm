@@ -1,0 +1,11 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#q4iIconGrad)"/>
+  <path d="M15 24C15 19.0294 19.0294 15 24 15C28.9706 15 33 19.0294 33 24C33 26.2816 32.1508 28.3649 30.7506 29.9511L33.6 32.8L31.1 35.3L27.9814 32.1814C26.7645 32.7228 25.4177 33 24 33C19.0294 33 15 28.9706 15 24ZM18.8 24C18.8 26.8719 21.1281 29.2 24 29.2C26.8719 29.2 29.2 26.8719 29.2 24C29.2 21.1281 26.8719 18.8 24 18.8C21.1281 18.8 18.8 21.1281 18.8 24Z" fill="#050D14"/>
+  <defs>
+    <linearGradient id="q4iIconGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D1D7F5"/>
+      <stop offset="0.55" stop-color="#7397E9"/>
+      <stop offset="1" stop-color="#4642FC"/>
+    </linearGradient>
+  </defs>
+</svg>

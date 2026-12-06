@@ -1,0 +1,182 @@
+/* Q4I CRM Landing Theme Enhancements */
+.q4i-brand-logo img {
+  max-height: 44px;
+  width: auto;
+  display: block;
+}
+
+.q4i-industries-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.q4i-industry-card {
+  background: linear-gradient(180deg, rgba(23, 31, 38, 0.94) 0%, rgba(11, 18, 25, 0.98) 100%);
+  border: 1px solid rgba(209, 215, 245, 0.14);
+  border-radius: 18px;
+  padding: 28px 24px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.q4i-industry-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(115, 151, 233, 0.55);
+  box-shadow: 0 18px 40px rgba(4, 10, 16, 0.45);
+}
+
+.q4i-industry-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.q4i-industry-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(115, 151, 233, 0.15);
+  color: #d1d7f5;
+  font-size: 20px;
+}
+
+.q4i-industry-card__badge {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(70, 66, 252, 0.22);
+  color: #d1d7f5;
+  border: 1px solid rgba(115, 151, 233, 0.32);
+  font-weight: 600;
+}
+
+.q4i-industry-card h5 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.q4i-industry-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 16px;
+}
+
+.q4i-industry-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.q4i-industry-card ul li {
+  font-size: 13px;
+  color: rgba(209, 215, 245, 0.88);
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q4i-industry-card ul li i {
+  color: #7397e9;
+  font-size: 12px;
+}
+
+.q4i-industry-card__cta {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7397e9;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.q4i-industry-card__cta:hover {
+  color: #d1d7f5;
+}
+
+.q4i-pricing-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: 10px;
+  min-height: 44px;
+}
+
+.q4i-pricing-desc p {
+  margin-bottom: 0;
+}
+
+.q4i-plan-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4642fc, #7397e9);
+  color: #fff;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.q4i-pricing-grid .pricing__item.q4i-featured-plan {
+  border-color: rgba(115, 151, 233, 0.65);
+  box-shadow: 0 20px 50px rgba(70, 66, 252, 0.2);
+}
+
+.q4i-alert {
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  font-size: 14px;
+}
+
+.q4i-alert-success {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #bbf7d0;
+}
+
+.q4i-alert-danger {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
+
+.q4i-legal-meta {
+  color: #7397e9;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.q4i-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.q4i-hero-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(23, 31, 38, 0.85);
+  border: 1px solid rgba(209, 215, 245, 0.18);
+  color: #d1d7f5;
+  font-size: 13px;
+  font-weight: 500;
+}

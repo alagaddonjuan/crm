@@ -1,0 +1,113 @@
+/* Q4I Dark-SaaS Authentication Skin (Master Portal Only) */
+body.q4i-auth-skin {
+  background: radial-gradient(circle at top center, #13202e 0%, #060d14 60%, #03070b 100%) !important;
+  color: #ffffff !important;
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+}
+
+body.q4i-auth-skin nav.header {
+  background: rgba(6, 13, 20, 0.92) !important;
+  border-bottom: 1px solid rgba(209, 215, 245, 0.1) !important;
+  box-shadow: none !important;
+}
+
+body.q4i-auth-skin nav.header .navbar-nav > li > a {
+  color: #d1d7f5 !important;
+  font-weight: 500;
+}
+
+body.q4i-auth-skin nav.header .navbar-nav > li > a:hover,
+body.q4i-auth-skin nav.header .navbar-nav > li.active > a {
+  color: #ffffff !important;
+}
+
+body.q4i-auth-skin nav.header .navbar-brand.logo img {
+  max-height: 36px;
+}
+
+body.q4i-auth-skin #wrapper,
+body.q4i-auth-skin #content {
+  background: transparent !important;
+}
+
+body.q4i-auth-skin .login-heading,
+body.q4i-auth-skin .register-heading,
+body.q4i-auth-skin h1,
+body.q4i-auth-skin h4 {
+  color: #ffffff !important;
+  font-family: "Urbanist", "Inter", sans-serif;
+}
+
+body.q4i-auth-skin .panel_s {
+  background: rgba(15, 23, 29, 0.94) !important;
+  border: 1px solid rgba(209, 215, 245, 0.14) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.q4i-auth-skin .panel_s .panel-body,
+body.q4i-auth-skin .panel_s .panel-footer {
+  background: transparent !important;
+  border-color: rgba(209, 215, 245, 0.1) !important;
+  color: #d1d7f5 !important;
+}
+
+body.q4i-auth-skin label,
+body.q4i-auth-skin .control-label,
+body.q4i-auth-skin .checkbox label {
+  color: #d1d7f5 !important;
+}
+
+body.q4i-auth-skin .form-control,
+body.q4i-auth-skin select.form-control,
+body.q4i-auth-skin .bootstrap-select > .dropdown-toggle {
+  background-color: #0b131a !important;
+  border: 1px solid rgba(209, 215, 245, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  min-height: 42px;
+}
+
+body.q4i-auth-skin .form-control:focus {
+  border-color: #7397e9 !important;
+  box-shadow: 0 0 0 2px rgba(115, 151, 233, 0.22) !important;
+}
+
+body.q4i-auth-skin .btn-primary {
+  background: linear-gradient(90deg, #4642fc 0%, #7397e9 100%) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  padding: 10px 20px !important;
+}
+
+body.q4i-auth-skin .btn-default {
+  background: rgba(209, 215, 245, 0.08) !important;
+  border: 1px solid rgba(209, 215, 245, 0.22) !important;
+  border-radius: 10px !important;
+  color: #d1d7f5 !important;
+}
+
+body.q4i-auth-skin a.text-muted,
+body.q4i-auth-skin .terms-and-conditions-footer,
+body.q4i-auth-skin .register-terms-and-conditions-wrapper a {
+  color: #7397e9 !important;
+}
+
+body.q4i-auth-skin footer.footer {
+  background: rgba(4, 10, 16, 0.9) !important;
+  border-top: 1px solid rgba(209, 215, 245, 0.08) !important;
+  color: rgba(209, 215, 245, 0.72) !important;
+}
+
+body.q4i-auth-skin .register-heading {
+  text-align: left !important;
+}
+
+@media (max-width: 767px) {
+  body.q4i-auth-skin .register-heading {
+    text-align: center !important;
+  }
+}

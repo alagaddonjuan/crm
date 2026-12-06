@@ -26,7 +26,6 @@ if (perfex_saas_is_tenant()) {
     // Ensure this custom routes is defined if the tenant is identified by request uri segment
     if ($tenant->http_identification_type === PERFEX_SAAS_TENANT_MODE_PATH) {
         $tenant_slug = $tenant->slug;
-        $tenant_route_sig = perfex_saas_tenant_url_signature($tenant_slug); //i.e $tenant_route_sig
 
         // Clone existing static routes with saas id prefix
         foreach ($route as $key => $value) {
@@ -39,27 +38,49 @@ if (perfex_saas_is_tenant()) {
 if (!perfex_saas_is_tenant()) {
 
     /** Landing page handling */
-    $landing_options = perfex_saas_get_options(['perfex_saas_landing_page_url']);
-    $landing_page_url = $landing_options['perfex_saas_landing_page_url'] ?? '';
-    if ($landing_page_url && filter_var($landing_page_url, FILTER_VALIDATE_URL)) {
+    $landing_options  = perfex_saas_get_options(['perfex_saas_landing_page_url']);
+    $landing_page_url = trim((string)($landing_options['perfex_saas_landing_page_url'] ?? ''));
+    $default_host     = strtolower((string)parse_url(perfex_saas_default_base_url(), PHP_URL_HOST));
+    $landing_host     = $landing_page_url !== '' ? strtolower((string)parse_url($landing_page_url, PHP_URL_HOST)) : '';
+
+    $use_external_proxy = $landing_page_url !== ''
+        && filter_var($landing_page_url, FILTER_VALIDATE_URL)
+        && $landing_host !== ''
+        && $landing_host !== $default_host;
+
+    if ($use_external_proxy) {
         $method = 'proxy';
         $route['/'] = 'perfex_saas/landing/' . $method;
         $route['default_controller'] = 'perfex_saas/landing/' . $method;
         $route['404_override']         = 'perfex_saas/landing/show_404';
-
-        // ensure the user is redirected to client portal after logging in and not landing page
-        hooks()->add_action('after_contact_login', function () {
-            $CI = &get_instance();
-            if (!$CI->session->has_userdata('red_url')) {
-                $CI->session->set_userdata([
-                    'red_url' => site_url('clients/'),
-                ]);
-            }
-        });
+    } else {
+        $route['/']                      = 'perfex_saas/landing/index';
+        $route['default_controller']     = 'perfex_saas/landing/index';
+        $route['about']                  = 'perfex_saas/landing/about';
+        $route['features']               = 'perfex_saas/landing/features';
+        $route['industries']             = 'perfex_saas/landing/industries';
+        $route['pricing']                = 'perfex_saas/landing/pricing';
+        $route['faq']                    = 'perfex_saas/landing/faq';
+        $route['contact']                = 'perfex_saas/landing/contact';
+        $route['terms']                  = 'perfex_saas/landing/terms';
+        $route['terms-condition']        = 'perfex_saas/landing/terms';
+        $route['terms-and-conditions']   = 'perfex_saas/landing/terms';
+        $route['privacy']                = 'perfex_saas/landing/privacy';
+        $route['privacy-policy']         = 'perfex_saas/landing/privacy';
     }
+
+    // Ensure the user is redirected to client portal after logging in rather than bouncing back to landing
+    hooks()->add_action('after_contact_login', function () {
+        $CI = &get_instance();
+        if (!$CI->session->has_userdata('red_url')) {
+            $CI->session->set_userdata([
+                'red_url' => site_url('clients/'),
+            ]);
+        }
+    });
     /** Ends Landing page handling */
 
-    // Admin perefex saas routes i.e pacakages and companies/instances management
+    // Admin perfex saas routes i.e packages and companies/instances management
     // @todo Remove below lines in favour of whitelabel options
     $route['admin/perfex_saas/pricing'] = 'perfex_saas/admin/packages/pricing';
     $route['admin/perfex_saas/(:any)'] = 'perfex_saas/admin/$1';
@@ -67,7 +88,7 @@ if (!perfex_saas_is_tenant()) {
     $route['admin/perfex_saas/(:any)/(:any)/(:any)'] = 'perfex_saas/admin/$1/$2/$3';
     $route['admin/perfex_saas/(:any)/(:any)/(:any)/(:any)'] = 'perfex_saas/admin/$1/$2/$3/$4';
 
-    // Admin perefex saas routes i.e pacakages and companies/instances management
+    // Admin perfex saas routes i.e packages and companies/instances management
     // Rewrite route for more whitelabelling
     $route['admin/' . PERFEX_SAAS_ROUTE_NAME . '/pricing'] = 'perfex_saas/admin/packages/pricing';
     $route['admin/' . PERFEX_SAAS_ROUTE_NAME . '/(:any)'] = 'perfex_saas/admin/$1';
@@ -79,7 +100,6 @@ if (!perfex_saas_is_tenant()) {
     $route[PERFEX_SAAS_ROUTE_NAME . '/api/(:any)'] = 'perfex_saas/api/api/$1';
     $route[PERFEX_SAAS_ROUTE_NAME . '/api/(:any)/(:any)'] = 'perfex_saas/api/api/$1/$2';
     $route[PERFEX_SAAS_ROUTE_NAME . '/api/(:any)/(:any)/(:any)'] = 'perfex_saas/api/api/$1/$2/$3';
-
 
     // Client routes
     $route['clients/packages/(:any)/select'] = 'perfex_saas/perfex_saas_client/subscribe/$1';

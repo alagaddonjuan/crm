@@ -1,0 +1,13 @@
+<svg width="184" height="44" viewBox="0 0 184 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="url(#q4iLogoGrad)"/>
+  <path d="M13 22C13 17.5817 16.5817 14 21 14C25.4183 14 29 17.5817 29 22C29 24.0281 28.2451 25.8799 27.0005 27.2899L29.5 29.7894L27.2899 32L24.539 29.2491C23.4573 29.7313 22.2602 30 21 30C16.5817 30 13 26.4183 13 22ZM16.4 22C16.4 24.5405 18.4595 26.6 21 26.6C23.5405 26.6 25.6 24.5405 25.6 22C25.6 19.4595 23.5405 17.4 21 17.4C18.4595 17.4 16.4 19.4595 16.4 22Z" fill="#050D14"/>
+  <text x="48" y="29" fill="#FFFFFF" font-family="Urbanist, Inter, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.03em">Q4I</text>
+  <text x="95" y="29" fill="#7397E9" font-family="Urbanist, Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.02em">CRM</text>
+  <defs>
+    <linearGradient id="q4iLogoGrad" x1="2" y1="4" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D1D7F5"/>
+      <stop offset="0.55" stop-color="#7397E9"/>
+      <stop offset="1" stop-color="#4642FC"/>
+    </linearGradient>
+  </defs>
+</svg>
