@@ -92,6 +92,7 @@ function perfex_saas_q4i_starter_package_definitions()
         'spreadsheet_online',
         'openai',
         'q4i_restaurant',
+        'q4i_lounge',
     ]);
 
     return [
