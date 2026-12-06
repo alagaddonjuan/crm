@@ -98,6 +98,7 @@ function perfex_saas_q4i_starter_package_definitions()
         'q4i_physio',
         'q4i_beauty',
         'q4i_devagency',
+        'q4i_creator',
     ]);
 
     return [
