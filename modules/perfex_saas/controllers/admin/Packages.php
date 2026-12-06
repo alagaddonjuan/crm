@@ -31,7 +31,37 @@ class Packages extends AdminController
 
         $data['title'] = _l('perfex_saas_packages');
         $data['packages'] = $this->perfex_saas_model->packages();
+        $data['gateway_status'] = perfex_saas_q4i_payment_gateway_status();
+
+        $existingSlugs = array_map(static function ($pkg) {
+            return $pkg->slug ?? '';
+        }, $data['packages']);
+        $data['has_all_q4i_starters'] = empty(array_diff(['starter', 'sme-growth', 'agency'], $existingSlugs));
+
         $this->load->view('packages/manage', $data);
+    }
+
+    /**
+     * Seed missing Q4I NGN starter packages (Starter, SME Growth, Agency).
+     *
+     * @return void
+     */
+    public function seed_q4i_defaults()
+    {
+        if (!staff_can('create', 'perfex_saas_packages')) {
+            return access_denied('perfex_saas_packages');
+        }
+
+        perfex_saas_q4i_configure_defaults();
+        $created = perfex_saas_q4i_seed_starter_packages(true);
+
+        if ($created > 0) {
+            set_alert('success', _l('perfex_saas_q4i_starters_seeded', $created));
+        } else {
+            set_alert('info', _l('perfex_saas_q4i_starters_already_exist'));
+        }
+
+        return redirect(admin_url(PERFEX_SAAS_ROUTE_NAME . '/packages'));
     }
 
     public function pricing()
@@ -66,7 +96,7 @@ class Packages extends AdminController
 
         $this->load->model('taxes_model');
         $data['taxes'] = $this->taxes_model->get();
-        $data['all_payment_modes'] = $this->payment_modes_model->get();
+        $data['all_payment_modes'] = perfex_saas_q4i_all_package_payment_modes();
 
         if ($default_package)
             $data['package'] = $default_package;
@@ -97,7 +127,7 @@ class Packages extends AdminController
 
         $this->load->model('taxes_model');
         $data['taxes'] = $this->taxes_model->get();
-        $data['all_payment_modes'] = $this->payment_modes_model->get();
+        $data['all_payment_modes'] = perfex_saas_q4i_all_package_payment_modes();
 
         $this->load->view('packages/form', $data);
     }
@@ -126,7 +156,7 @@ class Packages extends AdminController
 
         $this->load->model('taxes_model');
         $data['taxes'] = $this->taxes_model->get();
-        $data['all_payment_modes'] = $this->payment_modes_model->get();
+        $data['all_payment_modes'] = perfex_saas_q4i_all_package_payment_modes();
 
         $this->load->view('packages/form', $data);
     }

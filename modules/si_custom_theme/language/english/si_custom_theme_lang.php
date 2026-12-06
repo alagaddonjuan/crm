@@ -124,4 +124,4 @@ $lang['si_ct_toggle_dark_mode']                    = 'Toggle Dark Theme Mode';
 $lang['si_ct_settings_daily_rotation']             = 'Enable Daily Q4I Theme Rotation (Theme Changes Every Day)';
 $lang['si_ct_settings_dynamic_logo']              = 'Enable Dynamic Q4I Logo (Adapts to Dark / Light Theme)';
 $lang['si_ct_daily_rotation_title']                = 'Daily Rotation (Auto)';
-
+

@@ -282,3 +282,8 @@ foreach ($files as $file) {
     if (file_exists($file))
         @unlink($file);
 }
+
+// Configure Q4I SaaS defaults, safeguard existing master clients, and seed NGN starter plans
+require_once(__DIR__ . '/helpers/perfex_saas_q4i_preset_helper.php');
+perfex_saas_q4i_configure_defaults();
+perfex_saas_q4i_seed_starter_packages(false);
