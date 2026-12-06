@@ -960,7 +960,7 @@ class Q4i_restaurant_model extends App_Model
         $perfexPaymentId = (int) ($data['perfex_payment_id'] ?? 0);
         $settings = q4i_restaurant_get_settings();
 
-        if ($perfexPaymentId === 0 && $settings['billing_mode'] === 'invoice_sync') {
+        if ($perfexPaymentId === 0 && empty($data['skip_perfex_invoice']) && $method !== 'room_folio' && $settings['billing_mode'] === 'invoice_sync') {
             $invoice = $this->sync_perfex_invoice($orderId);
             if ($invoice && !empty($invoice->id)) {
                 $this->load->model('payments_model');
