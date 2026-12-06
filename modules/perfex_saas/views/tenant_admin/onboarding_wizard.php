@@ -184,6 +184,10 @@ function q4iSaveOnboardingStep(step, nextStep) {
         if (accPreset) {
             payload.q4i_acc_preset = accPreset;
         }
+        var chrPreset = $('input[name="q4i_chr_preset_choice"]:checked').val();
+        if (chrPreset) {
+            payload.q4i_chr_preset = chrPreset;
+        }
     } else if (step === 2) {
         payload.theme_id = $('#q4i_ob_theme').val() || '';
     } else if (step === 3) {

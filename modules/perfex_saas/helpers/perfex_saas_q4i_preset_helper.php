@@ -100,6 +100,7 @@ function perfex_saas_q4i_starter_package_definitions()
         'q4i_devagency',
         'q4i_creator',
         'q4i_accounting',
+        'q4i_church',
     ]);
 
     return [
