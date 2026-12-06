@@ -63,6 +63,7 @@ $selectedTheme = get_option('si_custom_theme_default_theme');
                         <input type="checkbox" id="q4i_ob_ngn_vat" value="1" checked>
                         <label for="q4i_ob_ngn_vat"><?= _l('perfex_saas_q4i_onboard_apply_ngn_vat'); ?></label>
                     </div>
+                    <?php hooks()->do_action('q4i_onboarding_wizard_step_1_extra'); ?>
                     <button type="button" class="btn btn-primary" onclick="q4iSaveOnboardingStep(1, 2)">
                         <?= _l('perfex_saas_q4i_onboard_save_next'); ?> <i class="fa fa-arrow-right"></i>
                     </button>
@@ -147,6 +148,10 @@ function q4iSaveOnboardingStep(step, nextStep) {
         payload.company_phonenumber = $('#q4i_ob_phone').val();
         payload.company_address = $('#q4i_ob_address').val();
         payload.apply_ngn_vat = $('#q4i_ob_ngn_vat').is(':checked') ? 1 : 0;
+        var restPreset = $('input[name="q4i_rest_preset_choice"]:checked').val();
+        if (restPreset) {
+            payload.q4i_rest_preset = restPreset;
+        }
     } else if (step === 2) {
         payload.theme_id = $('#q4i_ob_theme').val() || '';
     } else if (step === 3) {

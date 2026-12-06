@@ -36,6 +36,7 @@ class Onboarding extends AdminController
             if (!empty($post['apply_ngn_vat'])) {
                 $this->applyNigerianDefaults();
             }
+            hooks()->do_action('q4i_onboarding_wizard_save_step_1', $post);
         } elseif ($step === 2) {
             if (!empty($post['theme_id']) && $this->db->table_exists(db_prefix() . 'si_custom_theme_list')) {
                 update_option('si_custom_theme_default_theme', (string) (int) $post['theme_id']);
