@@ -164,6 +164,10 @@ function q4iSaveOnboardingStep(step, nextStep) {
         if (clnPreset) {
             payload.q4i_cln_preset = clnPreset;
         }
+        var phyPreset = $('input[name="q4i_phy_preset_choice"]:checked').val();
+        if (phyPreset) {
+            payload.q4i_phy_preset = phyPreset;
+        }
     } else if (step === 2) {
         payload.theme_id = $('#q4i_ob_theme').val() || '';
     } else if (step === 3) {
