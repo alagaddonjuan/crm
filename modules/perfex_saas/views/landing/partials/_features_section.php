@@ -25,6 +25,9 @@
                   <a href="<?= site_url('features'); ?>"><?= html_escape($feat['title']); ?></a>
                 </h6>
                 <p><?= html_escape($feat['description']); ?></p>
+                <?php if (($feat['slug'] ?? '') === 'billing-gateways' && function_exists('perfex_saas_q4i_landing_gateway_badges_html')) : ?>
+                  <?= perfex_saas_q4i_landing_gateway_badges_html(); ?>
+                <?php endif; ?>
               </div>
               <img
                 src="<?= perfex_saas_q4i_landing_asset('images/features/features-item-shape.png'); ?>"

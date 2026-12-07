@@ -37,8 +37,18 @@ $form_error    = $form_error_msg ?? '';
                 <i class="fa-sharp fa-light fa-location-dot"></i>
               </div>
               <div class="item-content">
-                <h6 class="item-title">Office Location</h6>
-                <span><?= html_escape($brand['address']); ?></span>
+                <h6 class="item-title">Our Offices</h6>
+                <?php foreach (($brand['offices'] ?? []) as $office) : ?>
+                  <div class="mt-2">
+                    <span class="q4i-office-country"><?= html_escape($office['label']); ?></span>
+                    <?php foreach ($office['lines'] as $addrLine) : ?>
+                      <span style="display:block;"><?= html_escape($addrLine); ?></span>
+                    <?php endforeach; ?>
+                  </div>
+                <?php endforeach; ?>
+                <?php if (!empty($brand['vat_number'])) : ?>
+                  <span class="q4i-office-vat mt-2"><?= html_escape($brand['vat_number']); ?></span>
+                <?php endif; ?>
               </div>
             </div>
           </div>

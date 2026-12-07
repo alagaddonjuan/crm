@@ -67,6 +67,18 @@ if (!perfex_saas_is_tenant()) {
         $route['terms-and-conditions']   = 'perfex_saas/landing/terms';
         $route['privacy']                = 'perfex_saas/landing/privacy';
         $route['privacy-policy']         = 'perfex_saas/landing/privacy';
+        $route['login']                  = 'perfex_saas/landing/login';
+        $route['clients/login']          = 'perfex_saas/landing/login';
+        $route['authentication']         = 'perfex_saas/landing/login';
+        $route['authentication/index']   = 'perfex_saas/landing/login';
+        $route['authentication/login']   = 'perfex_saas/landing/login';
+        $route['register']               = 'perfex_saas/landing/register';
+        $route['clients/register']       = 'perfex_saas/landing/register';
+        $route['authentication/register'] = 'perfex_saas/landing/register';
+        $route['forgot_password']        = 'perfex_saas/landing/forgot_password';
+        $route['clients/forgot_password'] = 'perfex_saas/landing/forgot_password';
+        $route['authentication/forgot_password'] = 'perfex_saas/landing/forgot_password';
+        $route['authentication/reset_password/(:num)/(:num)/(:any)'] = 'perfex_saas/landing/reset_password/$1/$2/$3';
     }
 
     // Ensure the user is redirected to client portal after logging in rather than bouncing back to landing

@@ -1,122 +1,246 @@
 /* Q4I CRM Landing Theme Enhancements */
-.q4i-brand-logo img {
-  max-height: 44px;
+:root {
+  --fa-font-thin: var(--fa-font-light);
+  --fa-font-sharp-solid: var(--fa-font-solid);
+}
+
+/* Explicit Header, Offcanvas, and Footer Brand Sizing matching SaasLyn proportions */
+.header-one__logo.q4i-brand-logo img {
+  height: 54px;
+  max-height: 58px;
   width: auto;
   display: block;
+  object-fit: contain;
 }
 
-.q4i-industries-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
+.offcanvas-header .header__logo.q4i-brand-logo img {
+  height: 52px;
+  max-height: 56px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
-.q4i-industry-card {
-  background: linear-gradient(180deg, rgba(23, 31, 38, 0.94) 0%, rgba(11, 18, 25, 0.98) 100%);
-  border: 1px solid rgba(209, 215, 245, 0.14);
-  border-radius: 18px;
-  padding: 28px 24px;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+.footer-one__left .logo.q4i-brand-logo img {
+  height: 70px;
+  max-height: 76px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
-.q4i-industry-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(115, 151, 233, 0.55);
-  box-shadow: 0 18px 40px rgba(4, 10, 16, 0.45);
+@media only screen and (max-width: 767.98px) {
+  .header-one__logo.q4i-brand-logo img {
+    height: 46px;
+  }
+  .footer-one__left .logo.q4i-brand-logo img {
+    height: 58px;
+  }
 }
 
-.q4i-industry-card__top {
+/* Preserve full original hamburger & scroll-to-top button dimensions */
+.header-one__menu-btns .hamburger-menu {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px;
+  min-height: 48px;
+  padding-right: 14px !important;
+  flex-shrink: 0;
+}
+
+.header-one__menu-btns .hamburger-menu span {
+  width: 11px;
+  height: 2px;
+  margin: 4px 0 4px auto;
+}
+
+.header-one__menu-btns .hamburger-menu span:nth-child(2) {
+  width: 20px;
+}
+
+.hamburger-menu-close {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+  min-height: 42px;
+  font-size: 20px;
+}
+
+.progress-wrap {
+  width: 46px !important;
+  height: 46px !important;
+}
+
+.progress-wrap::after {
+  width: 46px !important;
+  height: 46px !important;
+  line-height: 46px !important;
+  font-size: 20px !important;
+}
+
+/* Fix FAQ Plus/Minus Circle Icons using available FA6 Pro Light font */
+.faq__accordion .accordion-item .accordion-header .accordion-button::after {
+  font: var(--fa-font-light) !important;
+  font-size: 22px;
+  width: 28px;
+  height: 28px;
+}
+
+/* Payment gateway SVG badges inside Billing feature box */
+.q4i-gateway-logos {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
 }
 
-.q4i-industry-card__icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+.q4i-gw-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(115, 151, 233, 0.15);
-  color: #d1d7f5;
-  font-size: 20px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(209, 215, 245, 0.16);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.q4i-industry-card__badge {
-  font-size: 11px;
+.q4i-gw-pill svg {
+  display: block;
+}
+
+.features__item:hover .q4i-gw-pill,
+.features__item.active .q4i-gw-pill {
+  background: rgba(115, 151, 233, 0.14);
+  border-color: rgba(209, 215, 245, 0.34);
+}
+
+/* Industry suite boxes reuse .features__item identically; format bullets & trial CTA cleanly */
+.q4i-industries-wrapper .q4i-suite-badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(70, 66, 252, 0.22);
+  background: rgba(115, 151, 233, 0.14);
+  border: 1px solid rgba(115, 151, 233, 0.3);
   color: #d1d7f5;
-  border: 1px solid rgba(115, 151, 233, 0.32);
-  font-weight: 600;
 }
 
-.q4i-industry-card h5 {
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffffff;
-  margin-bottom: 10px;
-}
-
-.q4i-industry-card p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
-  margin-bottom: 16px;
-}
-
-.q4i-industry-card ul {
+.q4i-industries-wrapper .q4i-suite-bullets {
   list-style: none;
   padding: 0;
-  margin: 0 0 20px 0;
+  margin: 22px auto 0;
+  text-align: left;
+  max-width: 310px;
 }
 
-.q4i-industry-card ul li {
-  font-size: 13px;
-  color: rgba(209, 215, 245, 0.88);
-  padding: 4px 0;
+.q4i-industries-wrapper .q4i-suite-bullets li {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+  padding: 4px 0;
 }
 
-.q4i-industry-card ul li i {
+.q4i-industries-wrapper .q4i-suite-bullets li i {
   color: #7397e9;
-  font-size: 12px;
-}
-
-.q4i-industry-card__cta {
   font-size: 14px;
-  font-weight: 600;
-  color: #7397e9;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.q4i-industries-wrapper .q4i-suite-cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  margin-top: 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #7397e9;
   text-decoration: none;
+  transition: color 0.25s ease;
 }
 
-.q4i-industry-card__cta:hover {
+.q4i-industries-wrapper .q4i-suite-cta:hover {
+  color: #ffffff;
+}
+
+/* Hero badge pills below title without disrupting layout spacing */
+.q4i-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.q4i-hero-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(23, 31, 38, 0.85);
+  border: 1px solid rgba(209, 215, 245, 0.18);
   color: #d1d7f5;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Pricing enhancements: adapt column count cleanly when 1..3 plans exist */
+.q4i-pricing-grid[data-count="1"] {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+}
+
+.q4i-pricing-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 390px));
+  justify-content: center;
+}
+
+.q4i-pricing-grid[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media only screen and (max-width: 1199.98px) {
+  .q4i-pricing-grid[data-count="2"],
+  .q4i-pricing-grid[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (max-width: 767.98px) {
+  .q4i-pricing-grid[data-count="1"],
+  .q4i-pricing-grid[data-count="2"],
+  .q4i-pricing-grid[data-count="3"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pricing__item .pricing-header .plan-info .period {
+  white-space: nowrap;
 }
 
 .q4i-pricing-desc {
-  font-size: 14px;
+  font-size: 15px;
   color: rgba(255, 255, 255, 0.72);
-  margin-top: 10px;
+  margin-top: 12px;
   min-height: 44px;
 }
 
 .q4i-pricing-desc p {
   margin-bottom: 0;
+}
+
+.pricing__item:hover .q4i-pricing-desc,
+.pricing__item.active .q4i-pricing-desc {
+  color: rgba(5, 13, 20, 0.72);
 }
 
 .q4i-plan-badge {
@@ -136,11 +260,48 @@
   box-shadow: 0 20px 50px rgba(70, 66, 252, 0.2);
 }
 
+/* Footer Dual-Office & VAT layout */
+.q4i-office-list li {
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.q4i-office-country {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7397e9;
+  margin-bottom: 2px;
+}
+
+.q4i-office-vat {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(115, 151, 233, 0.12);
+  border: 1px solid rgba(115, 151, 233, 0.25);
+  color: #d1d7f5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.offcanvas-body .contact-area ul li .text .q4i-office-line {
+  display: block;
+  color: var(--text-color-main);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Alerts & Legal Helpers */
 .q4i-alert {
   padding: 14px 18px;
   border-radius: 12px;
   margin-bottom: 22px;
-  font-size: 14px;
+  font-size: 15px;
+  text-align: left;
 }
 
 .q4i-alert-success {
@@ -163,20 +324,109 @@
   display: block;
 }
 
-.q4i-hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 22px;
+/* SaasLyn Auth Forms (Login / Register / Forgot Password) Perfex additions */
+.login__form-wrap .common-form-box .input-group,
+.sign-up__form-wrap .common-form-box .input-group {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
 
-.q4i-hero-pill {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(23, 31, 38, 0.85);
-  border: 1px solid rgba(209, 215, 245, 0.18);
-  color: #d1d7f5;
+.login__form-wrap .common-form-box .input-group select,
+.sign-up__form-wrap .common-form-box .input-group select {
+  width: 100%;
+  background: #0e0f23;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 20px;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.login__form-wrap .common-form-box .input-group input,
+.sign-up__form-wrap .common-form-box .input-group input {
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.login__form-wrap .common-form-box .input-group select:focus,
+.sign-up__form-wrap .common-form-box .input-group select:focus {
+  border-color: var(--primary-color);
+  outline: none;
+}
+
+.q4i-auth-section-label {
+  width: 100%;
+  text-align: left;
+  font-family: "Urbanist", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7397e9;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.q4i-subdomain-preview {
   font-size: 13px;
-  font-weight: 500;
+  color: #7397e9;
+  margin-top: 6px;
+  display: block;
+}
+
+.q4i-form-field-error {
+  color: #f87171;
+  font-size: 13px;
+  margin-top: 6px;
+  display: block;
+}
+
+.sign-up__form-wrap {
+  max-width: 860px;
+}
+
+.login__form-wrap .check-group,
+.sign-up__form-wrap .check-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.login__form-wrap .check-group input[type="checkbox"],
+.sign-up__form-wrap .check-group input[type="checkbox"] {
+  display: inline-block !important;
+  width: 18px !important;
+  height: 18px !important;
+  accent-color: #7397e9;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sign-up__form-wrap .common-form-box .form-info-wrap .check-group label::before {
+  display: none;
+}
+
+.login__form-wrap .check-group label,
+.sign-up__form-wrap .check-group label {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+  cursor: pointer;
+}
+
+.q4i-recaptcha-box {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.q4i-honeypot-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
 }

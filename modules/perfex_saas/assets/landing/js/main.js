@@ -118,11 +118,12 @@
     }
   };
   setBackgroundImages();
-  // Set Hover Active Class JS
+  // Set Hover Active Class JS (scoped per wrapper group so multiple sections don't steal .active from each other)
   const setHoverActiveClass = (
     listenerSelector,
     targetSelector,
-    activeClass = "active"
+    activeClass = "active",
+    containerSelector = null
   ) => {
     if (
       typeof listenerSelector !== "string" ||
@@ -131,46 +132,52 @@
       return;
     }
 
-    const listeners = document.querySelectorAll(listenerSelector);
-
-    if (listeners.length === 0) {
-      return;
-    }
-
-    // First check for element with data-active="true"
-    let currentActiveItem = null;
-    for (const listener of listeners) {
-      const targetElement = listener.querySelector(targetSelector) || listener;
-      if (targetElement.getAttribute("data-active") === "true") {
-        currentActiveItem = targetElement;
-        break;
+    const bindGroup = (root) => {
+      const listeners = root.querySelectorAll(listenerSelector);
+      if (listeners.length === 0) {
+        return;
       }
-    }
 
-    // If no data-active="true" found, default to first item
-    if (!currentActiveItem) {
-      currentActiveItem = listeners[0].querySelector(targetSelector);
-      if (!currentActiveItem) {
-        currentActiveItem = listeners[0];
-      }
-    }
-
-    currentActiveItem.classList.add(activeClass);
-
-    listeners.forEach((listener) => {
-      const targetElement = listener.querySelector(targetSelector) || listener;
-
-      listener.addEventListener("mouseenter", function () {
-        if (currentActiveItem && currentActiveItem !== targetElement) {
-          currentActiveItem.classList.remove(activeClass);
+      let currentActiveItem = null;
+      for (const listener of listeners) {
+        const targetElement = listener.querySelector(targetSelector) || listener;
+        if (targetElement.getAttribute("data-active") === "true") {
+          currentActiveItem = targetElement;
+          break;
         }
-        targetElement.classList.add(activeClass);
-        currentActiveItem = targetElement;
+      }
+
+      if (!currentActiveItem) {
+        currentActiveItem = listeners[0].querySelector(targetSelector) || listeners[0];
+      }
+
+      currentActiveItem.classList.add(activeClass);
+
+      listeners.forEach((listener) => {
+        const targetElement = listener.querySelector(targetSelector) || listener;
+
+        listener.addEventListener("mouseenter", function () {
+          if (currentActiveItem && currentActiveItem !== targetElement) {
+            currentActiveItem.classList.remove(activeClass);
+          }
+          targetElement.classList.add(activeClass);
+          currentActiveItem = targetElement;
+        });
       });
-    });
+    };
+
+    if (containerSelector) {
+      const groups = document.querySelectorAll(containerSelector);
+      if (groups.length > 0) {
+        groups.forEach((group) => bindGroup(group));
+        return;
+      }
+    }
+
+    bindGroup(document);
   };
-  setHoverActiveClass(".features__item", ".features__item", "active");
-  setHoverActiveClass(".pricing__item", ".pricing__item", "active");
+  setHoverActiveClass(".features__item", ".features__item", "active", ".features-item__wrapper");
+  setHoverActiveClass(".pricing__item", ".pricing__item", "active", ".pricing__item-wrapper");
   setHoverActiveClass(".pricing-2__item", ".pricing-2__item", "active");
   setHoverActiveClass(".pricing-3__item", ".pricing-3__item", "active");
 

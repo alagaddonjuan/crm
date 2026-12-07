@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 <?php
-$plans = $packages ?? perfex_saas_q4i_landing_packages();
+$plans     = $packages ?? perfex_saas_q4i_landing_packages();
+$planCount = count($plans);
 ?>
 <section class="pricing section section-padding-top-bottom" data-bg-src="<?= perfex_saas_q4i_landing_asset('images/pricing/pricing-bg.png'); ?>" id="pricing">
   <div class="container">
@@ -19,9 +20,9 @@ $plans = $packages ?? perfex_saas_q4i_landing_packages();
     </div>
     <div class="row section-padding-top">
       <div class="col-12">
-        <div class="pricing__item-wrapper q4i-pricing-grid">
+        <div class="pricing__item-wrapper q4i-pricing-grid" data-count="<?= $planCount; ?>">
           <?php foreach ($plans as $plan) : ?>
-            <div class="pricing__item <?= !empty($plan['featured']) ? 'q4i-featured-plan' : ''; ?>">
+            <div class="pricing__item <?= !empty($plan['featured']) ? 'q4i-featured-plan' : ''; ?>" <?= !empty($plan['featured']) ? 'data-active="true"' : ''; ?>>
               <div class="pricing-header">
                 <h6 class="plan-type">
                   <?= html_escape($plan['name']); ?>
@@ -42,6 +43,7 @@ $plans = $packages ?? perfex_saas_q4i_landing_packages();
               <div class="pricing-body">
                 <ul>
                   <?php foreach ($plan['highlights'] as $line) : ?>
+                    <?php if (trim((string) $line) === '') continue; ?>
                     <li>
                       <?= perfex_saas_q4i_landing_check_svg('none'); ?>
                       <?= html_escape($line); ?>

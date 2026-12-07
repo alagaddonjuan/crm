@@ -26,7 +26,8 @@ function perfex_saas_q4i_landing_brand()
         $companyName = 'Q4I CRM';
     }
 
-    $legalName = 'Q4 International Ltd';
+    $legalName = 'Q4I Limited';
+    $vatNumber = 'VAT Number: 31592617';
     $phone     = trim((string) get_option('company_phonenumber'));
     if ($phone === '') {
         $phone = '+234 800 744 276';
@@ -37,12 +38,22 @@ function perfex_saas_q4i_landing_brand()
         $email = 'support@q4iltd.com';
     }
 
-    $addressParts = array_filter([
-        trim((string) get_option('company_address')),
-        trim((string) get_option('company_city')),
-        trim((string) get_option('company_state')),
-    ]);
-    $address = !empty($addressParts) ? implode(', ', $addressParts) : 'Victoria Island, Lagos, Nigeria';
+    $offices = [
+        [
+            'label' => 'Nigeria Offices',
+            'lines' => [
+                '10, Dolo Oyekan Street, Lekki 1, Lagos.',
+                '215/219 Ikorodu Road, Obanikoro',
+            ],
+        ],
+        [
+            'label' => 'US Office',
+            'lines' => [
+                '800 Ingleside Avenue, Suite C2, Catonsville MD 21228',
+            ],
+        ],
+    ];
+    $address = '10, Dolo Oyekan Street, Lekki 1, Lagos. | 215/219 Ikorodu Road, Obanikoro | 800 Ingleside Avenue, Suite C2, Catonsville MD 21228';
 
     $uploadedLogo = trim((string) get_option('company_logo'));
     $logoUrl = ($uploadedLogo !== '' && is_file(FCPATH . 'uploads/company/' . $uploadedLogo))
@@ -54,17 +65,28 @@ function perfex_saas_q4i_landing_brand()
         ? base_url('uploads/company/' . $favicon)
         : perfex_saas_q4i_landing_asset('images/favicon.png');
 
+    $socials = [
+        ['label' => 'Facebook',  'icon' => 'fa-brands fa-facebook-f', 'url' => '#'],
+        ['label' => 'Instagram', 'icon' => 'fa-brands fa-instagram',  'url' => '#'],
+        ['label' => 'LinkedIn',  'icon' => 'fa-brands fa-linkedin-in','url' => '#'],
+        ['label' => 'X / Social','icon' => 'fa-brands fa-x-twitter',  'url' => '#'],
+    ];
+
     return [
         'brand_name'    => $companyName,
         'legal_name'    => $legalName,
-        'tagline'       => 'All-in-One Cloud CRM & Business Operations for Modern African Enterprises',
+        'vat_number'    => $vatNumber,
+        'tagline'       => 'All-in-One Cloud CRM & Business Operations for Modern Enterprises',
         'phone'         => $phone,
         'phone_href'    => 'tel:' . preg_replace('/[^0-9+]/', '', $phone),
         'email'         => $email,
+        'offices'       => $offices,
         'address'       => $address,
         'office_hours'  => 'Mon - Fri, 08:30 AM - 05:30 PM WAT',
+        'socials'       => $socials,
         'logo_url'      => $logoUrl,
         'fallback_logo' => perfex_saas_q4i_landing_asset('images/q4i-logo.svg'),
+        'icon_url'      => perfex_saas_q4i_landing_asset('images/q4i-icon.svg'),
         'favicon_url'   => $faviconUrl,
         'preview_image' => perfex_saas_q4i_landing_asset('images/banner/banner-one-thumb.png'),
         'website'       => rtrim(site_url(), '/'),
@@ -177,6 +199,7 @@ function perfex_saas_q4i_landing_features()
             'icon'        => 'fa-regular fa-users',
         ],
         [
+            'slug'        => 'billing-gateways',
             'title'       => 'Paystack, Flutterwave & RexPay Billing',
             'description' => 'Accept NGN and multi-currency payments natively on invoices, deposits, subscriptions, and online giving portals.',
             'active'      => true,
@@ -260,6 +283,39 @@ function perfex_saas_q4i_landing_testimonials()
             'avatar' => 'images/testimonial/user-6.png',
         ],
     ];
+}
+
+/**
+ * Render sharp inline SVG brand badges for Paystack, Flutterwave, and RexPay.
+ *
+ * @return string
+ */
+function perfex_saas_q4i_landing_gateway_badges_html()
+{
+    $paystack = '<span class="q4i-gw-pill" title="Paystack">'
+        . '<svg width="86" height="20" viewBox="0 0 112 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paystack">'
+        . '<rect x="1" y="4" width="13" height="2.6" rx="1.3" fill="#00C3F7"/>'
+        . '<rect x="1" y="8.4" width="15" height="2.6" rx="1.3" fill="#00C3F7"/>'
+        . '<rect x="1" y="12.8" width="11" height="2.6" rx="1.3" fill="#00C3F7"/>'
+        . '<rect x="1" y="17.2" width="7" height="2.6" rx="1.3" fill="#00C3F7"/>'
+        . '<text x="21" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">Paystack</text>'
+        . '</svg></span>';
+
+    $flutterwave = '<span class="q4i-gw-pill" title="Flutterwave">'
+        . '<svg width="102" height="20" viewBox="0 0 132 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flutterwave">'
+        . '<path d="M5 18C2.5 14 4.2 7.5 11.5 5C9.5 9.2 10.2 13 13 15.5C9.8 17.5 6.8 18.8 5 18Z" fill="#FB9129"/>'
+        . '<path d="M9.5 19C8 14.8 10.6 9.5 17 7.8C14.8 11.5 15 15 17.4 17.2C14.5 19.2 11.2 19.8 9.5 19Z" fill="#00ABAB"/>'
+        . '<text x="23" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">Flutterwave</text>'
+        . '</svg></span>';
+
+    $rexpay = '<span class="q4i-gw-pill" title="RexPay">'
+        . '<svg width="82" height="20" viewBox="0 0 108 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="RexPay">'
+        . '<rect x="1" y="3" width="18" height="18" rx="5" fill="#10B981"/>'
+        . '<path d="M6.2 16.5V7.5H10.5C12.3 7.5 13.4 8.5 13.4 10C13.4 11.2 12.6 12 11.4 12.3L13.7 16.5H11.6L9.5 12.6H8V16.5H6.2ZM8 11H10.2C11 11 11.5 10.6 11.5 10C11.5 9.4 11 9 10.2 9H8V11Z" fill="#050D14"/>'
+        . '<text x="24" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">RexPay</text>'
+        . '</svg></span>';
+
+    return '<div class="q4i-gateway-logos">' . $paystack . $flutterwave . $rexpay . '</div>';
 }
 
 /**
@@ -481,11 +537,18 @@ function perfex_saas_q4i_landing_packages()
         $highlights[] = $maxInstances > 1 ? ('Up to ' . $maxInstances . ' Workspaces') : '1 Isolated Workspace';
         $highlights[] = !empty($meta->enable_custom_domain) ? 'Custom Domain + Subdomain' : 'Branded Subdomain Included';
 
+        $cleanModules = array_values(array_filter(array_map(static function ($slug) {
+            return trim((string) $slug);
+        }, is_array($modules) ? $modules : [])));
+
         $moduleNames = [];
-        foreach (array_slice((array) $modules, 0, 5) as $modSlug) {
-            $moduleNames[] = perfex_saas_q4i_landing_module_label($modSlug, $registeredModules);
+        foreach (array_slice($cleanModules, 0, 5) as $modSlug) {
+            $label = trim((string) perfex_saas_q4i_landing_module_label($modSlug, $registeredModules));
+            if ($label !== '') {
+                $moduleNames[] = $label;
+            }
         }
-        $extraModuleCount = max(0, count((array) $modules) - count($moduleNames));
+        $extraModuleCount = max(0, count($cleanModules) - count($moduleNames));
         if ($extraModuleCount > 0) {
             $moduleNames[] = '+' . $extraModuleCount . ' Additional Modules & Suites';
         }
@@ -501,8 +564,10 @@ function perfex_saas_q4i_landing_packages()
             'period'      => $periodLabel,
             'trial_days'  => $trialDays,
             'is_default'  => !empty($pkg->is_default),
-            'featured'    => ($pkg->slug ?? '') === 'sme-growth' || (!empty($pkg->is_default) && count($rawPackages) === 1),
-            'highlights'  => array_merge($highlights, $moduleNames),
+            'featured'    => ($pkg->slug ?? '') === 'sme-growth' || (!empty($pkg->is_default) && count($rawPackages) > 1),
+            'highlights'  => array_values(array_filter(array_merge($highlights, $moduleNames), static function ($line) {
+                return trim((string) $line) !== '';
+            })),
             'cta_label'   => $ctaLabel,
             'cta_url'     => perfex_saas_q4i_landing_register_url($isPreview ? '' : (string) ($pkg->slug ?? '')),
             'is_preview'  => $isPreview,

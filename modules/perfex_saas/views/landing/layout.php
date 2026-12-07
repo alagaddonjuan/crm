@@ -40,9 +40,11 @@ $navLinks = [
     <link rel="icon" href="<?= html_escape($brand['favicon_url']); ?>" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=1" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=1" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=2" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=2" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=2" />
+    <?php hooks()->do_action('q4i_landing_head'); ?>
   </head>
 
   <body class="home-one">
@@ -157,15 +159,29 @@ $navLinks = [
       </div>
       <div class="offcanvas-body">
         <p class="info">
-          <?= html_escape($brand['legal_name']); ?> helps modern teams manage customers, invoicing, Paystack &amp; Flutterwave payments, payroll, and 10 specialized industry operations from one cloud CRM.
+          <?= html_escape($brand['legal_name']); ?> helps modern teams manage customers, invoicing, Paystack, Flutterwave &amp; RexPay payments, payroll, and 10 specialized industry operations from one cloud CRM.
         </p>
+        <div class="offcanvas-img">
+          <img
+            src="<?= perfex_saas_q4i_landing_asset('images/sideber/sideber.webp'); ?>"
+            alt="<?= html_escape($brand['brand_name']); ?> Workspace Showcase"
+            class="w-100"
+          />
+        </div>
         <div class="contact-area">
           <h4 class="title">Contact Info</h4>
           <ul>
-            <li class="d-flex align-items-center">
-              <div class="icon"><i class="fal fa-map-marker-alt"></i></div>
-              <div class="text"><span><?= html_escape($brand['address']); ?></span></div>
-            </li>
+            <?php foreach (($brand['offices'] ?? []) as $office) : ?>
+              <li class="d-flex align-items-start">
+                <div class="icon" style="margin-top: 4px;"><i class="fal fa-map-marker-alt"></i></div>
+                <div class="text">
+                  <span class="q4i-office-country"><?= html_escape($office['label']); ?></span>
+                  <?php foreach ($office['lines'] as $addrLine) : ?>
+                    <span class="q4i-office-line"><?= html_escape($addrLine); ?></span>
+                  <?php endforeach; ?>
+                </div>
+              </li>
+            <?php endforeach; ?>
             <li class="d-flex align-items-center">
               <div class="icon"><i class="fal fa-envelope"></i></div>
               <div class="text">
@@ -182,8 +198,30 @@ $navLinks = [
                 <a href="<?= html_escape($brand['phone_href']); ?>"><?= html_escape($brand['phone']); ?></a>
               </div>
             </li>
+            <?php if (!empty($brand['vat_number'])) : ?>
+              <li class="d-flex align-items-center">
+                <div class="icon"><i class="fal fa-file-invoice"></i></div>
+                <div class="text"><span class="q4i-office-vat"><?= html_escape($brand['vat_number']); ?></span></div>
+              </li>
+            <?php endif; ?>
           </ul>
         </div>
+        <?php if (!empty($brand['socials'])) : ?>
+          <div class="social-area">
+            <h4 class="title">Social Share</h4>
+            <div class="social-icons v2">
+              <ul>
+                <?php foreach ($brand['socials'] as $soc) : ?>
+                  <li>
+                    <a href="<?= html_escape($soc['url']); ?>" aria-label="<?= html_escape($soc['label']); ?>">
+                      <i class="<?= html_escape($soc['icon']); ?>"></i>
+                    </a>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          </div>
+        <?php endif; ?>
         <div class="saaslyn__mobile-menu-copyright">
           <p class="saaslyn__mobile-menu-copyright-text">
             &copy; <span class="current-year"><?= date('Y'); ?></span>
@@ -273,10 +311,20 @@ $navLinks = [
                         </div>
                       </div>
                       <div class="links-group">
-                        <h6 class="link-title">Office</h6>
+                        <h6 class="link-title">Our Offices</h6>
                         <div class="link-list">
-                          <ul>
-                            <li><span><?= html_escape($brand['address']); ?></span></li>
+                          <ul class="q4i-office-list">
+                            <?php foreach (($brand['offices'] ?? []) as $office) : ?>
+                              <li>
+                                <span class="q4i-office-country"><?= html_escape($office['label']); ?></span>
+                                <?php foreach ($office['lines'] as $addrLine) : ?>
+                                  <span style="display:block;"><?= html_escape($addrLine); ?></span>
+                                <?php endforeach; ?>
+                              </li>
+                            <?php endforeach; ?>
+                            <?php if (!empty($brand['vat_number'])) : ?>
+                              <li><span class="q4i-office-vat"><?= html_escape($brand['vat_number']); ?></span></li>
+                            <?php endif; ?>
                             <li><a href="mailto:<?= html_escape($brand['email']); ?>"><?= html_escape($brand['email']); ?></a></li>
                             <li><a href="<?= html_escape($brand['phone_href']); ?>"><?= html_escape($brand['phone']); ?></a></li>
                           </ul>
@@ -288,6 +336,19 @@ $navLinks = [
                         &copy; <span class="current-year"><?= date('Y'); ?></span>
                         <a href="<?= site_url('/'); ?>"><?= html_escape($brand['legal_name']); ?></a>. All rights reserved.
                       </p>
+                      <?php if (!empty($brand['socials'])) : ?>
+                        <div class="social-icons">
+                          <ul>
+                            <?php foreach ($brand['socials'] as $soc) : ?>
+                              <li>
+                                <a href="<?= html_escape($soc['url']); ?>" aria-label="<?= html_escape($soc['label']); ?>">
+                                  <i class="<?= html_escape($soc['icon']); ?>"></i>
+                                </a>
+                              </li>
+                            <?php endforeach; ?>
+                          </ul>
+                        </div>
+                      <?php endif; ?>
                     </div>
                   </div>
                 </div>
@@ -313,7 +374,8 @@ $navLinks = [
     <script src="<?= perfex_saas_q4i_landing_asset('js/vendor/SplitText.min.js'); ?>?v=1"></script>
     <script src="<?= perfex_saas_q4i_landing_asset('js/vendor/split-types.min.js'); ?>?v=1"></script>
     <script src="<?= perfex_saas_q4i_landing_asset('js/vendor/MotionPathPlugin.min.js'); ?>?v=1"></script>
-    <script src="<?= perfex_saas_q4i_landing_asset('js/vendor/backToTop.js'); ?>?v=1"></script>
-    <script src="<?= perfex_saas_q4i_landing_asset('js/main.js'); ?>?v=1"></script>
+    <script src="<?= perfex_saas_q4i_landing_asset('js/vendor/backToTop.js'); ?>?v=2"></script>
+    <script src="<?= perfex_saas_q4i_landing_asset('js/main.js'); ?>?v=2"></script>
+    <?php hooks()->do_action('q4i_landing_footer_scripts'); ?>
   </body>
 </html>
