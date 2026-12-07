@@ -41,9 +41,9 @@ $navLinks = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=2" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=2" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=2" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=3" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=3" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=3" />
     <?php hooks()->do_action('q4i_landing_head'); ?>
   </head>
 
@@ -213,7 +213,7 @@ $navLinks = [
               <ul>
                 <?php foreach ($brand['socials'] as $soc) : ?>
                   <li>
-                    <a href="<?= html_escape($soc['url']); ?>" aria-label="<?= html_escape($soc['label']); ?>">
+                    <a href="<?= html_escape($soc['url']); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= html_escape($soc['label']); ?>">
                       <i class="<?= html_escape($soc['icon']); ?>"></i>
                     </a>
                   </li>
@@ -341,7 +341,7 @@ $navLinks = [
                           <ul>
                             <?php foreach ($brand['socials'] as $soc) : ?>
                               <li>
-                                <a href="<?= html_escape($soc['url']); ?>" aria-label="<?= html_escape($soc['label']); ?>">
+                                <a href="<?= html_escape($soc['url']); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= html_escape($soc['label']); ?>">
                                   <i class="<?= html_escape($soc['icon']); ?>"></i>
                                 </a>
                               </li>

@@ -66,10 +66,11 @@ function perfex_saas_q4i_landing_brand()
         : perfex_saas_q4i_landing_asset('images/favicon.png');
 
     $socials = [
-        ['label' => 'Facebook',  'icon' => 'fa-brands fa-facebook-f', 'url' => '#'],
-        ['label' => 'Instagram', 'icon' => 'fa-brands fa-instagram',  'url' => '#'],
-        ['label' => 'LinkedIn',  'icon' => 'fa-brands fa-linkedin-in','url' => '#'],
-        ['label' => 'X / Social','icon' => 'fa-brands fa-x-twitter',  'url' => '#'],
+        ['label' => 'Facebook',  'icon' => 'fa-brands fa-facebook-f',  'url' => 'https://www.facebook.com/share/17V6EsfSdJ/'],
+        ['label' => 'Instagram', 'icon' => 'fa-brands fa-instagram',   'url' => 'https://www.instagram.com/q4international?igsh=MXh1N3BneXZiODhlMQ=='],
+        ['label' => 'Threads',   'icon' => 'fa-brands fa-threads',     'url' => 'https://www.threads.com/@q4international'],
+        ['label' => 'TikTok',    'icon' => 'fa-brands fa-tiktok',      'url' => 'https://www.tiktok.com/@q4ilimited?_r=1&_t=ZS-9C1DRntt3cS'],
+        ['label' => 'LinkedIn',  'icon' => 'fa-brands fa-linkedin-in', 'url' => 'https://www.linkedin.com/company/q4iltd'],
     ];
 
     return [
@@ -286,34 +287,31 @@ function perfex_saas_q4i_landing_testimonials()
 }
 
 /**
- * Render sharp inline SVG brand badges for Paystack, Flutterwave, and RexPay.
+ * Render sharp brand badges for Paystack, Flutterwave, and RexPay using official logos.
  *
  * @return string
  */
 function perfex_saas_q4i_landing_gateway_badges_html()
 {
     $paystack = '<span class="q4i-gw-pill" title="Paystack">'
-        . '<svg width="86" height="20" viewBox="0 0 112 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paystack">'
+        . '<svg width="88" height="20" viewBox="0 0 116 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paystack">'
         . '<rect x="1" y="4" width="13" height="2.6" rx="1.3" fill="#00C3F7"/>'
         . '<rect x="1" y="8.4" width="15" height="2.6" rx="1.3" fill="#00C3F7"/>'
         . '<rect x="1" y="12.8" width="11" height="2.6" rx="1.3" fill="#00C3F7"/>'
         . '<rect x="1" y="17.2" width="7" height="2.6" rx="1.3" fill="#00C3F7"/>'
-        . '<text x="21" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">Paystack</text>'
+        . '<text x="21" y="17" fill="#011B33" font-family="Urbanist, Inter, sans-serif" font-size="14.5" font-weight="800" letter-spacing="-0.02em">paystack</text>'
         . '</svg></span>';
 
-    $flutterwave = '<span class="q4i-gw-pill" title="Flutterwave">'
-        . '<svg width="102" height="20" viewBox="0 0 132 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Flutterwave">'
-        . '<path d="M5 18C2.5 14 4.2 7.5 11.5 5C9.5 9.2 10.2 13 13 15.5C9.8 17.5 6.8 18.8 5 18Z" fill="#FB9129"/>'
-        . '<path d="M9.5 19C8 14.8 10.6 9.5 17 7.8C14.8 11.5 15 15 17.4 17.2C14.5 19.2 11.2 19.8 9.5 19Z" fill="#00ABAB"/>'
-        . '<text x="23" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">Flutterwave</text>'
-        . '</svg></span>';
+    $flutterwaveUrl = html_escape(perfex_saas_q4i_landing_asset('images/gateways/flutterwave-logo.png'));
+    $flutterwave = '<span class="q4i-gw-pill q4i-gw-fw" title="Flutterwave" aria-label="Flutterwave">'
+        . '<img src="' . $flutterwaveUrl . '" alt="Flutterwave" />'
+        . '<span>Flutterwave</span>'
+        . '</span>';
 
-    $rexpay = '<span class="q4i-gw-pill" title="RexPay">'
-        . '<svg width="82" height="20" viewBox="0 0 108 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="RexPay">'
-        . '<rect x="1" y="3" width="18" height="18" rx="5" fill="#10B981"/>'
-        . '<path d="M6.2 16.5V7.5H10.5C12.3 7.5 13.4 8.5 13.4 10C13.4 11.2 12.6 12 11.4 12.3L13.7 16.5H11.6L9.5 12.6H8V16.5H6.2ZM8 11H10.2C11 11 11.5 10.6 11.5 10C11.5 9.4 11 9 10.2 9H8V11Z" fill="#050D14"/>'
-        . '<text x="24" y="17" fill="#FFFFFF" font-family="Urbanist, Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.02em">RexPay</text>'
-        . '</svg></span>';
+    $rexpayUrl = html_escape(perfex_saas_q4i_landing_asset('images/gateways/rexpay-logo.png'));
+    $rexpay = '<span class="q4i-gw-pill q4i-gw-rexpay" title="RexPay" aria-label="RexPay">'
+        . '<img src="' . $rexpayUrl . '" alt="RexPay" />'
+        . '</span>';
 
     return '<div class="q4i-gateway-logos">' . $paystack . $flutterwave . $rexpay . '</div>';
 }
