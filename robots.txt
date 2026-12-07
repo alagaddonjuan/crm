@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /modules/perfex_saas/assets/landing/
+Allow: /uploads/company/
+Disallow: /admin/
+Disallow: /clients/
+Disallow: /application/
+Disallow: /system/
+Disallow: /temp/
+Disallow: /authentication/reset_password/
+
+Sitemap: https://crm.q4iltd.com/sitemap.xml

@@ -21,6 +21,9 @@
                         </a>
                         <?php } ?>
                     </div>
+                    <a href="<?php echo admin_url(PERFEX_SAAS_ROUTE_NAME . '/guide'); ?>" class="btn btn-default btn-sm">
+                        <i class="fa fa-book tw-mr-1"></i> <?php echo _l('perfex_saas_q4i_manual_menu'); ?>
+                    </a>
                 </div>
 
                 <?php if (!empty($gateway_status)) : ?>

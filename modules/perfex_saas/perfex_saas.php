@@ -124,8 +124,10 @@ function perfex_saas_module_init_menu_items()
 
     if (
         !perfex_saas_is_tenant() && (
-            staff_can('view', 'perfex_saas_company') ||
-            staff_can('view', 'perfex_saas_package') ||
+            staff_can('view', 'perfex_saas_dashboard') ||
+            staff_can('view', 'perfex_saas_companies') ||
+            staff_can('view', 'perfex_saas_packages') ||
+            staff_can('view', 'perfex_saas_api_user') ||
             staff_can('view', 'perfex_saas_settings')
         )
     ) {
@@ -168,7 +170,7 @@ function perfex_saas_module_init_menu_items()
             ]);
         }
 
-        if (staff_can('view', 'perfex_saas_company')) {
+        if (staff_can('view', 'perfex_saas_companies')) {
             $CI->app_menu->add_sidebar_children_item(PERFEX_SAAS_MODULE_WHITELABEL_NAME, [
                 'slug' => PERFEX_SAAS_MODULE_WHITELABEL_NAME . '_company',
                 'name' => _l('perfex_saas_tenants'),
@@ -187,6 +189,14 @@ function perfex_saas_module_init_menu_items()
                 'position' => 15,
             ]);
         }
+
+        $CI->app_menu->add_sidebar_children_item(PERFEX_SAAS_MODULE_WHITELABEL_NAME, [
+            'slug'     => PERFEX_SAAS_MODULE_WHITELABEL_NAME . '_guide',
+            'name'     => _l('perfex_saas_q4i_manual_menu'),
+            'icon'     => 'fa fa-book',
+            'href'     => admin_url(PERFEX_SAAS_ROUTE_NAME . '/guide'),
+            'position' => 25,
+        ]);
 
         if (staff_can('view', 'perfex_saas_settings')) {
             $CI->app_menu->add_sidebar_children_item(PERFEX_SAAS_MODULE_WHITELABEL_NAME, [

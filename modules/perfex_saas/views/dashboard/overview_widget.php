@@ -28,9 +28,14 @@ $money_icon = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 
                         <?= _l('perfex_saas_dashboard_statistic'); ?>
                     </span>
                 </span>
-                <a href="<?= admin_url(PERFEX_SAAS_ROUTE_NAME . '/analytics'); ?>" class="btn btn-default btn-xs">
-                    <i class="fa fa-chart-line"></i> <?= _l('perfex_saas_q4i_analytics'); ?>
-                </a>
+                <div class="tw-flex tw-gap-2">
+                    <a href="<?= admin_url(PERFEX_SAAS_ROUTE_NAME . '/guide'); ?>" class="btn btn-default btn-xs">
+                        <i class="fa fa-book"></i> <?= _l('perfex_saas_q4i_manual_menu'); ?>
+                    </a>
+                    <a href="<?= admin_url(PERFEX_SAAS_ROUTE_NAME . '/analytics'); ?>" class="btn btn-default btn-xs">
+                        <i class="fa fa-chart-line"></i> <?= _l('perfex_saas_q4i_analytics'); ?>
+                    </a>
+                </div>
             </p>
 
             <hr class="-tw-mx-3 tw-mt-3 tw-mb-6">

@@ -2,6 +2,11 @@
 
 <?php $CI = &get_instance(); ?>
 
+<div class="alert alert-warning tw-mb-4">
+    <strong><i class="fa fa-exclamation-triangle tw-mr-1"></i> <?= _l('perfex_saas_q4i_seed_warning_title'); ?>:</strong>
+    <?= _l('perfex_saas_q4i_seed_warning_desc'); ?>
+</div>
+
 <!-- Render option for seedings -->
 <?php
 $key = 'perfex_saas_tenant_seeding_source';

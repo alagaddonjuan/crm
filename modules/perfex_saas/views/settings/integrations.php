@@ -2,6 +2,11 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 ?>
 
+<div class="alert alert-warning tw-mb-4">
+    <strong><i class="fa fa-exclamation-triangle tw-mr-1"></i> <?= _l('perfex_saas_q4i_integrations_warning_title'); ?>:</strong>
+    <?= _l('perfex_saas_q4i_integrations_warning_desc'); ?>
+</div>
+
 <div class="horizontal-scrollable-tabs panel-full-width-tabs">
     <div class="scroller arrow-left tw-mt-px"><i class="fa fa-angle-left"></i></div>
     <div class="scroller arrow-right tw-mt-px"><i class="fa fa-angle-right"></i></div>

@@ -20,6 +20,6 @@ $CI = &get_instance();
     $key = 'perfex_saas_api_allow_public_access_to_doc';
     $apiDocLink = base_url(PERFEX_SAAS_ROUTE_NAME . '/api/docs');
     ?>
-    <?= render_yes_no_option($key, $key, ''); ?>
+    <?= render_yes_no_option($key, _l($key), ''); ?>
 
 </div>

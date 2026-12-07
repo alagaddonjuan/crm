@@ -2,7 +2,9 @@
 <?php
 $brand         = $brand ?? perfex_saas_q4i_landing_brand();
 $active_nav    = $active_nav ?? '';
-$page_title    = $page_title ?? $brand['brand_name'];
+$seo           = $seo ?? perfex_saas_q4i_landing_seo($content_key ?? $active_nav ?: 'home', $brand);
+$schema_json   = $schema_json ?? '';
+$page_title    = $seo['title'] ?? ($page_title ?? $brand['brand_name']);
 $breadcrumb    = $breadcrumb_title ?? '';
 $is_logged_in  = !empty($is_logged_in);
 $dashboard_url = $dashboard_url ?? site_url('clients');
@@ -24,18 +26,43 @@ $navLinks = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="description" content="<?= html_escape($brand['brand_name'] . ' — ' . $brand['tagline']); ?>" />
+    <meta name="robots" content="<?= html_escape($seo['robots']); ?>" />
+    <meta name="author" content="<?= html_escape($brand['legal_name']); ?>" />
+    <meta name="theme-color" content="#0B0F1A" />
+    <meta name="description" content="<?= html_escape($seo['description']); ?>" />
+    <?php if (!empty($seo['keywords'])) : ?>
+    <meta name="keywords" content="<?= html_escape($seo['keywords']); ?>" />
+    <?php endif; ?>
+    <?php if (!empty($seo['google_verification'])) : ?>
+    <meta name="google-site-verification" content="<?= html_escape($seo['google_verification']); ?>" />
+    <?php endif; ?>
+    <?php if (!empty($seo['bing_verification'])) : ?>
+    <meta name="msvalidate.01" content="<?= html_escape($seo['bing_verification']); ?>" />
+    <?php endif; ?>
+    <link rel="canonical" href="<?= html_escape($seo['canonical']); ?>" />
+
+    <meta property="og:site_name" content="<?= html_escape($brand['brand_name']); ?>" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="<?= html_escape($page_title); ?>" />
-    <meta property="og:description" content="<?= html_escape($brand['tagline']); ?>" />
-    <meta property="og:image" content="<?= html_escape($brand['preview_image']); ?>" />
-    <meta property="og:url" content="<?= html_escape(current_url()); ?>" />
-    <meta property="og:type" content="website" />
+    <meta property="og:description" content="<?= html_escape($seo['description']); ?>" />
+    <meta property="og:image" content="<?= html_escape($seo['og_image']); ?>" />
+    <meta property="og:image:width" content="<?= (int) $seo['og_width']; ?>" />
+    <meta property="og:image:height" content="<?= (int) $seo['og_height']; ?>" />
+    <meta property="og:image:alt" content="<?= html_escape($seo['og_alt']); ?>" />
+    <meta property="og:url" content="<?= html_escape($seo['canonical']); ?>" />
+    <meta property="og:type" content="<?= html_escape($seo['og_type']); ?>" />
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="<?= html_escape($page_title); ?>" />
-    <meta name="twitter:description" content="<?= html_escape($brand['tagline']); ?>" />
-    <meta name="twitter:image" content="<?= html_escape($brand['preview_image']); ?>" />
+    <meta name="twitter:description" content="<?= html_escape($seo['description']); ?>" />
+    <meta name="twitter:image" content="<?= html_escape($seo['og_image']); ?>" />
+    <meta name="twitter:image:alt" content="<?= html_escape($seo['og_alt']); ?>" />
 
     <title><?= html_escape($page_title); ?></title>
+
+    <?php if ($schema_json !== '') : ?>
+    <script type="application/ld+json"><?= $schema_json; ?></script>
+    <?php endif; ?>
 
     <link rel="icon" href="<?= html_escape($brand['favicon_url']); ?>" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -100,6 +127,7 @@ $navLinks = [
                   data-bs-toggle="offcanvas"
                   data-bs-target="#offcanvasRight"
                   aria-controls="offcanvasRight"
+                  aria-label="Open navigation menu"
                 >
                   <span></span>
                   <span></span>

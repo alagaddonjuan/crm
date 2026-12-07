@@ -29,10 +29,10 @@
             <a class="saaslyn-1-btn v2" href="<?= html_escape($register_url ?? perfex_saas_q4i_landing_register_url()); ?>">Start Free Trial</a>
             <div class="customer">
               <div class="customer-avatars">
-                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-1.png'); ?>" alt="customer" />
-                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-2.png'); ?>" alt="customer" />
-                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-3.png'); ?>" alt="customer" />
-                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-4.png'); ?>" alt="customer" />
+                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-1.png'); ?>" alt="Q4I CRM Hospitality Client" />
+                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-2.png'); ?>" alt="Q4I CRM Healthcare Client" />
+                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-3.png'); ?>" alt="Q4I CRM Agency Client" />
+                <img src="<?= perfex_saas_q4i_landing_asset('images/appreciation/customer-4.png'); ?>" alt="Q4I CRM Enterprise Client" />
               </div>
               <div class="customer-info">
                 <h6 class="total-customers">10 Suites</h6>

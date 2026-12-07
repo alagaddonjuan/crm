@@ -88,9 +88,9 @@ $registerTo = $register_url ?? perfex_saas_q4i_landing_register_url();
                   <path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </a>
-              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/star-1.png'); ?>" alt="shape" class="star-1" />
-              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/star-2.png'); ?>" alt="shape" class="star-2" />
-              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/arrow.png'); ?>" alt="shape" class="arrow" />
+              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/star-1.png'); ?>" alt="" aria-hidden="true" class="star-1" />
+              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/star-2.png'); ?>" alt="" aria-hidden="true" class="star-2" />
+              <img src="<?= perfex_saas_q4i_landing_asset('images/banner/arrow.png'); ?>" alt="" aria-hidden="true" class="arrow" />
             </div>
           </div>
         </div>

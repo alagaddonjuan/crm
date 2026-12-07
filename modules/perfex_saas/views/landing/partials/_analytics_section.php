@@ -89,11 +89,11 @@
       </div>
     </div>
   </div>
-  <img src="<?= perfex_saas_q4i_landing_asset('images/report-customize/bg-shape.png'); ?>" alt="reports background" class="bg-shape" />
+  <img src="<?= perfex_saas_q4i_landing_asset('images/report-customize/bg-shape.png'); ?>" alt="" aria-hidden="true" class="bg-shape" />
 </section>
 
 <section class="reports section section-padding-top-bottom">
-  <img src="<?= perfex_saas_q4i_landing_asset('images/reports/shape-1.png'); ?>" alt="reports accent left" class="shape-1" />
+  <img src="<?= perfex_saas_q4i_landing_asset('images/reports/shape-1.png'); ?>" alt="" aria-hidden="true" class="shape-1" />
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-md-9 col-lg-8 col-xxl-7">
@@ -133,5 +133,5 @@
       </div>
     </div>
   </div>
-  <img src="<?= perfex_saas_q4i_landing_asset('images/reports/shape-2.png'); ?>" alt="reports accent right" class="shape-2" />
+  <img src="<?= perfex_saas_q4i_landing_asset('images/reports/shape-2.png'); ?>" alt="" aria-hidden="true" class="shape-2" />
 </section>

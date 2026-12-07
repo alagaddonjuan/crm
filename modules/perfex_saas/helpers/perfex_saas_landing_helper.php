@@ -73,24 +73,31 @@ function perfex_saas_q4i_landing_brand()
         ['label' => 'LinkedIn',  'icon' => 'fa-brands fa-linkedin-in', 'url' => 'https://www.linkedin.com/company/q4iltd'],
     ];
 
+    $customOgImage = function_exists('get_option') ? trim((string) get_option('q4i_seo_og_image')) : '';
+    $previewImage  = $customOgImage !== ''
+        ? $customOgImage
+        : perfex_saas_q4i_landing_asset('images/q4i-og-share.png');
+
     return [
-        'brand_name'    => $companyName,
-        'legal_name'    => $legalName,
-        'vat_number'    => $vatNumber,
-        'tagline'       => 'All-in-One Cloud CRM & Business Operations for Modern Enterprises',
-        'phone'         => $phone,
-        'phone_href'    => 'tel:' . preg_replace('/[^0-9+]/', '', $phone),
-        'email'         => $email,
-        'offices'       => $offices,
-        'address'       => $address,
-        'office_hours'  => 'Mon - Fri, 08:30 AM - 05:30 PM WAT',
-        'socials'       => $socials,
-        'logo_url'      => $logoUrl,
-        'fallback_logo' => perfex_saas_q4i_landing_asset('images/q4i-logo.svg'),
-        'icon_url'      => perfex_saas_q4i_landing_asset('images/q4i-icon.svg'),
-        'favicon_url'   => $faviconUrl,
-        'preview_image' => perfex_saas_q4i_landing_asset('images/banner/banner-one-thumb.png'),
-        'website'       => rtrim(site_url(), '/'),
+        'brand_name'     => $companyName,
+        'legal_name'     => $legalName,
+        'vat_number'     => $vatNumber,
+        'tagline'        => 'All-in-One Cloud CRM & Business Operations for Modern Enterprises',
+        'phone'          => $phone,
+        'phone_href'     => 'tel:' . preg_replace('/[^0-9+]/', '', $phone),
+        'email'          => $email,
+        'offices'        => $offices,
+        'address'        => $address,
+        'office_hours'   => 'Mon - Fri, 08:30 AM - 05:30 PM WAT',
+        'socials'        => $socials,
+        'logo_url'       => $logoUrl,
+        'fallback_logo'  => perfex_saas_q4i_landing_asset('images/q4i-logo.svg'),
+        'icon_url'       => perfex_saas_q4i_landing_asset('images/q4i-icon.svg'),
+        'favicon_url'    => $faviconUrl,
+        'preview_image'  => $previewImage,
+        'preview_width'  => 1200,
+        'preview_height' => 630,
+        'website'        => rtrim(site_url(), '/'),
     ];
 }
 
@@ -573,4 +580,374 @@ function perfex_saas_q4i_landing_packages()
     }
 
     return $formatted;
+}
+
+/**
+ * Resolve page-specific SEO metadata (title, description, canonical, robots, OG, Twitter).
+ *
+ * @param string $pageKey
+ * @param array  $brand
+ * @param array  $context
+ * @return array
+ */
+function perfex_saas_q4i_landing_seo($pageKey, array $brand, array $context = [])
+{
+    $brandName   = $brand['brand_name'] ?? 'Q4I CRM';
+    $legalName   = $brand['legal_name'] ?? 'Q4I Limited';
+    $customSite  = function_exists('get_option') ? trim((string) get_option('q4i_seo_site_title')) : '';
+    $customDesc  = function_exists('get_option') ? trim((string) get_option('q4i_seo_default_description')) : '';
+    $customKw    = function_exists('get_option') ? trim((string) get_option('q4i_seo_default_keywords')) : '';
+    $googleVerif = function_exists('get_option') ? trim((string) get_option('q4i_seo_google_verification')) : '';
+    $bingVerif   = function_exists('get_option') ? trim((string) get_option('q4i_seo_bing_verification')) : '';
+
+    $homeTitle = $customSite !== ''
+        ? $customSite
+        : ($brandName . ' — Cloud CRM, Paystack Billing & 10 Industry Suites | ' . $legalName);
+
+    $homeDesc = $customDesc !== ''
+        ? $customDesc
+        : 'All-in-one cloud CRM & multi-industry SaaS platform by ' . $legalName . '. Accept Paystack, Flutterwave & RexPay payments, run HR payroll, inventory & 10 specialized industry suites. Start a 14-day free trial.';
+
+    $baseKeywords = $customKw !== ''
+        ? $customKw
+        : 'Q4I CRM, cloud CRM Nigeria, multi-industry CRM SaaS, Paystack billing CRM, Flutterwave invoicing, RexPay CRM, restaurant POS CRM, hotel PMS Nigeria, clinic EMR SaaS, salon booking software, HR payroll CRM';
+
+    $indexRobots   = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    $noindexRobots = 'noindex, nofollow';
+
+    $pages = [
+        'home' => [
+            'title'       => $homeTitle,
+            'description' => $homeDesc,
+            'keywords'    => $baseKeywords,
+            'canonical'   => site_url('/'),
+            'robots'      => $indexRobots,
+        ],
+        'features' => [
+            'title'       => 'Platform Features — Sales CRM, Billing, HR Payroll & AI | ' . $brandName,
+            'description' => 'Explore ' . $brandName . ' core capabilities: lead & deal pipelines, Paystack, Flutterwave & RexPay invoicing, shared WhatsApp & mailbox, HR payroll, inventory, and custom domains.',
+            'keywords'    => 'CRM features, automated invoicing Nigeria, Paystack Flutterwave RexPay CRM, WhatsApp CRM, HR payroll inventory CRM, ' . $baseKeywords,
+            'canonical'   => site_url('features'),
+            'robots'      => $indexRobots,
+        ],
+        'industries' => [
+            'title'       => '10 Industry CRM Suites — Hospitality, Clinics, Salons, Agencies & Churches | ' . $brandName,
+            'description' => 'Launch ready-made vertical suites for restaurants, lounges, hotels, clinics & EMR, physiotherapy, salons & spas, web agencies, creator studios, accounting firms, and churches.',
+            'keywords'    => 'restaurant cloud kitchen POS, hotel PMS CRM, hospital EMR software Nigeria, physiotherapy rehab CRM, salon booking CRM, web agency CRM, church administration software',
+            'canonical'   => site_url('industries'),
+            'robots'      => $indexRobots,
+        ],
+        'pricing' => [
+            'title'       => 'SaaS Pricing Plans — Starter, SME Growth & Agency (14-Day Trial) | ' . $brandName,
+            'description' => 'Transparent CRM pricing built for growing Nigerian and global teams. Start a 14-day free trial on Starter, SME Growth, or Agency with NGN & multi-currency Paystack, Flutterwave & RexPay billing.',
+            'keywords'    => 'CRM pricing Nigeria, Naira SaaS CRM plans, SME CRM pricing, 14 day free trial CRM, ' . $baseKeywords,
+            'canonical'   => site_url('pricing'),
+            'robots'      => $indexRobots,
+        ],
+        'about' => [
+            'title'       => 'About ' . $legalName . ' — Multi-Sector Cloud CRM (Lagos & Maryland) | ' . $brandName,
+            'description' => 'Built by ' . $legalName . ' with offices in Lagos, Nigeria (Lekki Phase 1 & Obanikoro) and Catonsville, Maryland USA to unify client CRM, billing, payroll, and industry workflows.',
+            'keywords'    => 'Q4I Limited, Q4I International CRM, SaaS software Lagos Nigeria, CRM company Maryland USA',
+            'canonical'   => site_url('about'),
+            'robots'      => $indexRobots,
+        ],
+        'faq' => [
+            'title'       => 'Frequently Asked Questions — Trials, Payments & Custom Domains | ' . $brandName,
+            'description' => 'Get answers on launching an isolated ' . $brandName . ' workspace, Paystack/Flutterwave/RexPay billing, custom domains, data security, and plan upgrades.',
+            'keywords'    => 'Q4I CRM FAQ, CRM free trial FAQ, Paystack Flutterwave SaaS billing, custom domain CRM',
+            'canonical'   => site_url('faq'),
+            'robots'      => $indexRobots,
+        ],
+        'contact' => [
+            'title'       => 'Contact Sales & Onboarding (Nigeria & US Offices) | ' . $brandName,
+            'description' => 'Reach ' . $legalName . ' in Lagos (Lekki 1 & Obanikoro) or Catonsville MD USA for enterprise CRM onboarding, industry suite demos, or support.',
+            'keywords'    => 'contact Q4I CRM, Q4I Limited Lagos address, Q4I Limited Maryland office, CRM onboarding support',
+            'canonical'   => site_url('contact'),
+            'robots'      => $indexRobots,
+        ],
+        'terms' => [
+            'title'       => 'Terms & Conditions | ' . $legalName,
+            'description' => 'Terms of Service governing subscriptions, workspace hosting, billing, and acceptable use on the ' . $brandName . ' platform operated by ' . $legalName . '.',
+            'keywords'    => 'Q4I CRM terms of service, Q4I Limited terms and conditions',
+            'canonical'   => site_url('terms-and-conditions'),
+            'robots'      => 'index, follow',
+        ],
+        'privacy' => [
+            'title'       => 'Privacy Policy & Data Protection | ' . $legalName,
+            'description' => 'Learn how ' . $legalName . ' collects, isolates, protects, and processes workspace data across ' . $brandName . ' tenant environments.',
+            'keywords'    => 'Q4I CRM privacy policy, NDPR data protection CRM, SaaS tenant isolation privacy',
+            'canonical'   => site_url('privacy-policy'),
+            'robots'      => 'index, follow',
+        ],
+        'register' => [
+            'title'       => 'Start Your 14-Day Free Trial — Create Workspace | ' . $brandName,
+            'description' => 'Create your ' . $brandName . ' account and provision an isolated multi-industry CRM workspace with Paystack, Flutterwave & RexPay billing in under 60 seconds.',
+            'keywords'    => 'register Q4I CRM, start CRM free trial, create Q4I workspace',
+            'canonical'   => site_url('authentication/register'),
+            'robots'      => 'index, follow',
+        ],
+        'login' => [
+            'title'       => 'Client Login | ' . $brandName,
+            'description' => 'Sign in to manage your ' . $brandName . ' workspace, subscription billing, and team portal.',
+            'keywords'    => '',
+            'canonical'   => site_url('authentication/login'),
+            'robots'      => $noindexRobots,
+        ],
+        'forgot_password' => [
+            'title'       => 'Reset Password | ' . $brandName,
+            'description' => 'Request a password reset link for your ' . $brandName . ' client portal account.',
+            'keywords'    => '',
+            'canonical'   => site_url('authentication/forgot_password'),
+            'robots'      => $noindexRobots,
+        ],
+        'reset_password' => [
+            'title'       => 'Set New Password | ' . $brandName,
+            'description' => 'Set a new password for your ' . $brandName . ' client portal account.',
+            'keywords'    => '',
+            'canonical'   => site_url('authentication/login'),
+            'robots'      => $noindexRobots,
+        ],
+    ];
+
+    $meta = $pages[$pageKey] ?? $pages['home'];
+    if (!empty($context['page_title']) && !in_array($pageKey, ['home'], true)) {
+        if (isset($pages[$pageKey]['title'])) {
+            $meta['title'] = $pages[$pageKey]['title'];
+        } else {
+            $meta['title'] = trim((string) $context['page_title']) . ' | ' . $brandName;
+        }
+    }
+
+    return [
+        'page_key'            => $pageKey,
+        'title'               => $meta['title'],
+        'description'         => $meta['description'],
+        'keywords'            => $meta['keywords'],
+        'canonical'           => $meta['canonical'],
+        'robots'              => $meta['robots'],
+        'og_type'             => 'website',
+        'og_image'            => $brand['preview_image'],
+        'og_width'            => (int) ($brand['preview_width'] ?? 1200),
+        'og_height'           => (int) ($brand['preview_height'] ?? 630),
+        'og_alt'              => $brandName . ' — Multi-Industry Cloud CRM & SaaS Platform',
+        'google_verification' => $googleVerif,
+        'bing_verification'   => $bingVerif,
+        'is_indexable'        => strpos($meta['robots'], 'noindex') === false,
+    ];
+}
+
+/**
+ * Build Schema.org JSON-LD @graph string for search engines and AI discovery.
+ *
+ * @param string $pageKey
+ * @param array  $brand
+ * @param array  $seo
+ * @param array  $context
+ * @return string
+ */
+function perfex_saas_q4i_landing_schema_json($pageKey, array $brand, array $seo, array $context = [])
+{
+    if (empty($seo['is_indexable'])) {
+        return '';
+    }
+
+    $baseUrl  = rtrim(site_url('/'), '/') . '/';
+    $orgId    = $baseUrl . '#organization';
+    $siteId   = $baseUrl . '#website';
+    $appId    = $baseUrl . '#software';
+    $sameAs   = array_values(array_filter(array_column($brand['socials'] ?? [], 'url')));
+
+    $locations = [
+        [
+            '@type'   => 'Place',
+            'name'    => 'Q4I Limited — Lekki Phase 1 Office',
+            'address' => [
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => '10, Dolo Oyekan Street, Lekki 1',
+                'addressLocality' => 'Lagos',
+                'addressRegion'   => 'LA',
+                'addressCountry'  => 'NG',
+            ],
+        ],
+        [
+            '@type'   => 'Place',
+            'name'    => 'Q4I Limited — Obanikoro Office',
+            'address' => [
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => '215/219 Ikorodu Road, Obanikoro',
+                'addressLocality' => 'Lagos',
+                'addressRegion'   => 'LA',
+                'addressCountry'  => 'NG',
+            ],
+        ],
+        [
+            '@type'   => 'Place',
+            'name'    => 'Q4I Limited — US Office',
+            'address' => [
+                '@type'           => 'PostalAddress',
+                'streetAddress'   => '800 Ingleside Avenue, Suite C2',
+                'addressLocality' => 'Catonsville',
+                'addressRegion'   => 'MD',
+                'postalCode'      => '21228',
+                'addressCountry'  => 'US',
+            ],
+        ],
+    ];
+
+    $graph = [
+        [
+            '@type'         => 'Organization',
+            '@id'           => $orgId,
+            'name'          => $brand['legal_name'],
+            'alternateName' => $brand['brand_name'],
+            'url'           => $baseUrl,
+            'logo'          => [
+                '@type' => 'ImageObject',
+                'url'   => $brand['logo_url'],
+            ],
+            'email'         => $brand['email'],
+            'telephone'     => $brand['phone'],
+            'vatID'         => '31592617',
+            'sameAs'        => $sameAs,
+            'location'      => $locations,
+        ],
+        [
+            '@type'     => 'WebSite',
+            '@id'       => $siteId,
+            'name'      => $brand['brand_name'],
+            'url'       => $baseUrl,
+            'publisher' => ['@id' => $orgId],
+            'inLanguage'=> 'en',
+        ],
+        [
+            '@type'       => 'WebPage',
+            '@id'         => $seo['canonical'],
+            'url'         => $seo['canonical'],
+            'name'        => $seo['title'],
+            'description' => $seo['description'],
+            'isPartOf'    => ['@id' => $siteId],
+            'about'       => ['@id' => $orgId],
+            'inLanguage'  => 'en',
+        ],
+    ];
+
+    if (!empty($context['breadcrumb_title'])) {
+        $graph[] = [
+            '@type'           => 'BreadcrumbList',
+            'itemListElement' => [
+                [
+                    '@type'    => 'ListItem',
+                    'position' => 1,
+                    'name'     => 'Home',
+                    'item'     => $baseUrl,
+                ],
+                [
+                    '@type'    => 'ListItem',
+                    'position' => 2,
+                    'name'     => (string) $context['breadcrumb_title'],
+                    'item'     => $seo['canonical'],
+                ],
+            ],
+        ];
+    }
+
+    if (in_array($pageKey, ['home', 'features', 'industries', 'pricing'], true)) {
+        $currencyCode = 'NGN';
+        if (function_exists('get_base_currency')) {
+            $curr = get_base_currency();
+            if (!empty($curr->name)) {
+                $currencyCode = strtoupper((string) $curr->name);
+            }
+        }
+
+        $offers = [];
+        foreach ((array) ($context['packages'] ?? []) as $pkg) {
+            $numericPrice = (float) preg_replace('/[^0-9.]/', '', (string) ($pkg['price'] ?? '0'));
+            $offers[] = [
+                '@type'         => 'Offer',
+                'name'          => (string) ($pkg['name'] ?? ''),
+                'description'   => (string) ($pkg['description'] ?? ''),
+                'price'         => $numericPrice > 0 ? number_format($numericPrice, 2, '.', '') : '0.00',
+                'priceCurrency' => $currencyCode,
+                'url'           => (string) ($pkg['cta_url'] ?? site_url('pricing')),
+                'availability'  => 'https://schema.org/InStock',
+            ];
+        }
+
+        $softwareNode = [
+            '@type'               => 'SoftwareApplication',
+            '@id'                 => $appId,
+            'name'                => $brand['brand_name'],
+            'applicationCategory' => 'BusinessApplication',
+            'operatingSystem'     => 'Web',
+            'url'                 => $baseUrl,
+            'image'               => $seo['og_image'],
+            'description'         => $seo['description'],
+            'provider'            => ['@id' => $orgId],
+            'featureList'         => [
+                'Lead, Deal & Client CRM',
+                'Paystack, Flutterwave & RexPay Billing',
+                '10 Built-In Industry Suites',
+                'WhatsApp, Shared Mailbox & AI Copilots',
+                'HR, Payroll & Inventory Control',
+                'Dedicated Subdomains & Custom Domains',
+            ],
+        ];
+        if (!empty($offers)) {
+            $softwareNode['offers'] = count($offers) === 1 ? $offers[0] : $offers;
+        }
+        $graph[] = $softwareNode;
+    }
+
+    if (in_array($pageKey, ['home', 'faq'], true) && !empty($context['faqs'])) {
+        $faqEntities = [];
+        foreach ((array) $context['faqs'] as $faqItem) {
+            if (empty($faqItem['question']) || empty($faqItem['answer'])) {
+                continue;
+            }
+            $faqEntities[] = [
+                '@type'          => 'Question',
+                'name'           => (string) $faqItem['question'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text'  => (string) $faqItem['answer'],
+                ],
+            ];
+        }
+        if (!empty($faqEntities)) {
+            $graph[] = [
+                '@type'      => 'FAQPage',
+                'mainEntity' => $faqEntities,
+            ];
+        }
+    }
+
+    if ($pageKey === 'industries' && !empty($context['industries'])) {
+        $industryItems = [];
+        foreach (array_values((array) $context['industries']) as $idx => $suite) {
+            $industryItems[] = [
+                '@type'       => 'ListItem',
+                'position'    => $idx + 1,
+                'name'        => (string) ($suite['name'] ?? ''),
+                'description' => (string) ($suite['summary'] ?? ''),
+            ];
+        }
+        if (!empty($industryItems)) {
+            $graph[] = [
+                '@type'           => 'ItemList',
+                'name'            => 'Q4I CRM 10 Built-In Industry Suites',
+                'itemListElement' => $industryItems,
+            ];
+        }
+    }
+
+    $json = json_encode(
+        [
+            '@context' => 'https://schema.org',
+            '@graph'   => $graph,
+        ],
+        JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP
+    );
+
+    return $json !== false ? $json : '';
 }

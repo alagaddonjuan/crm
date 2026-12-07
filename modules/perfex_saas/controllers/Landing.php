@@ -182,6 +182,43 @@ class Landing extends ClientsController
     }
 
     /**
+     * Serve dynamic XML sitemap for public landing and legal URLs.
+     *
+     * @return void
+     */
+    public function sitemap()
+    {
+        $today = gmdate('Y-m-d');
+        $urls  = [
+            ['loc' => site_url('/'),                     'changefreq' => 'weekly',  'priority' => '1.0'],
+            ['loc' => site_url('features'),              'changefreq' => 'weekly',  'priority' => '0.9'],
+            ['loc' => site_url('industries'),            'changefreq' => 'weekly',  'priority' => '0.9'],
+            ['loc' => site_url('pricing'),               'changefreq' => 'daily',   'priority' => '0.9'],
+            ['loc' => site_url('about'),                 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => site_url('faq'),                   'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => site_url('contact'),               'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => site_url('authentication/register'), 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['loc' => site_url('terms-and-conditions'),  'changefreq' => 'yearly',  'priority' => '0.4'],
+            ['loc' => site_url('privacy-policy'),        'changefreq' => 'yearly',  'priority' => '0.4'],
+        ];
+
+        $this->output->set_content_type('application/xml', 'utf-8');
+        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL;
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . PHP_EOL;
+        foreach ($urls as $item) {
+            $xml .= '  <url>' . PHP_EOL;
+            $xml .= '    <loc>' . htmlspecialchars($item['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>' . PHP_EOL;
+            $xml .= '    <lastmod>' . $today . '</lastmod>' . PHP_EOL;
+            $xml .= '    <changefreq>' . $item['changefreq'] . '</changefreq>' . PHP_EOL;
+            $xml .= '    <priority>' . $item['priority'] . '</priority>' . PHP_EOL;
+            $xml .= '  </url>' . PHP_EOL;
+        }
+        $xml .= '</urlset>' . PHP_EOL;
+
+        $this->output->set_output($xml);
+    }
+
+    /**
      * Serve an external proxied landing page when configured on a separate host.
      *
      * @return void
@@ -689,19 +726,25 @@ class Landing extends ClientsController
      */
     private function render_landing($contentView, array $data = [])
     {
-        $brand = perfex_saas_q4i_landing_brand();
+        $brand   = perfex_saas_q4i_landing_brand();
+        $seo     = perfex_saas_q4i_landing_seo($contentView, $brand, $data);
+        $schema  = perfex_saas_q4i_landing_schema_json($contentView, $brand, $seo, $data);
 
         $viewData = array_merge([
             'brand'            => $brand,
-            'page_title'       => $brand['brand_name'],
+            'seo'              => $seo,
+            'schema_json'      => $schema,
+            'page_title'       => $seo['title'],
             'breadcrumb_title' => '',
             'active_nav'       => '',
             'is_logged_in'     => is_client_logged_in() || is_staff_logged_in(),
             'dashboard_url'    => is_staff_logged_in() ? admin_url() : site_url('clients'),
             'register_url'     => perfex_saas_q4i_landing_register_url(),
             'login_url'        => site_url('authentication/login'),
+            'content_key'      => $contentView,
             'content_view'     => 'perfex_saas/landing/' . $contentView,
         ], $data);
+        $viewData['page_title'] = $seo['title'];
 
         $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/layout', $viewData);
     }
