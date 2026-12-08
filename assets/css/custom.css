@@ -1,0 +1,79 @@
+/* Q4I CRM upgrade-safe admin UI adjustments */
+
+/* Widen Task view modal and comment thread on desktop viewports */
+@media (min-width: 992px) {
+  .task-modal-single .modal-dialog {
+    width: 94vw;
+    max-width: 1360px;
+  }
+
+  .task-modal-single .modal-body > .row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .task-modal-single .modal-body > .row::before,
+  .task-modal-single .modal-body > .row::after {
+    display: none;
+  }
+
+  .task-modal-single .task-single-col-left {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    padding: 25px 30px;
+  }
+
+  .task-modal-single .task-single-col-right {
+    flex: 0 0 320px;
+    width: 320px;
+    max-width: 320px;
+    float: none;
+  }
+}
+
+.task-modal-single .tasks-comments,
+.task-modal-single .tasks-comments #task-comment-form,
+.task-modal-single #task-comments {
+  width: 100%;
+}
+
+.task-modal-single #task-comments .task-comment {
+  padding: 14px 18px;
+}
+
+/* Allow comment body and edit box to span full width below the author header */
+.task-modal-single #task-comments .comment-wrapper {
+  overflow: visible;
+}
+
+.task-modal-single #task-comments .comment-content {
+  clear: both;
+  margin-left: -40px;
+  width: calc(100% + 40px);
+  max-width: calc(100% + 40px);
+  padding-top: 10px;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.task-modal-single #task-comments .edit-task-comment {
+  clear: both;
+  margin-left: -40px;
+  width: calc(100% + 40px);
+}
+
+.task-modal-single #task-comments .comment-content pre,
+.task-modal-single #task-comments .comment-content code {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+[dir="rtl"] .task-modal-single #task-comments .comment-content,
+[dir="rtl"] .task-modal-single #task-comments .edit-task-comment {
+  margin-left: 0;
+  margin-right: -40px;
+}
