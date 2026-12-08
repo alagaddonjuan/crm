@@ -34,11 +34,11 @@ $planCount = count($plans);
                   <span class="price"><?= html_escape($plan['price']); ?></span>
                   <span class="period">/ <?= html_escape($plan['period']); ?></span>
                 </div>
-                <?php if (!empty($plan['description'])) : ?>
-                  <div class="q4i-pricing-desc">
+                <div class="q4i-pricing-desc"<?= empty($plan['description']) ? ' aria-hidden="true"' : ''; ?>>
+                  <?php if (!empty($plan['description'])) : ?>
                     <p><?= html_escape($plan['description']); ?></p>
-                  </div>
-                <?php endif; ?>
+                  <?php endif; ?>
+                </div>
               </div>
               <div class="pricing-body">
                 <ul>

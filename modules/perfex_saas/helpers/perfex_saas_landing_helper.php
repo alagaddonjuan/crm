@@ -564,7 +564,7 @@ function perfex_saas_q4i_landing_packages()
         $formatted[] = [
             'name'        => (string) ($pkg->name ?? ''),
             'slug'        => (string) ($pkg->slug ?? ''),
-            'description' => strip_tags((string) ($pkg->description ?? '')),
+            'description' => trim(html_entity_decode(strip_tags((string) ($pkg->description ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
             'price'       => $formattedPrice,
             'period'      => $periodLabel,
             'trial_days'  => $trialDays,
@@ -578,6 +578,27 @@ function perfex_saas_q4i_landing_packages()
             'is_preview'  => $isPreview,
         ];
     }
+
+    // Ensure at most one plan card renders as the featured ("Most Popular") plan
+    $featuredIndex = null;
+    foreach ($formatted as $idx => $item) {
+        if (($item['slug'] ?? '') === 'sme-growth') {
+            $featuredIndex = $idx;
+            break;
+        }
+    }
+    if ($featuredIndex === null) {
+        foreach ($formatted as $idx => $item) {
+            if (!empty($item['is_default']) && count($formatted) > 1) {
+                $featuredIndex = $idx;
+                break;
+            }
+        }
+    }
+    foreach ($formatted as $idx => &$item) {
+        $item['featured'] = ($featuredIndex !== null && $idx === $featuredIndex);
+    }
+    unset($item);
 
     return $formatted;
 }

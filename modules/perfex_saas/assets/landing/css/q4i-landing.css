@@ -228,7 +228,7 @@
   font-weight: 500;
 }
 
-/* Pricing enhancements: adapt column count cleanly when 1..3 plans exist */
+/* Pricing enhancements: adapt column count cleanly for 1..4 plans */
 .q4i-pricing-grid[data-count="1"] {
   grid-template-columns: minmax(0, 440px);
   justify-content: center;
@@ -243,9 +243,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.q4i-pricing-grid[data-count="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 @media only screen and (max-width: 1199.98px) {
   .q4i-pricing-grid[data-count="2"],
-  .q4i-pricing-grid[data-count="3"] {
+  .q4i-pricing-grid[data-count="3"],
+  .q4i-pricing-grid[data-count="4"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -253,9 +258,30 @@
 @media only screen and (max-width: 767.98px) {
   .q4i-pricing-grid[data-count="1"],
   .q4i-pricing-grid[data-count="2"],
-  .q4i-pricing-grid[data-count="3"] {
+  .q4i-pricing-grid[data-count="3"],
+  .q4i-pricing-grid[data-count="4"] {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.q4i-pricing-grid .pricing__item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.q4i-pricing-grid .pricing-body {
+  flex: 1 1 auto;
+}
+
+.q4i-pricing-grid .pricing-footer {
+  margin-top: auto;
+}
+
+.q4i-pricing-grid .pricing-footer .saaslyn-1-btn {
+  padding: 15px 18px;
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 .pricing__item .pricing-header .plan-info .period {
@@ -266,7 +292,7 @@
   font-size: 15px;
   color: rgba(255, 255, 255, 0.72);
   margin-top: 12px;
-  min-height: 44px;
+  min-height: 68px;
 }
 
 .q4i-pricing-desc p {
@@ -464,4 +490,48 @@
   width: 1px !important;
   height: 1px !important;
   overflow: hidden !important;
+}
+
+/* Contact form select styling parity (matches input/textarea width and dark surface) */
+.contact__form .input-group select {
+  width: 100% !important;
+  border-radius: 10px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(var(--color-white-rgb), 0.2);
+  color: rgba(var(--color-white-rgb), 0.85);
+  font-family: "Urbanist", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 175%;
+  letter-spacing: -0.64px;
+  padding: 15px 24px;
+  background-color: #0b0c18;
+}
+
+.contact__form .input-group select:focus {
+  border-color: var(--primary-color);
+  outline: none;
+}
+
+.contact__form .input-group select option,
+.login__form-wrap .common-form-box .input-group select option,
+.sign-up__form-wrap .common-form-box .input-group select option {
+  background-color: #0e0f23;
+  color: #ffffff;
+}
+
+/* High-contrast links on dark Auth cards */
+.login__form-wrap .common-form-box p a,
+.sign-up__form-wrap .common-form-box p a,
+.login__form-wrap .forgot-pass,
+.sign-up__form-wrap .check-group label a {
+  color: #8eaefb;
+  font-weight: 600;
+}
+
+.login__form-wrap .common-form-box p a:hover,
+.sign-up__form-wrap .common-form-box p a:hover,
+.login__form-wrap .forgot-pass:hover,
+.sign-up__form-wrap .check-group label a:hover {
+  color: #ffffff;
 }
