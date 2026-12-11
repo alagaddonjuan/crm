@@ -25,7 +25,7 @@
             <!-- company name -->
             <?= render_input('name', 'perfex_saas_company_name', empty($companies) ? get_client(get_client_user_id())->company : '', 'text', [], [], "text-left tw-mb-4 $centered_size", $input_class); ?>
             <!-- slug -->
-            <?= $can_use_subdomain ? render_input('slug', _l('perfex_saas_create_company_slug') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_default_host()), $next_slug, 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH], [], "text-left tw-mb-4 $centered_size", $input_class) : ''; ?>
+            <?= $can_use_subdomain ? render_input('slug', _l('perfex_saas_create_company_slug') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_tenant_host()), $next_slug, 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH], [], "text-left tw-mb-4 $centered_size", $input_class) : ''; ?>
             <!-- custom domain -->
             <?= $can_use_custom_domain ? render_input('custom_domain', _l('perfex_saas_custom_domain') . perfex_saas_form_label_hint('perfex_saas_custom_domain_hint'), '', 'text', [], [], "text-left tw-mb-4 $centered_size", $input_class) : ''; ?>
 

@@ -550,7 +550,7 @@ class Landing extends ClientsController
             'plan_param'       => $planParam,
             'can_subdomain'    => $canSubdomain,
             'can_customdomain' => $canCustomDomain,
-            'default_host'     => function_exists('perfex_saas_get_saas_default_host') ? perfex_saas_get_saas_default_host() : 'q4iltd.com',
+            'default_host'     => function_exists('perfex_saas_get_saas_tenant_host') ? perfex_saas_get_saas_tenant_host() : (function_exists('perfex_saas_get_saas_default_host') ? perfex_saas_get_saas_default_host() : 'q4iltd.com'),
             'industries'       => perfex_saas_q4i_landing_industries(),
             'capturedVertical' => $capturedVertical,
             'capturedCoupon'   => $capturedCoupon,

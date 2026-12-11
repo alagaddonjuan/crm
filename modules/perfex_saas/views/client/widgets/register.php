@@ -43,7 +43,7 @@ $industryOptions = function_exists('perfex_saas_q4i_landing_industries') ? perfe
 <!-- Container holding SaaS registration fields -->
 <div class="form-group mtop15 register-saas-info-group" style="display: none;">
     <!-- slug -->
-    <?= $can_use_subdomain ? render_input('slug', _l('perfex_saas_register_form_subdomain_id') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_default_host()), '', 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH], [], "text-left tw-mb-4 ", '') : ''; ?>
+    <?= $can_use_subdomain ? render_input('slug', _l('perfex_saas_register_form_subdomain_id') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_tenant_host()), '', 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH], [], "text-left tw-mb-4 ", '') : ''; ?>
 
     <!-- custom domain -->
     <?= $can_use_customdomain ? render_input('custom_domain', _l('perfex_saas_register_form_custom_domain') . perfex_saas_form_label_hint('perfex_saas_custom_domain_hint'), '', 'text', [], [], "text-left tw-mb-4", '') : ''; ?>

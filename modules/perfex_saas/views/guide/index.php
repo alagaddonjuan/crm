@@ -299,7 +299,8 @@ $tab = in_array($active_tab ?? 'checklist', ['checklist', 'settings', 'roles', '
                                                     </li>
                                                     <li class="tw-mt-2">
                                                         <strong>Alternative Base Host &amp; Tenant Route ID</strong><br />
-                                                        <small class="text-muted">Changing these alters existing workspace URLs (<code>*.<?= html_escape($default_host); ?></code>). Set once before onboarding paying customers.</small>
+<?php $active_tenant_host = $tenant_host ?? $default_host; ?>
+                                                        <small class="text-muted">Changing these alters existing workspace URLs (<code>*.<?= html_escape($active_tenant_host); ?></code>). Set once before onboarding paying customers.</small>
                                                     </li>
                                                     <li class="tw-mt-2">
                                                         <strong>Single Package Mode</strong><br />
@@ -467,8 +468,9 @@ $tab = in_array($active_tab ?? 'checklist', ['checklist', 'settings', 'roles', '
                                             <div class="panel-heading"><strong>Server DNS, Wildcard SSL &amp; Cron Checklist</strong></div>
                                             <div class="panel-body">
                                                 <ul>
-                                                    <li><strong>Wildcard DNS:</strong> Ensure your DNS has an <code>A</code> record for <code>*.<?= html_escape($default_host); ?></code> pointing to your VPS IP so tenant subdomains (<code>company.<?= html_escape($default_host); ?></code>) resolve.</li>
-                                                    <li><strong>Wildcard SSL:</strong> Issue a Let's Encrypt wildcard SSL certificate covering both <code><?= html_escape($default_host); ?></code> and <code>*.<?= html_escape($default_host); ?></code> (usually requires DNS-01 verification).</li>
+<?php $active_tenant_host = $tenant_host ?? $default_host; ?>
+                                                    <li><strong>Wildcard DNS:</strong> Ensure your DNS has an <code>A</code> record for <code>*.<?= html_escape($active_tenant_host); ?></code> pointing to your VPS IP so tenant subdomains (<code>company.<?= html_escape($active_tenant_host); ?></code>) resolve.</li>
+                                                    <li><strong>Wildcard SSL:</strong> Issue a Let's Encrypt wildcard SSL certificate covering <code><?= html_escape($default_host); ?></code> and <code>*.<?= html_escape($active_tenant_host); ?></code> (usually requires DNS-01 verification).</li>
                                                     <li><strong>Cron Job (Required every 5 mins):</strong> Must run automatically on your VPS for auto-deployment, trial expiry emails, and recurring SaaS invoices:<br />
                                                         <code>*/5 * * * * php /var/www/q4iltd_com_usr/data/www/crm.q4iltd.com/index.php cron/index >/dev/null 2>&amp;1</code>
                                                     </li>

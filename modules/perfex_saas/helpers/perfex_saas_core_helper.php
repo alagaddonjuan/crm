@@ -414,6 +414,17 @@ function perfex_saas_get_saas_alternative_host()
 }
 
 /**
+ * Get the effective host used for tenant subdomains (alternative base host when set, otherwise default host).
+ *
+ * @return string
+ */
+function perfex_saas_get_saas_tenant_host()
+{
+    $altHost = perfex_saas_get_saas_alternative_host();
+    return $altHost !== '' ? $altHost : perfex_saas_get_saas_default_host();
+}
+
+/**
  * Get the default app base url. i.e the super http url.
  *
  * @param string $path
@@ -1387,8 +1398,14 @@ function perfex_saas_is_valid_custom_domain($domain)
     if (str_starts_with($domain, '.') || str_ends_with($domain, '.') || !stripos($domain, '.'))
         return false;
 
-    // Dont allow subdomain of main host
-    if (str_ends_with($domain, perfex_saas_get_saas_default_host()))
+    // Dont allow subdomain of main host or alternative base host
+    $lowerDomain = strtolower($domain);
+    $defaultHost = strtolower((string) perfex_saas_get_saas_default_host());
+    if ($defaultHost !== '' && str_ends_with($lowerDomain, $defaultHost))
+        return false;
+
+    $altHost = strtolower((string) perfex_saas_get_saas_alternative_host());
+    if ($altHost !== '' && ($lowerDomain === $altHost || str_ends_with($lowerDomain, '.' . $altHost)))
         return false;
 
 

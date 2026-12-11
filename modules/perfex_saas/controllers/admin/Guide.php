@@ -76,6 +76,7 @@ class Guide extends AdminController
             'google_verif'     => trim((string) get_option('q4i_seo_google_verification')),
             'bing_verif'       => trim((string) get_option('q4i_seo_bing_verification')),
             'default_host'     => function_exists('perfex_saas_get_saas_default_host') ? perfex_saas_get_saas_default_host() : 'q4iltd.com',
+            'tenant_host'      => function_exists('perfex_saas_get_saas_tenant_host') ? perfex_saas_get_saas_tenant_host() : (function_exists('perfex_saas_get_saas_default_host') ? perfex_saas_get_saas_default_host() : 'q4iltd.com'),
             'is_super_admin'   => is_admin(),
             'can_settings'     => staff_can('view', 'perfex_saas_settings'),
             'can_packages'     => staff_can('view', 'perfex_saas_packages'),

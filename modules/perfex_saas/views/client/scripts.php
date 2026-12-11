@@ -5,8 +5,7 @@ $clientid = get_client_user_id();
 if ($clientid)
     $invoice =  get_instance()->perfex_saas_model->get_company_invoice($clientid);
 
-$alternative_host = perfex_saas_get_saas_alternative_host();
-$perfex_saas_default_host = empty($alternative_host) ? perfex_saas_get_saas_default_host() : $alternative_host;
+$perfex_saas_default_host = perfex_saas_get_saas_tenant_host();
 ?>
 
 <script>

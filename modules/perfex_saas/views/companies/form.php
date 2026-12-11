@@ -26,7 +26,7 @@
                         <?php echo render_input('name', 'name', $value); ?>
 
                         <?php if (!isset($company))
-                            echo render_input('slug', _l('perfex_saas_create_company_slug') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_default_host()), $value, 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH]);
+                            echo render_input('slug', _l('perfex_saas_create_company_slug') . perfex_saas_form_label_hint('perfex_saas_create_company_slug_hint', perfex_saas_get_saas_tenant_host()), $value, 'text', ['maxlength' => PERFEX_SAAS_MAX_SLUG_LENGTH]);
                         ?>
 
                         <?php $value = isset($company) ? $company->custom_domain : ''; ?>
