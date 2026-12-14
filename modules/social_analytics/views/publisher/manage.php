@@ -260,6 +260,10 @@
                                                         <option value="8" selected>8 sec</option>
                                                         <option value="10">10 sec</option>
                                                         <option value="15">15 sec</option>
+                                                        <option value="20">20 sec (AI Extend)</option>
+                                                        <option value="25">25 sec (AI Extend)</option>
+                                                        <option value="30">30 sec (3-Turn AI Extend)</option>
+                                                        <option value="45">45 sec (2-Scene Stitch*)</option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -283,7 +287,25 @@
                                             </div>
                                         </div>
                                         <div id="sa_ai_vid_player_wrap" class="text-center hide" style="background:#0f172a; border-radius:8px; padding:8px;">
+                                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding:0 2px;">
+                                                <span class="label label-info" id="sa_ai_vid_duration_badge">8s generated</span>
+                                                <span class="small" style="color:#cbd5e1;" id="sa_ai_vid_extend_cap_hint">Omni max: 30s continuous</span>
+                                            </div>
                                             <video id="sa_ai_vid_preview" controls style="width:100%; max-height:250px; border-radius:6px;"></video>
+                                            <div id="sa_ai_vid_extend_box" class="hide" style="background:rgba(255,255,255,0.06); border:1px solid rgba(148,163,184,0.25); border-radius:6px; padding:8px; margin-top:8px; text-align:left;">
+                                                <label class="small" style="color:#e2e8f0; margin-bottom:4px; display:block;">Extend This Scene Further (up to 30s)</label>
+                                                <input type="text" id="sa_ai_vid_extend_prompt" class="form-control input-sm mbot5" placeholder="What happens next? e.g. Customer pays smoothly &amp; smiles at camera">
+                                                <div style="display:flex; gap:6px; align-items:center;">
+                                                    <select id="sa_ai_vid_extend_sec" class="form-control input-sm" style="width:110px;">
+                                                        <option value="5">+5 sec</option>
+                                                        <option value="8">+8 sec</option>
+                                                        <option value="10" selected>+10 sec</option>
+                                                    </select>
+                                                    <button type="button" id="sa_ai_vid_extend_btn" class="btn btn-info btn-sm" style="flex:1;" onclick="saExtendLastAiVideo();">
+                                                        <i class="fa fa-plus-circle mright5"></i>Extend Video Scene
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <div class="mtop10">
                                                 <button type="button" id="sa_attach_ai_vid_btn" class="btn btn-success btn-sm btn-block" onclick="saAttachGeneratedAiVideo();">
                                                     <i class="fa fa-paperclip mright5"></i>Attach Cinematic AI Video to Post Composer
@@ -319,7 +341,7 @@
                                             <button type="button" id="sa_generate_ai_vid_btn" class="btn btn-primary" style="background:#6366f1; border-color:#6366f1;" onclick="saStartAiVideoGeneration();">
                                                 <i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)
                                             </button>
-                                            <span class="small text-muted">Generates real MP4 with synchronized AI audio (~30-120s). Uses your Settings Gemini API Key.</span>
+                                            <span class="small text-muted">Generates MP4 with AI audio. 20s–30s automatically chains Gemini Omni extension turns; *45s combines 2 scenes (requires server FFmpeg).</span>
                                         </div>
                                         <div id="sa_ai_vid_status" class="small mtop10 text-muted"></div>
                                     </div>
@@ -583,6 +605,13 @@
                     </div>
 
                     <!-- RIGHT COLUMN: Auto-Poster Automation Engine -->
+                    <?php
+                    $apSummary      = $autoposter_summary ?? ['queued_count' => 0, 'scheduled_count' => 0, 'pending_count' => 0, 'active_workspaces' => []];
+                    $currentWsInt   = (int)($selected_workspace ?? 0);
+                    $otherActiveWs  = array_values(array_filter($apSummary['active_workspaces'] ?? [], function ($w) use ($currentWsInt) {
+                        return (int)$w !== $currentWsInt;
+                    }));
+                    ?>
                     <div class="col-md-5">
                         <div class="panel_s sa-surface-panel" style="border-top: 4px solid #6366f1 !important;">
                             <div class="panel-body">
@@ -590,15 +619,32 @@
                                     <h4 class="bold no-margin">
                                         <i class="fa fa-cogs mright5" style="color:#6366f1;"></i>Auto-Poster Automation
                                     </h4>
-                                    <?php if (!empty($autoposter_config['enabled'])) { ?>
-                                        <span class="label label-success">AUTO-POSTER ACTIVE</span>
-                                    <?php } else { ?>
-                                        <span class="label label-default" style="background:#e2e8f0; color:#475569;">PAUSED</span>
-                                    <?php } ?>
+                                    <div>
+                                        <?php if (!empty($autoposter_config['enabled'])) { ?>
+                                            <span class="label label-success">AUTO-POSTER ACTIVE</span>
+                                        <?php } else { ?>
+                                            <span class="label label-default" style="background:#e2e8f0; color:#475569;">PAUSED</span>
+                                        <?php } ?>
+                                        <?php if ((int)$apSummary['pending_count'] > 0) { ?>
+                                            <span class="label label-warning mleft5"><?php echo (int)$apSummary['pending_count']; ?> PENDING</span>
+                                        <?php } ?>
+                                    </div>
                                 </div>
 
+                                <?php if (!empty($otherActiveWs)) { ?>
+                                    <div class="alert alert-warning" style="padding:10px 12px; font-size:12px;">
+                                        <strong><i class="fa fa-exclamation-triangle mright5"></i>Notice:</strong> Auto-Poster is still <strong>ACTIVE</strong> on another workspace configuration (ID: <?php echo html_escape(implode(', ', $otherActiveWs)); ?>). Use <strong>Stop All &amp; Clear Queue</strong> below to pause every workspace immediately.
+                                    </div>
+                                <?php } ?>
+
+                                <?php if (empty($autoposter_config['enabled']) && (int)$apSummary['queued_count'] > 0) { ?>
+                                    <div class="alert alert-info" style="padding:10px 12px; font-size:12px;">
+                                        <i class="fa fa-pause-circle mright5"></i>Auto-Poster is paused, so <strong><?php echo (int)$apSummary['queued_count']; ?></strong> queued post(s) will stay stopped unless you clear them or re-enable Auto-Posting.
+                                    </div>
+                                <?php } ?>
+
                                 <?php echo form_open(admin_url('social_analytics/save_autoposter_settings')); ?>
-                                    <input type="hidden" name="workspace_id" value="<?php echo (int)($selected_workspace ?? 0); ?>">
+                                    <input type="hidden" name="workspace_id" value="<?php echo $currentWsInt; ?>">
 
                                     <div class="form-group">
                                         <div class="checkbox checkbox-primary">
@@ -622,6 +668,13 @@
                                         </div>
                                     </div>
 
+                                    <div class="form-group">
+                                        <div class="checkbox checkbox-danger">
+                                            <input type="checkbox" name="clear_queue" id="ap_clear_queue" value="1">
+                                            <label for="ap_clear_queue" class="small text-muted">Clear existing <strong>QUEUED</strong> posts when saving as Paused</label>
+                                        </div>
+                                    </div>
+
                                     <?php if (!empty($accounts)) { ?>
                                         <div class="form-group">
                                             <label class="control-label">Default Evergreen Auto-Post Channels</label>
@@ -639,13 +692,18 @@
                                         </div>
                                     <?php } ?>
 
-                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:15px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:15px;">
                                         <button type="submit" class="btn btn-info">
                                             <i class="fa fa-save mright5"></i>Save Auto-Poster Rules
                                         </button>
-                                        <a href="<?php echo admin_url('social_analytics/run_autoposter_now'); ?>" class="btn btn-success">
-                                            <i class="fa fa-play mright5"></i>Run Queue Now
-                                        </a>
+                                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                            <a href="<?php echo admin_url('social_analytics/pause_all_and_clear_queue' . ($currentWsInt > 0 ? '?workspace_id=' . $currentWsInt : '')); ?>" class="btn btn-danger btn-sm" onclick="return confirm('Pause Auto-Poster across ALL workspaces and remove all pending queued/scheduled posts?');">
+                                                <i class="fa fa-stop-circle mright5"></i>Stop All &amp; Clear Queue
+                                            </a>
+                                            <a href="<?php echo admin_url('social_analytics/run_autoposter_now'); ?>" class="btn btn-success btn-sm">
+                                                <i class="fa fa-play mright5"></i>Run Queue Now
+                                            </a>
+                                        </div>
                                     </div>
                                 <?php echo form_close(); ?>
 
@@ -664,9 +722,16 @@
                 <!-- BOTTOM PANEL: Scheduled, Auto-Queue & Published Posts Table -->
                 <div class="panel_s sa-surface-panel mtop10">
                     <div class="panel-body">
-                        <h4 class="bold no-margin mbot15">
-                            <i class="fa fa-calendar-check-o text-info mright5"></i>Scheduled, Auto-Poster Queue &amp; Published History
-                        </h4>
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                            <h4 class="bold no-margin">
+                                <i class="fa fa-calendar-check-o text-info mright5"></i>Scheduled, Auto-Poster Queue &amp; Published History
+                            </h4>
+                            <?php if ((int)$apSummary['pending_count'] > 0) { ?>
+                                <a href="<?php echo admin_url('social_analytics/clear_pending_queue' . ($currentWsInt > 0 ? '?workspace_id=' . $currentWsInt : '')); ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete all <?php echo (int)$apSummary['pending_count']; ?> pending queued/scheduled post(s)? Published history will stay intact.');">
+                                    <i class="fa fa-trash mright5"></i>Clear Pending Queue (<?php echo (int)$apSummary['pending_count']; ?>)
+                                </a>
+                            <?php } ?>
+                        </div>
                         <div class="table-responsive">
                             <table class="table dt-table" data-order-col="5" data-order-type="desc">
                                 <thead>
@@ -1393,6 +1458,9 @@
 
     var saAiVideoPollTimer = null;
     var saLastAiVideoUrl = '';
+    var saLastAiInteractionId = '';
+    var saLastAiTotalSec = 0;
+    var saAiPipeline = null;
 
     function saBuildDirectorPrompt() {
         var idea = $.trim($('#sa_ai_vid_idea').val()) || $.trim($('#sa_niche_topic').val()) || $.trim($('#sa_post_caption').val()).slice(0, 140);
@@ -1402,6 +1470,7 @@
             idea: idea,
             brand_name: $.trim($('#sa_niche_brand').val()) || 'Q4 International',
             aspect_ratio: $('#sa_ai_vid_aspect').val(),
+            duration: $('#sa_ai_vid_duration').val(),
             music_mood: $.trim($('#sa_ai_vid_music_mood').val())
         }), function(res) {
             if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) {} }
@@ -1415,9 +1484,148 @@
         });
     }
 
+    function saSetAiVideoBusy(isBusy, labelText) {
+        var genBtn = $('#sa_generate_ai_vid_btn');
+        var extBtn = $('#sa_ai_vid_extend_btn');
+        if (isBusy) {
+            genBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mright5"></i>' + (labelText || 'Rendering...'));
+            extBtn.prop('disabled', true);
+        } else {
+            genBtn.prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
+            extBtn.prop('disabled', false).html('<i class="fa fa-plus-circle mright5"></i>Extend Video Scene');
+        }
+    }
+
+    function saShowAiVideoResult(url, filename, interactionId, totalSec) {
+        saLastAiVideoUrl = url || '';
+        saLastAiInteractionId = interactionId || '';
+        saLastAiTotalSec = parseInt(totalSec || 0, 10);
+
+        $('#sa_ai_vid_preview').attr('src', saLastAiVideoUrl);
+        $('#sa_ai_vid_player_wrap').removeClass('hide');
+        $('#sa_ai_vid_duration_badge').text((saLastAiTotalSec > 0 ? (saLastAiTotalSec + 's generated') : 'AI Video ready'));
+
+        var rem = Math.max(0, 30 - saLastAiTotalSec);
+        if (saLastAiInteractionId && rem >= 3) {
+            $('#sa_ai_vid_extend_box').removeClass('hide');
+            $('#sa_ai_vid_extend_cap_hint').text('Can extend +' + rem + 's more (30s Omni max)');
+            $('#sa_ai_vid_extend_sec option').each(function() {
+                var v = parseInt($(this).val(), 10);
+                $(this).prop('disabled', v > rem);
+            });
+            if (parseInt($('#sa_ai_vid_extend_sec').val(), 10) > rem) {
+                var best = rem >= 8 ? '8' : (rem >= 5 ? '5' : String(rem));
+                if (!$('#sa_ai_vid_extend_sec option[value="' + best + '"]').length) {
+                    $('#sa_ai_vid_extend_sec').append($('<option>', { value: rem, text: '+' + rem + ' sec' }));
+                }
+                $('#sa_ai_vid_extend_sec').val(String(best));
+            }
+        } else {
+            $('#sa_ai_vid_extend_box').addClass('hide');
+            $('#sa_ai_vid_extend_cap_hint').text(saLastAiTotalSec >= 30 ? 'Max 30s Gemini continuous reach achieved' : 'Omni max: 30s continuous');
+        }
+    }
+
+    function saBuildAiVideoPlan(targetSec) {
+        var t = parseInt(targetSec || 8, 10);
+        if (t <= 15) {
+            return [{ duration: t, extend: false, scene: 1 }];
+        }
+        if (t === 20) {
+            return [
+                { duration: 10, extend: false, scene: 1 },
+                { duration: 10, extend: true, scene: 1 }
+            ];
+        }
+        if (t === 25) {
+            return [
+                { duration: 15, extend: false, scene: 1 },
+                { duration: 10, extend: true, scene: 1 }
+            ];
+        }
+        if (t === 30) {
+            return [
+                { duration: 15, extend: false, scene: 1 },
+                { duration: 8, extend: true, scene: 1 },
+                { duration: 7, extend: true, scene: 1 }
+            ];
+        }
+        // 45s 2-scene commercial: Scene 1 (23s) + Scene 2 (22s), stitched via FFmpeg if installed
+        return [
+            { duration: 15, extend: false, scene: 1 },
+            { duration: 8, extend: true, scene: 1 },
+            { duration: 15, extend: false, scene: 2, freshScene: true },
+            { duration: 7, extend: true, scene: 2 }
+        ];
+    }
+
+    function saHandleAiStepSuccess(res) {
+        var pipe = saAiPipeline;
+        if (!pipe) {
+            saSetAiVideoBusy(false);
+            saShowAiVideoResult(res.url, res.filename, res.interaction_id || '', res.duration_sec || 0);
+            $('#sa_ai_vid_status').html('<span class="text-success"><i class="fa fa-check-circle mright5"></i>Cinematic AI Video Ready: <code>' + (res.filename || 'ai_video.mp4') + '</code></span>');
+            alert_float('success', 'Real AI Cinematic Video finished rendering!');
+            return;
+        }
+
+        var step = pipe.steps[pipe.index];
+        pipe.sceneDuration += parseInt(step.duration || 0, 10);
+        pipe.totalDone += parseInt(step.duration || 0, 10);
+        pipe.lastUrl = res.url;
+        pipe.lastInteractionId = res.interaction_id || '';
+        pipe.sceneUrls[step.scene] = res.url;
+
+        // Immediately expose latest valid render in preview
+        saShowAiVideoResult(res.url, res.filename, pipe.lastInteractionId, pipe.sceneDuration);
+
+        if (pipe.index + 1 < pipe.steps.length) {
+            pipe.index += 1;
+            var nextStep = pipe.steps[pipe.index];
+            if (nextStep.freshScene) {
+                pipe.sceneDuration = 0;
+                pipe.lastInteractionId = '';
+            }
+            saRunNextAiPipelineStep();
+            return;
+        }
+
+        // All Omni steps finished; check if multi-scene stitch (>30s) is needed
+        var orderedScenes = [];
+        if (pipe.sceneUrls[1]) orderedScenes.push(pipe.sceneUrls[1]);
+        if (pipe.sceneUrls[2]) orderedScenes.push(pipe.sceneUrls[2]);
+
+        if (orderedScenes.length >= 2) {
+            $('#sa_ai_vid_status').html('<i class="fa fa-spinner fa-spin mright5"></i>Combining ' + orderedScenes.length + ' extended scenes (~' + pipe.totalDone + 's) into one MP4...');
+            $.post('<?php echo admin_url('social_analytics/stitch_ai_videos_ajax'); ?>', saBuildCsrfPayload({
+                video_urls: orderedScenes
+            }), function(sres) {
+                if (typeof sres === 'string') { try { sres = JSON.parse(sres); } catch (e) {} }
+                saSetAiVideoBusy(false);
+                if (sres && sres.success && sres.url) {
+                    saShowAiVideoResult(sres.url, sres.filename, '', pipe.totalDone);
+                    $('#sa_ai_vid_status').html('<span class="text-success"><i class="fa fa-check-circle mright5"></i>' + pipe.totalDone + 's Multi-Scene AI Video Ready: <code>' + (sres.filename || 'commercial.mp4') + '</code></span>');
+                    alert_float('success', sres.message || ('Combined ' + pipe.totalDone + 's commercial!'));
+                } else {
+                    var warn = (sres && sres.message) ? sres.message : 'Clips saved separately.';
+                    $('#sa_ai_vid_status').html('<span class="text-warning"><i class="fa fa-info-circle mright5"></i>' + $('<div/>').text(warn).html() + '</span>');
+                    alert_float('warning', warn);
+                }
+                saAiPipeline = null;
+            });
+            return;
+        }
+
+        saSetAiVideoBusy(false);
+        $('#sa_ai_vid_status').html('<span class="text-success"><i class="fa fa-check-circle mright5"></i>' + pipe.totalDone + 's Cinematic AI Video Ready: <code>' + (res.filename || 'ai_video.mp4') + '</code></span>');
+        alert_float('success', pipe.totalDone + 's AI Cinematic Video finished rendering!');
+        saAiPipeline = null;
+    }
+
     function saPollAiVideoJob(interactionId, tries) {
         if (tries > 72) {
-            $('#sa_generate_ai_vid_btn').prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
+            saAiPipeline = null;
+            saSetAiVideoBusy(false);
             $('#sa_ai_vid_status').html('<span class="text-danger">Timed out waiting for Gemini Omni video after 6 minutes.</span>');
             return;
         }
@@ -1426,20 +1634,61 @@
         }), function(res) {
             if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) {} }
             if (res && res.success && res.status === 'completed' && res.url) {
-                saLastAiVideoUrl = res.url;
-                $('#sa_generate_ai_vid_btn').prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
-                $('#sa_ai_vid_preview').attr('src', res.url);
-                $('#sa_ai_vid_player_wrap').removeClass('hide');
-                $('#sa_ai_vid_status').html('<span class="text-success"><i class="fa fa-check-circle mright5"></i>Cinematic AI Video Ready: <code>' + (res.filename || 'ai_video.mp4') + '</code></span>');
-                alert_float('success', 'Real AI Cinematic Video finished rendering!');
+                saHandleAiStepSuccess(res);
             } else if (res && res.success && (res.status === 'in_progress' || res.status === 'queued')) {
-                $('#sa_ai_vid_status').html('<i class="fa fa-spinner fa-spin mright5"></i>Rendering cinematic AI video (' + res.status + ', check #' + (tries + 1) + ')... Please keep this tab open.');
+                var prefix = saAiPipeline ? ('Part ' + (saAiPipeline.index + 1) + '/' + saAiPipeline.steps.length + ': ') : '';
+                $('#sa_ai_vid_status').html('<i class="fa fa-spinner fa-spin mright5"></i>' + prefix + 'Rendering cinematic AI video (' + res.status + ', check #' + (tries + 1) + ')... Please keep this tab open.');
                 saAiVideoPollTimer = setTimeout(function() {
                     saPollAiVideoJob(interactionId, tries + 1);
                 }, 5000);
             } else {
-                $('#sa_generate_ai_vid_btn').prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
-                var msg = (res && res.message) ? res.message : 'AI video rendering failed.';
+                var partialNote = (saAiPipeline && saAiPipeline.lastUrl) ? ' (Earlier ' + saAiPipeline.sceneDuration + 's clip is preserved in preview.)' : '';
+                saAiPipeline = null;
+                saSetAiVideoBusy(false);
+                var msg = ((res && res.message) ? res.message : 'AI video rendering failed.') + partialNote;
+                $('#sa_ai_vid_status').html('<span class="text-danger">' + $('<div/>').text(msg).html() + '</span>');
+                alert_float('danger', msg);
+            }
+        });
+    }
+
+    function saRunNextAiPipelineStep() {
+        var pipe = saAiPipeline;
+        if (!pipe) return;
+        var step = pipe.steps[pipe.index];
+        var stepNum = pipe.index + 1;
+        var totalSteps = pipe.steps.length;
+
+        var stepPrompt = pipe.basePrompt;
+        if (step.extend) {
+            stepPrompt = 'Continue this video seamlessly without cutting away, smoothly advancing the story, motion, and closing action: ' + pipe.basePrompt;
+        } else if (step.freshScene) {
+            stepPrompt = 'Second commercial scene continuing the same brand aesthetic, lighting, and tone — highlight clear product results and confident call to action: ' + pipe.basePrompt;
+        }
+
+        saSetAiVideoBusy(true, 'Part ' + stepNum + '/' + totalSteps + '...');
+        $('#sa_ai_vid_status').html('<i class="fa fa-spinner fa-spin mright5"></i>Part ' + stepNum + '/' + totalSteps + ': ' + (step.extend ? ('Extending +' + step.duration + 's...') : ('Generating ' + step.duration + 's base scene...')));
+
+        var payload = {
+            prompt: stepPrompt,
+            aspect_ratio: pipe.aspectRatio,
+            duration: step.duration,
+            resolution: pipe.resolution,
+            reference_image_url: step.extend ? '' : pipe.refImage,
+            previous_interaction_id: step.extend ? pipe.lastInteractionId : ''
+        };
+
+        $.post('<?php echo admin_url('social_analytics/start_ai_video_ajax'); ?>', saBuildCsrfPayload(payload), function(res) {
+            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) {} }
+            if (res && res.success && res.status === 'completed' && res.url) {
+                saHandleAiStepSuccess(res);
+            } else if (res && res.success && res.interaction_id) {
+                saPollAiVideoJob(res.interaction_id, 0);
+            } else {
+                var partialNote = pipe.lastUrl ? ' (Earlier ' + pipe.sceneDuration + 's clip is preserved in preview.)' : '';
+                saAiPipeline = null;
+                saSetAiVideoBusy(false);
+                var msg = ((res && res.message) ? res.message : 'Could not start AI video step.') + partialNote;
                 $('#sa_ai_vid_status').html('<span class="text-danger">' + $('<div/>').text(msg).html() + '</span>');
                 alert_float('danger', msg);
             }
@@ -1456,33 +1705,53 @@
             clearTimeout(saAiVideoPollTimer);
             saAiVideoPollTimer = null;
         }
-        var btn = $('#sa_generate_ai_vid_btn');
-        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mright5"></i>Starting Gemini Omni...');
-        $('#sa_ai_vid_status').html('<i class="fa fa-spinner fa-spin mright5"></i>Submitting cinematic job to Gemini Omni 1.2 Flash...');
-        $.post('<?php echo admin_url('social_analytics/start_ai_video_ajax'); ?>', saBuildCsrfPayload({
-            prompt: prompt,
-            aspect_ratio: $('#sa_ai_vid_aspect').val(),
-            duration: $('#sa_ai_vid_duration').val(),
+        var targetSec = parseInt($('#sa_ai_vid_duration').val() || '8', 10);
+        saAiPipeline = {
+            basePrompt: prompt,
+            aspectRatio: $('#sa_ai_vid_aspect').val(),
             resolution: $('#sa_ai_vid_resolution').val(),
-            reference_image_url: $.trim($('#sa_ai_vid_ref_image').val())
-        }), function(res) {
-            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e) {} }
-            if (res && res.success && res.status === 'completed' && res.url) {
-                saLastAiVideoUrl = res.url;
-                btn.prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
-                $('#sa_ai_vid_preview').attr('src', res.url);
-                $('#sa_ai_vid_player_wrap').removeClass('hide');
-                $('#sa_ai_vid_status').html('<span class="text-success"><i class="fa fa-check-circle mright5"></i>Cinematic AI Video Ready: <code>' + (res.filename || 'ai_video.mp4') + '</code></span>');
-                alert_float('success', 'Real AI Cinematic Video ready!');
-            } else if (res && res.success && res.interaction_id) {
-                saPollAiVideoJob(res.interaction_id, 0);
-            } else {
-                btn.prop('disabled', false).html('<i class="fa fa-film mright5"></i>Generate Real AI Video (Gemini Omni 1.2)');
-                var msg = (res && res.message) ? res.message : 'Could not start AI video generation.';
-                $('#sa_ai_vid_status').html('<span class="text-danger">' + $('<div/>').text(msg).html() + '</span>');
-                alert_float('danger', msg);
-            }
-        });
+            refImage: $.trim($('#sa_ai_vid_ref_image').val()),
+            steps: saBuildAiVideoPlan(targetSec),
+            index: 0,
+            sceneDuration: 0,
+            totalDone: 0,
+            lastUrl: '',
+            lastInteractionId: '',
+            sceneUrls: {}
+        };
+        saRunNextAiPipelineStep();
+    }
+
+    function saExtendLastAiVideo() {
+        if (!saLastAiInteractionId) {
+            alert_float('warning', 'Generate a cinematic clip first before extending it.');
+            return;
+        }
+        var rem = Math.max(0, 30 - saLastAiTotalSec);
+        if (rem < 3) {
+            alert_float('warning', 'This video already reached the 30s continuous Gemini Omni limit. Select 45s or attach another scene.');
+            return;
+        }
+        if (saAiVideoPollTimer) {
+            clearTimeout(saAiVideoPollTimer);
+            saAiVideoPollTimer = null;
+        }
+        var addSec = Math.min(rem, Math.max(3, parseInt($('#sa_ai_vid_extend_sec').val() || '10', 10)));
+        var extPrompt = $.trim($('#sa_ai_vid_extend_prompt').val()) || 'Continue the scene smoothly with engaging motion, smiling reactions, and confident closing framing.';
+        saAiPipeline = {
+            basePrompt: extPrompt,
+            aspectRatio: $('#sa_ai_vid_aspect').val(),
+            resolution: $('#sa_ai_vid_resolution').val(),
+            refImage: '',
+            steps: [{ duration: addSec, extend: true, scene: 1 }],
+            index: 0,
+            sceneDuration: saLastAiTotalSec,
+            totalDone: saLastAiTotalSec,
+            lastUrl: saLastAiVideoUrl,
+            lastInteractionId: saLastAiInteractionId,
+            sceneUrls: { 1: saLastAiVideoUrl }
+        };
+        saRunNextAiPipelineStep();
     }
 
     function saAttachGeneratedAiVideo() {

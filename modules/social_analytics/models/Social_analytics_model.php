@@ -2442,21 +2442,23 @@ class Social_analytics_model extends App_Model
     /**
      * Get Auto-Poster Automation configuration for a workspace (or global default 0).
      *
-     * @param int $workspace_id
+     * @param int  $workspace_id
+     * @param bool $allow_global_fallback
      * @return array
      */
-    public function get_autoposter_config($workspace_id = 0)
+    public function get_autoposter_config($workspace_id = 0, $allow_global_fallback = true)
     {
         $defaults = [
-            'enabled'           => 0,
-            'daily_slots'       => '09:00, 14:00, 18:00',
-            'evergreen_recycle' => 1,
-            'target_accounts'   => [],
-            'last_run_at'       => '',
+            'enabled'                    => 0,
+            'daily_slots'                => '09:00, 14:00, 18:00',
+            'evergreen_recycle'          => 0,
+            'target_accounts'            => [],
+            'last_run_at'                => '',
+            'evergreen_last_recycled_at' => '',
         ];
 
         $raw = $this->get_setting('sa_autoposter_config_' . (int)$workspace_id, '');
-        if ($raw === '' && (int)$workspace_id > 0) {
+        if ($raw === '' && $allow_global_fallback && (int)$workspace_id > 0) {
             $raw = $this->get_setting('sa_autoposter_config_0', '');
         }
         if ($raw !== '') {
@@ -2478,7 +2480,7 @@ class Social_analytics_model extends App_Model
     public function save_autoposter_config($data)
     {
         $workspace_id = (int)($data['workspace_id'] ?? 0);
-        $current      = $this->get_autoposter_config($workspace_id);
+        $current      = $this->get_autoposter_config($workspace_id, false);
 
         $slots_raw = trim((string)($data['daily_slots'] ?? '09:00, 14:00, 18:00'));
         $slots_arr = array_filter(array_map('trim', explode(',', $slots_raw)));
@@ -2491,17 +2493,149 @@ class Social_analytics_model extends App_Model
             $target_accounts = array_map('intval', $data['target_accounts']);
         }
 
-        $config = [
-            'enabled'           => !empty($data['enabled']) ? 1 : 0,
-            'daily_slots'       => implode(', ', $slots_arr),
-            'evergreen_recycle' => !empty($data['evergreen_recycle']) ? 1 : 0,
-            'target_accounts'   => $target_accounts,
-            'last_run_at'       => $current['last_run_at'] ?? '',
+        $enabled = !empty($data['enabled']) ? 1 : 0;
+        $config  = [
+            'enabled'                    => $enabled,
+            'daily_slots'                => implode(', ', $slots_arr),
+            'evergreen_recycle'          => !empty($data['evergreen_recycle']) ? 1 : 0,
+            'target_accounts'            => $target_accounts,
+            'last_run_at'                => $current['last_run_at'] ?? '',
+            'evergreen_last_recycled_at' => $current['evergreen_last_recycled_at'] ?? '',
         ];
 
-        return $this->update_platform_settings('autoposter', [
+        $saved = $this->update_platform_settings('autoposter', [
             'sa_autoposter_config_' . $workspace_id => json_encode($config),
         ]);
+
+        if ($enabled === 0 && !empty($data['clear_queue'])) {
+            $this->clear_pending_autoposter_queue($workspace_id, ['queued']);
+        }
+
+        return $saved;
+    }
+
+    /**
+     * Summarize pending queue rows and active workspace Auto-Posters across sa_settings.
+     *
+     * @param int $workspace_id
+     * @return array
+     */
+    public function get_autoposter_status_summary($workspace_id = 0)
+    {
+        $this->ensure_publisher_schema();
+        $tbl_sp = db_prefix() . 'sa_scheduled_posts';
+
+        $this->db->from($tbl_sp)->where('status', 'queued');
+        if ((int)$workspace_id > 0) {
+            $this->db->where('workspace_id', (int)$workspace_id);
+        }
+        $queued_count = (int)$this->db->count_all_results();
+
+        $this->db->from($tbl_sp)->where('status', 'scheduled');
+        if ((int)$workspace_id > 0) {
+            $this->db->where('workspace_id', (int)$workspace_id);
+        }
+        $scheduled_count = (int)$this->db->count_all_results();
+
+        $active_workspaces = [];
+        $rows = $this->db->like('setting_key', 'sa_autoposter_config_', 'after')
+                         ->get(db_prefix() . 'sa_settings')->result_array();
+        foreach ($rows as $row) {
+            $cfg = json_decode((string)($row['setting_value'] ?? ''), true);
+            if (is_array($cfg) && !empty($cfg['enabled'])) {
+                $ws_id_parsed = (int)str_replace('sa_autoposter_config_', '', (string)$row['setting_key']);
+                $active_workspaces[] = $ws_id_parsed;
+            }
+        }
+
+        return [
+            'queued_count'      => $queued_count,
+            'scheduled_count'   => $scheduled_count,
+            'pending_count'     => $queued_count + $scheduled_count,
+            'active_workspaces' => array_values(array_unique($active_workspaces)),
+        ];
+    }
+
+    /**
+     * Delete pending queued/scheduled posts so paused/test jobs stop cleanly.
+     *
+     * @param int   $workspace_id 0 clears across all workspaces
+     * @param array $statuses
+     * @return int
+     */
+    public function clear_pending_autoposter_queue($workspace_id = 0, array $statuses = ['queued', 'scheduled'])
+    {
+        $this->ensure_publisher_schema();
+        $allowed = array_values(array_intersect($statuses, ['queued', 'scheduled']));
+        if (empty($allowed)) {
+            $allowed = ['queued', 'scheduled'];
+        }
+
+        $this->db->where_in('status', $allowed);
+        if ((int)$workspace_id > 0) {
+            $this->db->where('workspace_id', (int)$workspace_id);
+        }
+        $this->db->delete(db_prefix() . 'sa_scheduled_posts');
+        $affected = (int)$this->db->affected_rows();
+        if ($affected > 0) {
+            log_activity('Social Analytics Pending Queue Cleared [' . $affected . ' post(s) removed]');
+        }
+
+        return $affected;
+    }
+
+    /**
+     * Disable Auto-Poster automation across every workspace config and optionally wipe pending queue.
+     *
+     * @param bool $clear_queue
+     * @return array
+     */
+    public function pause_all_autoposters($clear_queue = true)
+    {
+        $rows = $this->db->like('setting_key', 'sa_autoposter_config_', 'after')
+                         ->get(db_prefix() . 'sa_settings')->result_array();
+
+        $paused_configs = 0;
+        $updates        = [];
+        $has_global     = false;
+
+        foreach ($rows as $row) {
+            $key = (string)($row['setting_key'] ?? '');
+            if ($key === 'sa_autoposter_config_0') {
+                $has_global = true;
+            }
+            $cfg = json_decode((string)($row['setting_value'] ?? ''), true);
+            if (!is_array($cfg)) {
+                $cfg = [];
+            }
+            $cfg['enabled']           = 0;
+            $cfg['evergreen_recycle'] = 0;
+            $updates[$key]            = json_encode($cfg);
+            $paused_configs++;
+        }
+
+        if (!$has_global) {
+            $updates['sa_autoposter_config_0'] = json_encode([
+                'enabled'                    => 0,
+                'daily_slots'                => '09:00, 14:00, 18:00',
+                'evergreen_recycle'          => 0,
+                'target_accounts'            => [],
+                'last_run_at'                => '',
+                'evergreen_last_recycled_at' => '',
+            ]);
+            $paused_configs++;
+        }
+
+        if (!empty($updates)) {
+            $this->update_platform_settings('autoposter', $updates);
+        }
+
+        $cleared = $clear_queue ? $this->clear_pending_autoposter_queue(0, ['queued', 'scheduled']) : 0;
+
+        return [
+            'paused_configs' => $paused_configs,
+            'cleared_posts'  => $cleared,
+        ];
     }
 
     /**
@@ -4185,6 +4319,14 @@ class Social_analytics_model extends App_Model
         $due = $this->db->get(db_prefix() . 'sa_scheduled_posts')->result();
 
         foreach ($due as $item) {
+            // Respect PAUSED Auto-Poster state during automated Cron runs so queued items stop immediately when paused
+            if (!$force_next_queued && ($item->status ?? '') === 'queued') {
+                $item_cfg = $this->get_autoposter_config((int)($item->workspace_id ?? 0), true);
+                if (empty($item_cfg['enabled'])) {
+                    continue;
+                }
+            }
+
             $res = $this->publish_scheduled_post($item->id);
             if (!empty($res['success'])) {
                 $published++;
@@ -4209,41 +4351,94 @@ class Social_analytics_model extends App_Model
             }
         }
 
-        // Auto-Poster Evergreen Recycling: if enabled for any workspace and queue is empty, requeue top evergreen post
+        // Auto-Poster Evergreen Recycling: strictly per explicitly configured workspace, with 8h cooldown and post rotation
         $workspaces = $this->get_workspaces();
         $ws_ids     = [0];
         foreach ($workspaces as $ws) {
             $ws_ids[] = (int)$ws['id'];
         }
+        $ws_ids = array_values(array_unique($ws_ids));
+
         foreach ($ws_ids as $ws_id) {
-            $cfg = $this->get_autoposter_config($ws_id);
+            $cfg = $this->get_autoposter_config($ws_id, false);
             if (empty($cfg['enabled']) || empty($cfg['evergreen_recycle'])) {
                 continue;
             }
-            $queued_count = $this->db->where('workspace_id', $ws_id)
-                                     ->where_in('status', ['scheduled', 'queued'])
-                                     ->count_all_results(db_prefix() . 'sa_scheduled_posts');
+
+            if ($ws_id > 0) {
+                $this->db->where('workspace_id', $ws_id);
+            }
+            $queued_count = (int)$this->db->where_in('status', ['scheduled', 'queued'])
+                                          ->count_all_results(db_prefix() . 'sa_scheduled_posts');
             if ($queued_count > 0) {
                 continue;
             }
 
-            // Pick a top evergreen post or recent high-performing caption from sa_posts
-            $top_post = $this->db->where('workspace_id', $ws_id)
-                                 ->where('caption !=', '')
-                                 ->order_by('(likes + comments * 2 + shares * 3)', 'DESC', false)
-                                 ->limit(1)
-                                 ->get(db_prefix() . 'sa_posts')->row();
-
-            if ($top_post) {
-                $targets = !empty($cfg['target_accounts']) ? $cfg['target_accounts'] : [$top_post->account_id];
-                $this->create_and_publish_posts([
-                    'account_ids'  => $targets,
-                    'post_type'    => 'post',
-                    'caption'      => trim((string)$top_post->caption),
-                    'publish_mode' => $force_next_queued ? 'immediate' : 'auto_queue',
-                    'is_evergreen' => 1,
-                ]);
+            $cooldown_cutoff = date('Y-m-d H:i:s', time() - 28800);
+            $last_recycled   = trim((string)($cfg['evergreen_last_recycled_at'] ?? ''));
+            if ($last_recycled !== '' && strtotime($last_recycled) > (time() - 28800)) {
+                continue;
             }
+
+            if ($ws_id > 0) {
+                $this->db->where('workspace_id', $ws_id);
+            }
+            $recent_evergreen = (int)$this->db->where('is_evergreen', 1)
+                                              ->where('created_at >=', $cooldown_cutoff)
+                                              ->count_all_results(db_prefix() . 'sa_scheduled_posts');
+            if ($recent_evergreen > 0) {
+                continue;
+            }
+
+            // Pick from top 10 synced posts and avoid repeating the exact same caption within 7 days
+            if ($ws_id > 0) {
+                $this->db->where('workspace_id', $ws_id);
+            }
+            $candidates = $this->db->where('caption !=', '')
+                                   ->order_by('(likes + comments * 2 + shares * 3)', 'DESC', false)
+                                   ->limit(10)
+                                   ->get(db_prefix() . 'sa_posts')->result();
+
+            if (empty($candidates)) {
+                continue;
+            }
+
+            $recent_rows = $this->db->select('caption')
+                                    ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))
+                                    ->get(db_prefix() . 'sa_scheduled_posts')->result_array();
+            $recent_captions = [];
+            foreach ($recent_rows as $rr) {
+                $c = trim((string)($rr['caption'] ?? ''));
+                if ($c !== '') {
+                    $recent_captions[$c] = true;
+                }
+            }
+
+            $chosen = null;
+            foreach ($candidates as $cand) {
+                $cap = trim((string)($cand->caption ?? ''));
+                if ($cap !== '' && empty($recent_captions[$cap])) {
+                    $chosen = $cand;
+                    break;
+                }
+            }
+            if (!$chosen) {
+                $chosen = $candidates[0];
+            }
+
+            $targets = !empty($cfg['target_accounts']) ? $cfg['target_accounts'] : [$chosen->account_id];
+            $this->create_and_publish_posts([
+                'account_ids'  => $targets,
+                'post_type'    => 'post',
+                'caption'      => trim((string)$chosen->caption),
+                'publish_mode' => 'auto_queue',
+                'is_evergreen' => 1,
+            ]);
+
+            $cfg['evergreen_last_recycled_at'] = date('Y-m-d H:i:s');
+            $this->update_platform_settings('autoposter', [
+                'sa_autoposter_config_' . $ws_id => json_encode($cfg),
+            ]);
         }
 
         return ['published' => $published, 'failed' => $failed];
@@ -4906,18 +5101,23 @@ class Social_analytics_model extends App_Model
      */
     public function generate_cinematic_director_prompt(array $params)
     {
-        $idea    = trim((string)($params['idea'] ?? ($params['topic'] ?? '')));
-        $brand   = trim((string)($params['brand_name'] ?? 'Q4 International'));
-        $aspect  = trim((string)($params['aspect_ratio'] ?? '9:16'));
+        $idea       = trim((string)($params['idea'] ?? ($params['topic'] ?? '')));
+        $brand      = trim((string)($params['brand_name'] ?? 'Q4 International'));
+        $aspect     = trim((string)($params['aspect_ratio'] ?? '9:16'));
         $music_mood = trim((string)($params['music_mood'] ?? 'upbeat modern commercial music'));
+        $duration   = max(3, min(60, (int)($params['duration'] ?? 8)));
         if ($idea === '') {
             $idea = 'Showcase reliable business growth solutions and instant customer communication';
         }
 
+        $pacing_note = $duration > 15
+            ? "Target total length is ~{$duration} seconds across chained story scenes (Opening Hook -> Product Demo / Value in Action -> Confident Finale & Offer), keeping camera style and characters visually consistent across continuations."
+            : "Target length is ~{$duration} seconds as one crisp, cohesive shot.";
+
         $gemini_key = trim((string)$this->get_setting('sa_gemini_api_key', ''));
         if ($gemini_key !== '') {
-            $sys_prompt = "Act as an award-winning commercial film director. Convert this marketing brief into ONE crisp, production-ready cinematic video prompt (70-120 words) optimized for Gemini Omni 1.2 Flash.\n"
-                . "Brief: {$idea}\nBrand: {$brand}\nFormat: {$aspect}\nAudio Mood: {$music_mood}\n"
+            $sys_prompt = "Act as an award-winning commercial film director. Convert this marketing brief into ONE crisp, production-ready cinematic video prompt (" . ($duration > 15 ? '90-150' : '70-120') . " words) optimized for Gemini Omni 1.2 Flash.\n"
+                . "Brief: {$idea}\nBrand: {$brand}\nFormat: {$aspect}\n{$pacing_note}\nAudio Mood: {$music_mood}\n"
                 . "Include: framing/shot style (tracking shot, shallow depth of field, warm golden/modern lighting), scene action with human emotion, sleek environment details, and explicit soundscape/music cue (e.g. 'Background audio: {$music_mood}. Clean ambient sound, no garbled text or watermarks.'). Return ONLY the director prompt text, no quotes or markdown.";
 
             $res = $this->_http_post_request(
@@ -4933,12 +5133,12 @@ class Social_analytics_model extends App_Model
             }
         }
 
-        $fallback = "Cinematic {$aspect} commercial sequence with smooth dolly-in camera movement and warm crisp lighting: {$idea} for {$brand}. Close-up of a confident professional smiling with subtle natural motion in a sleek modern office bathed in soft golden-hour sunlight. Crisp shallow depth of field, realistic textures, vibrant color grading. Background audio: {$music_mood}, gentle ambient room tone, clean sound mix.";
+        $fallback = "Cinematic {$aspect} commercial sequence ({$duration}s) with smooth dolly-in camera movement and warm crisp lighting: {$idea} for {$brand}. Opens on an engaging hook with a confident professional smiling in a sleek modern office, flows into showing effortless results in action, and finishes with an inspiring closing frame. Crisp shallow depth of field, realistic textures, vibrant color grading. Background audio: {$music_mood}, gentle ambient room tone, clean sound mix.";
         return ['success' => true, 'prompt' => $fallback, 'provider' => 'Smart Director Preset'];
     }
 
     /**
-     * Start asynchronous Gemini Omni 1.2 Flash text-to-video / image-to-video generation.
+     * Start asynchronous Gemini Omni 1.2 Flash text-to-video, image-to-video, or multi-turn video extension.
      */
     public function start_gemini_ai_video(array $params)
     {
@@ -4952,10 +5152,18 @@ class Social_analytics_model extends App_Model
             return ['success' => false, 'message' => 'Enter a cinematic scene description first.'];
         }
 
-        $aspect     = in_array((string)($params['aspect_ratio'] ?? '9:16'), ['9:16', '16:9'], true) ? (string)$params['aspect_ratio'] : '9:16';
-        $dur_int    = max(3, min(15, (int)($params['duration'] ?? 8)));
-        $resolution = in_array((string)($params['resolution'] ?? '720p'), ['360p', '720p', '1080p'], true) ? (string)$params['resolution'] : '720p';
-        $ref_image  = trim((string)($params['reference_image_url'] ?? ''));
+        $prev_int_id = trim((string)($params['previous_interaction_id'] ?? ''));
+        $is_extend   = ($prev_int_id !== '');
+        $aspect      = in_array((string)($params['aspect_ratio'] ?? '9:16'), ['9:16', '16:9'], true) ? (string)$params['aspect_ratio'] : '9:16';
+        $dur_int     = $is_extend
+            ? max(3, min(10, (int)($params['duration'] ?? 10)))
+            : max(3, min(15, (int)($params['duration'] ?? 8)));
+        $resolution  = in_array((string)($params['resolution'] ?? '720p'), ['360p', '720p', '1080p'], true) ? (string)$params['resolution'] : '720p';
+        $ref_image   = trim((string)($params['reference_image_url'] ?? ''));
+
+        if ($is_extend && !preg_match('/\b(extend|continue|continuation|keep going)\b/i', $prompt)) {
+            $prompt = 'Extend this video seamlessly: ' . $prompt;
+        }
 
         $input_parts = [];
         if ($ref_image !== '' && filter_var($ref_image, FILTER_VALIDATE_URL)) {
@@ -4966,7 +5174,7 @@ class Social_analytics_model extends App_Model
                     'data'      => base64_encode($img_data['bytes']),
                     'mime_type' => $img_data['mime'],
                 ];
-                if (stripos($prompt, 'starting frame') === false && stripos($prompt, 'reference') === false) {
+                if (!$is_extend && stripos($prompt, 'starting frame') === false && stripos($prompt, 'reference') === false) {
                     $prompt = 'Use the attached image as visual style/starting frame inspiration. ' . $prompt;
                 }
             }
@@ -4985,6 +5193,9 @@ class Social_analytics_model extends App_Model
                 'resolution'   => $resolution,
             ],
         ];
+        if ($is_extend) {
+            $body['previous_interaction_id'] = $prev_int_id;
+        }
         $headers = ['x-goog-api-key: ' . $api_key, 'Api-Revision: 2026-05-20'];
 
         $res = $this->_http_post_request('https://generativelanguage.googleapis.com/v1beta/interactions', $body, $headers, true, 60);
@@ -5011,7 +5222,8 @@ class Social_analytics_model extends App_Model
                 'success'        => true,
                 'status'         => $status,
                 'interaction_id' => $int_id,
-                'message'        => 'AI cinematic video rendering started...',
+                'duration_sec'   => $dur_int,
+                'message'        => $is_extend ? ('Extending AI cinematic video (+' . $dur_int . 's)...') : 'AI cinematic video rendering started...',
             ];
         }
 
@@ -5021,16 +5233,106 @@ class Social_analytics_model extends App_Model
             if (!empty($saved['success'])) {
                 $saved['status']         = 'completed';
                 $saved['interaction_id'] = $int_id;
+                $saved['duration_sec']   = $dur_int;
                 return $saved;
             }
             return $saved;
         }
 
         if ($int_id !== '') {
-            return ['success' => true, 'status' => 'in_progress', 'interaction_id' => $int_id];
+            return ['success' => true, 'status' => 'in_progress', 'interaction_id' => $int_id, 'duration_sec' => $dur_int];
         }
 
         return ['success' => false, 'message' => 'Gemini did not return a video or job ID. Check API key tier / quota for gemini-omni-1.2-flash.'];
+    }
+
+    /**
+     * Concatenate 2-4 generated local MP4 scenes into one longer (>30s) commercial using FFmpeg when installed.
+     *
+     * @param array $video_urls
+     * @return array
+     */
+    public function stitch_ai_video_clips(array $video_urls)
+    {
+        $ffmpeg = $this->_find_ffmpeg_binary();
+        if ($ffmpeg === '') {
+            return [
+                'success'        => false,
+                'missing_ffmpeg' => true,
+                'message'        => 'Clips generated successfully, but combining >30s scenes into one MP4 requires FFmpeg on the server (install via: apt install -y ffmpeg).',
+            ];
+        }
+
+        $paths = [];
+        foreach ($video_urls as $u) {
+            $p = $this->_resolve_local_media_path((string)$u);
+            if ($p !== '' && is_file($p) && filesize($p) > 1024) {
+                $paths[] = $p;
+            }
+        }
+        $paths = array_slice(array_values($paths), 0, 4);
+        if (count($paths) < 2) {
+            return ['success' => false, 'message' => 'Need at least 2 valid generated MP4 clips on server to combine.'];
+        }
+
+        $rel_dir  = 'uploads/social_analytics/media/';
+        $abs_dir  = FCPATH . $rel_dir;
+        $out_name = 'sa_ai_commercial_' . date('Ymd_His') . '_' . mt_rand(100, 999) . '.mp4';
+        $out_path = $abs_dir . $out_name;
+
+        // Check whether every clip carries an audio stream so concat never fails on mismatched streams
+        $all_have_audio = true;
+        foreach ($paths as $clip) {
+            $probe_out = [];
+            $probe_rc  = 1;
+            @exec(escapeshellarg($ffmpeg) . ' -i ' . escapeshellarg($clip) . ' 2>&1', $probe_out, $probe_rc);
+            if (stripos(implode("\n", $probe_out), 'Audio:') === false) {
+                $all_have_audio = false;
+                break;
+            }
+        }
+
+        $inputs       = '';
+        $filter_parts = '';
+        foreach ($paths as $idx => $clip) {
+            $inputs       .= ' -i ' . escapeshellarg($clip);
+            $filter_parts .= "[{$idx}:v:0]setsar=1[v{$idx}];";
+            if ($all_have_audio) {
+                $filter_parts .= "[{$idx}:a:0]aresample=44100[a{$idx}];";
+            }
+        }
+
+        $concat_in = '';
+        for ($i = 0; $i < count($paths); $i++) {
+            $concat_in .= "[v{$i}]" . ($all_have_audio ? "[a{$i}]" : '');
+        }
+
+        $n = count($paths);
+        if ($all_have_audio) {
+            $filter_complex = $filter_parts . $concat_in . "concat=n={$n}:v=1:a=1[outv][outa]";
+            $maps           = '-map "[outv]" -map "[outa]" -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -c:a aac -b:a 192k';
+        } else {
+            $filter_complex = $filter_parts . $concat_in . "concat=n={$n}:v=1:a=0[outv]";
+            $maps           = '-map "[outv]" -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p';
+        }
+
+        $cmd = escapeshellarg($ffmpeg) . ' -y' . $inputs
+            . ' -filter_complex ' . escapeshellarg($filter_complex)
+            . ' ' . $maps . ' -movflags +faststart ' . escapeshellarg($out_path) . ' 2>&1';
+
+        $out = [];
+        $rc  = 1;
+        @exec($cmd, $out, $rc);
+        if ($rc === 0 && is_file($out_path) && filesize($out_path) > 1024) {
+            return [
+                'success'  => true,
+                'url'      => site_url($rel_dir . $out_name),
+                'filename' => $out_name,
+                'message'  => "Combined {$n} AI scenes into one full commercial ({$out_name}).",
+            ];
+        }
+
+        return ['success' => false, 'message' => 'Could not merge clips with FFmpeg: ' . mb_substr(implode(' ', array_slice($out, -3)), 0, 180)];
     }
 
     /**

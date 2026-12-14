@@ -802,6 +802,7 @@ class Social_analytics extends AdminController
             'prefill_time'       => $pre_time,
             'recommendations'    => $overview['recommendations'] ?? [],
             'autoposter_config'  => $this->social_analytics_model->get_autoposter_config((int)$workspace_id),
+            'autoposter_summary' => $this->social_analytics_model->get_autoposter_status_summary((int)$workspace_id),
             'scheduled_posts'    => $this->social_analytics_model->get_scheduled_posts(['workspace_id' => $workspace_id]),
         ];
 
@@ -896,7 +897,41 @@ class Social_analytics extends AdminController
         if ($deleted) {
             set_alert('success', 'Scheduled post entry removed.');
         }
-        redirect(admin_url('social_analytics/publisher'));
+        $ws_id = $this->input->get('workspace_id');
+        redirect(admin_url('social_analytics/publisher' . ($ws_id !== null && $ws_id !== '' ? '?workspace_id=' . (int)$ws_id : '')));
+    }
+
+    /**
+     * Clear all pending queued/scheduled posts without deleting published history.
+     */
+    public function clear_pending_queue()
+    {
+        if (!has_permission('social_analytics', '', 'delete') && !has_permission('social_analytics', '', 'edit') && !is_admin()) {
+            access_denied('social_analytics');
+        }
+
+        $ws_id   = (int)($this->input->get('workspace_id') ?: 0);
+        $removed = $this->social_analytics_model->clear_pending_autoposter_queue($ws_id, ['queued', 'scheduled']);
+        set_alert('success', $removed > 0 ? "Cleared {$removed} pending post(s) from Auto-Poster queue." : 'No pending queued/scheduled posts found.');
+        redirect(admin_url('social_analytics/publisher' . ($ws_id > 0 ? '?workspace_id=' . $ws_id : '')));
+    }
+
+    /**
+     * Emergency stop: pause Auto-Poster across ALL workspaces and clear pending queue.
+     */
+    public function pause_all_and_clear_queue()
+    {
+        if (!has_permission('social_analytics', '', 'edit') && !is_admin()) {
+            access_denied('social_analytics');
+        }
+
+        $res = $this->social_analytics_model->pause_all_autoposters(true);
+        set_alert(
+            'success',
+            'Auto-Poster paused across all workspace configs (' . (int)$res['paused_configs'] . ') and cleared ' . (int)$res['cleared_posts'] . ' pending queued post(s).'
+        );
+        $ws_id = (int)($this->input->get('workspace_id') ?: 0);
+        redirect(admin_url('social_analytics/publisher' . ($ws_id > 0 ? '?workspace_id=' . $ws_id : '')));
     }
 
     /**
@@ -994,6 +1029,24 @@ class Social_analytics extends AdminController
         }
         $interaction_id = trim((string)$this->input->post('interaction_id'));
         echo json_encode($this->social_analytics_model->poll_gemini_ai_video($interaction_id));
+        exit;
+    }
+
+    /**
+     * AJAX: Combine 2-4 generated AI MP4 clips into a single >30s commercial via FFmpeg when available.
+     */
+    public function stitch_ai_videos_ajax()
+    {
+        header('Content-Type: application/json');
+        if (!has_permission('social_analytics', '', 'create') && !is_admin()) {
+            echo json_encode(['success' => false, 'message' => _l('access_denied')]);
+            exit;
+        }
+        $urls = $this->input->post('video_urls');
+        if (!is_array($urls)) {
+            $urls = [];
+        }
+        echo json_encode($this->social_analytics_model->stitch_ai_video_clips($urls));
         exit;
     }
 
