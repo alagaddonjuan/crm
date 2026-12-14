@@ -475,24 +475,26 @@ class Cron_model extends App_Model
         $this->db->where('(cycles != total_cycles OR cycles=0)');
         $recurring_tasks = $this->db->get(db_prefix() . 'tasks')->result_array();
 
+        $today = date('Y-m-d');
+
         foreach ($recurring_tasks as $task) {
             $type                = $task['recurring_type'];
             $repeat_every        = $task['repeat_every'];
             $last_recurring_date = $task['last_recurring_date'];
             $task_date           = $task['startdate'];
 
-            // Current date
-            $date = new DateTime(date('Y-m-d'));
-            // Check if is first recurring
-            if (! $last_recurring_date) {
-                $last_recurring_date = date('Y-m-d', strtotime($task_date));
-            } else {
-                $last_recurring_date = date('Y-m-d', strtotime($last_recurring_date));
+            // Check if is first recurring and guard missing/invalid base dates
+            $rawDate = $last_recurring_date ?: $task_date;
+            $baseTs  = (! empty($rawDate) && $rawDate !== '0000-00-00') ? strtotime($rawDate) : false;
+            if ($baseTs === false) {
+                continue;
             }
+            $last_recurring_date = date('Y-m-d', $baseTs);
 
-            $re_create_at = date('Y-m-d', strtotime('+' . $repeat_every . ' ' . strtoupper($type), strtotime($last_recurring_date)));
+            // Fast-forward overdue schedules to the latest due date so missed cycles create at most one task instead of replaying historical duplicates every cron run
+            $re_create_at = $this->resolveLatestRecurringTaskDate($last_recurring_date, $repeat_every, $type, $today);
 
-            if (date('Y-m-d') >= $re_create_at) {
+            if ($re_create_at !== null) {
                 $copy_task_data['copy_task_followers']       = 'true';
                 $copy_task_data['copy_task_checklist_items'] = 'true';
                 $copy_task_data['copy_from']                 = $task['id'];
@@ -547,6 +549,47 @@ class Cron_model extends App_Model
         }
 
         hooks()->do_action('after_check_recurring_tasks');
+    }
+
+    /**
+     * Resolve the latest scheduled recurring task date up to $today, or null if none is due.
+     *
+     * @param string $lastRecurringDate Y-m-d
+     * @param int|string $repeatEvery
+     * @param string|null $type day|week|month|year
+     * @param string $today Y-m-d
+     * @return string|null
+     */
+    private function resolveLatestRecurringTaskDate($lastRecurringDate, $repeatEvery, $type, $today)
+    {
+        $interval = (int) $repeatEvery;
+        $unit     = strtolower(trim((string) $type));
+
+        if ($interval <= 0 || ! in_array($unit, ['day', 'week', 'month', 'year'], true)) {
+            return null;
+        }
+
+        $cursor    = $lastRecurringDate;
+        $latestDue = null;
+        $guard     = 0;
+
+        while ($guard < 5000) {
+            $guard++;
+            $next = date('Y-m-d', strtotime('+' . $interval . ' ' . strtoupper($unit), strtotime($cursor)));
+
+            if ($next <= $cursor || $next > $today) {
+                break;
+            }
+
+            $latestDue = $next;
+            $cursor    = $next;
+        }
+
+        if ($guard >= 5000 && $latestDue !== null && $latestDue < $today) {
+            $latestDue = $today;
+        }
+
+        return $latestDue;
     }
 
     private function recurring_expenses()
