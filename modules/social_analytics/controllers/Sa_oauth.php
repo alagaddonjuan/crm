@@ -385,8 +385,8 @@ class Sa_oauth extends AdminController
 
             $read_only = ($this->input->get('read_only') === '1');
             $tt_scope  = $read_only
-                ? 'user.info.basic,user.info.stats,video.list'
-                : 'user.info.basic,user.info.stats,video.list,video.publish,video.upload';
+                ? 'user.info.basic,user.info.profile,user.info.stats'
+                : 'user.info.basic,user.info.profile,user.info.stats,video.publish,video.upload';
 
             $auth_url = 'https://www.tiktok.com/v2/auth/authorize/?' . http_build_query([
                 'client_key'    => $creds['app_id'],

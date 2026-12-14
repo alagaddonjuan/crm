@@ -365,7 +365,7 @@
                                     <ol class="sa-guide-steps">
                                         <li>Log in to the <strong>TikTok for Developers Portal</strong>.</li>
                                         <li>Go to <strong>Manage Apps &rarr; Create App</strong> and provide your application details.</li>
-                                        <li>Under <strong>Products</strong>, add the <strong>Login Kit</strong> and <strong>Display API</strong> (or Research API).</li>
+                                        <li>Under <strong>Products</strong>, add <strong>Login Kit</strong> and <strong>Content Posting API</strong> (and select only the 5 matching scopes: <code>user.info.basic</code>, <code>user.info.profile</code>, <code>user.info.stats</code>, <code>video.publish</code>, <code>video.upload</code>). For photo carousels via Direct Post, also complete <strong>Verify domain</strong> under Content Posting API.</li>
                                         <li>In the <strong>Redirect Domains / Redirect URI</strong> field, paste the <strong>OAuth Redirect URI</strong> shown below.</li>
                                         <li>Copy the generated <strong>Client Key</strong> (App ID) and <strong>Client Secret</strong> into the form below.</li>
                                     </ol>
