@@ -2051,7 +2051,7 @@ function render_mailbox_quick_reply_bar($mailbox, $type = 'inbox', array $attach
 
     $out .= '<div class="quick-reply-footer">';
     $out .= '<div class="qr-footer-left">';
-    $out .= '<button type="submit" class="btn btn-primary gmail-send-pill" data-loading-text="' . _l('wait_text') . '"><i class="fa fa-paper-plane"></i> ' . _l('mailbox_send') . '</button>';
+    $out .= '<button type="submit" autocomplete="off" data-form="#mailbox-quick-reply-form" data-loading-text="' . _l('wait_text') . '" class="btn btn-primary gmail-send-pill"><i class="fa fa-paper-plane"></i> ' . _l('mailbox_send') . '</button>';
     $out .= '<button type="button" class="btn btn-default btn-sm" onclick="$(this).closest(\'form\').find(\'.gmail-multi-file-input\').trigger(\'click\');"><i class="fa fa-paperclip"></i> Attach files</button>';
     $out .= '</div>';
     $out .= '<button type="button" class="btn btn-link text-danger btn-sm" onclick="$(\'#mailbox_quick_reply_card\').slideUp(150); $(\'#mailbox_bottom_actions_bar\').fadeIn(150);"><i class="fa fa-trash"></i> Discard</button>';

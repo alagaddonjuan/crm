@@ -128,36 +128,89 @@ function enable_email_autocomplete() {
      * Auto Complete for the receipt email
      */
     
-    // Clean trailing separators & merge quoted payload on form submission
-    $(document).off('submit.mbCompose', '#mailbox-compose-form').on('submit.mbCompose', '#mailbox-compose-form', function() {
-        $(this).find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
+    // Track clicked submit button intent (e.g., Send vs Save Draft) without disabling on click
+    $(document).off('click.mbSendMode', '#mailbox-compose-form [data-sendmail-val]').on('click.mbSendMode', '#mailbox-compose-form [data-sendmail-val]', function() {
+        var $btn = $(this);
+        var val = $btn.attr('data-sendmail-val');
+        if (val && $('#mb_compose_sendmail').length) {
+            $('#mb_compose_sendmail').val(val);
+        }
+        $btn.closest('form').data('clicked-btn', this);
+    });
+
+    // Clean trailing separators, validate recipient, merge quoted payload, and defer visual loading state
+    $(document).off('submit.mbCompose', '#mailbox-compose-form').on('submit.mbCompose', '#mailbox-compose-form', function(e) {
+        var $form = $(this);
+        $form.find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
             var v = ($(this).val() || '').trim().replace(/[,;]\s*$/, '');
             $(this).val(v);
         });
+
+        var toVal = ($form.find('input[name="to"]').val() || '').trim();
+        if (!toVal) {
+            e.preventDefault();
+            if (typeof alert_float === 'function') {
+                alert_float('warning', 'Please enter at least one recipient in the To field.');
+            }
+            $form.find('input[name="to"]').focus();
+            return false;
+        }
 
         if (typeof tinymce !== 'undefined' && tinymce.get('body')) {
             tinymce.triggerSave();
             var ed = tinymce.get('body');
-            var html = ed ? ed.getContent() : ($('#body').val() || '');
+            var html = ed.getContent();
             var $inc = $('#mailbox_include_quoted');
             var $qPayload = $('#mailbox_quoted_html_payload');
-            if ($inc.length && $inc.is(':checked') && $qPayload.length && !$(this).data('quoted-merged')) {
+            if ($inc.length && $inc.is(':checked') && $qPayload.length && !$form.data('quoted-merged')) {
                 var qHtml = ($qPayload.val() || '').trim();
                 if (qHtml !== '' && html.indexOf('gmail_quote') === -1) {
                     var combined = html + '<br>' + qHtml;
-                    if (ed) { ed.setContent(combined); }
+                    ed.setContent(combined);
+                    ed.save();
+                    tinymce.triggerSave();
                     $('#body').val(combined);
-                    $(this).data('quoted-merged', '1');
+                    $form.data('quoted-merged', '1');
+                }
+            }
+        } else if ($('#body').length) {
+            var plainHtml = $('#body').val() || '';
+            var $incPlain = $('#mailbox_include_quoted');
+            var $qPayloadPlain = $('#mailbox_quoted_html_payload');
+            if ($incPlain.length && $incPlain.is(':checked') && $qPayloadPlain.length && !$form.data('quoted-merged')) {
+                var qPlain = ($qPayloadPlain.val() || '').trim();
+                if (qPlain !== '' && plainHtml.indexOf('gmail_quote') === -1) {
+                    $('#body').val(plainHtml + '<br>' + qPlain);
+                    $form.data('quoted-merged', '1');
                 }
             }
         }
+
+        var btn = $form.data('clicked-btn') || $form.find('button[type="submit"][data-loading-text]').last()[0];
+        if (btn) {
+            setTimeout(function() {
+                try { $(btn).button('loading'); } catch (err) {}
+            }, 10);
+        }
     });
 
-    $(document).off('submit.mbQuickReply', '#mailbox-quick-reply-form').on('submit.mbQuickReply', '#mailbox-quick-reply-form', function() {
-        $(this).find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
+    $(document).off('submit.mbQuickReply', '#mailbox-quick-reply-form').on('submit.mbQuickReply', '#mailbox-quick-reply-form', function(e) {
+        var $form = $(this);
+        $form.find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
             var v = ($(this).val() || '').trim().replace(/[,;]\s*$/, '');
             $(this).val(v);
         });
+
+        var toVal = ($form.find('input[name="to"]').val() || '').trim();
+        if (!toVal) {
+            e.preventDefault();
+            if (typeof alert_float === 'function') {
+                alert_float('warning', 'Please enter at least one recipient in the To field.');
+            }
+            $form.find('input[name="to"]').focus();
+            return false;
+        }
+
         var editorHtml = $('#quick_reply_editor').html() || '';
         var parts = [editorHtml];
         var $sigCb = $('#qr_include_sig');
@@ -171,6 +224,13 @@ function enable_email_autocomplete() {
             parts.push(qHtml);
         }
         $('#qr_body_input').val(parts.join('<br>'));
+
+        var btn = $form.find('button[type="submit"][data-loading-text]').last()[0];
+        if (btn) {
+            setTimeout(function() {
+                try { $(btn).button('loading'); } catch (err) {}
+            }, 10);
+        }
     });
 
     $(document).off('keyup.mbAc', '.email-autocomplete input').on('keyup.mbAc', '.email-autocomplete input', function() {

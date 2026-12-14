@@ -161,7 +161,7 @@ if ($method === 'replyall') {
 
     <div class="gmail-composer-footer">
         <div class="gmail-footer-left">
-            <button type="submit" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary gmail-send-pill">
+            <button type="submit" autocomplete="off" data-form="#mailbox-compose-form" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary gmail-send-pill">
                 <i class="fa fa-paper-plane"></i> <?php echo _l('mailbox_send'); ?>
             </button>
             <button type="button" class="btn btn-default btn-sm gmail-attach-trigger" onclick="$(this).closest('form').find('.gmail-multi-file-input').trigger('click');">

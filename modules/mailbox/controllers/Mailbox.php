@@ -301,8 +301,10 @@ class Mailbox extends AdminController
                     } else {
                         set_alert('success', _l('mailbox_email_sent_successfully', $id));
                     }
-                    redirect(admin_url('mailbox?group=inbox'));
+                    redirect(admin_url('mailbox?group=sent'));
                 }
+            } else {
+                set_alert('danger', 'Failed to send or save email. Please check recipients and mail configuration.');
             }
         }
 
@@ -631,7 +633,9 @@ class Mailbox extends AdminController
                 } else {
                     set_alert('success', _l('mailbox_email_sent_successfully', $id));
                 }
-                redirect(admin_url('mailbox?group=inbox'));
+                redirect(admin_url('mailbox?group=sent'));
+            } else {
+                set_alert('danger', 'Failed to send reply. Please check recipients and mail configuration.');
             }
         }
         $data['attachments'] = $this->mailbox_model->get_mail_attachment($id, $type);

@@ -100,9 +100,10 @@ if ($mail_signature !== '' && !isset($mail)) {
         <?php echo render_datetime_input('scheduled_at', 'mailbox_scheduled_at', $scheduled_at); ?>
     </div>
 
+    <input type="hidden" name="sendmail" id="mb_compose_sendmail" value="outbox">
     <div class="gmail-composer-footer">
         <div class="gmail-footer-left">
-            <button type="submit" name="sendmail" value="outbox" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary gmail-send-pill">
+            <button type="submit" data-sendmail-val="outbox" autocomplete="off" data-form="#mailbox-compose-form" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary gmail-send-pill">
                 <i class="fa fa-paper-plane"></i> <?php echo _l('mailbox_send'); ?>
             </button>
             <button type="button" class="btn btn-default btn-sm gmail-attach-trigger" onclick="$(this).closest('form').find('.gmail-multi-file-input').trigger('click');">
@@ -112,7 +113,7 @@ if ($mail_signature !== '' && !isset($mail)) {
                 <i class="fa fa-clock-o"></i> Schedule
             </button>
             <?php if (!isset($mail)) { ?>
-                <button type="submit" name="sendmail" value="draft" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-default btn-sm">
+                <button type="submit" data-sendmail-val="draft" autocomplete="off" data-form="#mailbox-compose-form" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-default btn-sm">
                     <i class="fa fa-save"></i> <?php echo _l('mailbox_save_draft'); ?>
                 </button>
             <?php } ?>

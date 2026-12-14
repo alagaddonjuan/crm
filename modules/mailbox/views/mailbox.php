@@ -615,9 +615,10 @@ if (function_exists('log_activity')) {
                                         }
                                         $table_data = hooks()->apply_filters('mailbox_table_columns', $table_data);
                                         
+                                        $mb_order_id = 'mailbox-' . $group;
                                         render_datatable($table_data, 'mailbox', [], [
-                                            'data-last-order-identifier' => 'mailbox',
-                                            'data-default-order'         => get_table_last_order('mailbox'),
+                                            'data-last-order-identifier' => $mb_order_id,
+                                            'data-default-order'         => get_table_last_order($mb_order_id),
                                         ]);
                                         ?>
                                     </div>

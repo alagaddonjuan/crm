@@ -205,9 +205,16 @@ class Mailbox_model extends App_Model
             $this->db->update(db_prefix() . 'mail_outbox', $safe_outbox);
             $outbox_id = $ob_id;
         } else {
+            $outbox['draft'] = 0;
             $safe_outbox = !empty($outbox_fields) ? array_intersect_key($outbox, array_flip($outbox_fields)) : $outbox;
-            $this->db->insert(db_prefix() . 'mail_outbox', $safe_outbox);
-            $outbox_id = $this->db->insert_id();
+            $inserted = $this->db->insert(db_prefix() . 'mail_outbox', $safe_outbox);
+            $outbox_id = $inserted ? (int)$this->db->insert_id() : 0;
+        }
+
+        if ((int)$outbox_id <= 0) {
+            $dbErr = method_exists($this->db, 'error') ? $this->db->error() : [];
+            log_activity('Mailbox outbox insert failed: ' . (!empty($dbErr['message']) ? $dbErr['message'] : 'unknown database error'), null);
+            return false;
         }
         $inbox                       = [];
         $inbox['from_staff_id']      = $staff_id;

@@ -645,7 +645,7 @@ function mailbox_load_js()
                                     fullTableUrl += "?" + urlParams.toString();
                                 }
                                 // Initialize DataTable with pagination enabled
-                                initDataTable(fullTable, fullTableUrl, "undefined", webmailTableNotSortable, "undefined", [6, "desc"]);
+                                initDataTable(fullTable, fullTableUrl, "undefined", webmailTableNotSortable, "undefined", ['.(in_array($group, ['sent', 'draft', 'scheduled'], true) ? 7 : 6).', "desc"]);
 
                                 // Ensure pagination is enabled immediately after initialization
                                 setTimeout(function() {
@@ -975,7 +975,7 @@ function mailbox_load_js()
                                 var tableElement = jQuery(".table-mailbox");
 
                                 // First, try to initialize with initDataTable
-                                initDataTable(tableElement, tableUrl, "undefined", webmailTableNotSortable, "undefined", [6, "desc"]);
+                                initDataTable(tableElement, tableUrl, "undefined", webmailTableNotSortable, "undefined", ['.(in_array($group, ['sent', 'draft', 'scheduled'], true) ? 7 : 6).', "desc"]);
 
                                 // Then immediately check and fix pagination
                                 setTimeout(function() {
