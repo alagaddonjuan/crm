@@ -2382,7 +2382,7 @@ body.mailbox-density-compact .eamil-body p {
     font-size: 11px !important;
 }
 
-/* Prevent horizontal scrollbars in Preview Pane and Single Email View */
+/* Prevent parent layout distortion in Preview Pane and Single Email View */
 #preview_content,
 #preview_content .email-preview,
 .email-preview,
@@ -2396,13 +2396,13 @@ body.mailbox-density-compact .eamil-body p {
 .email-media .media-body {
     max-width: 100% !important;
     width: 100% !important;
-    overflow-x: hidden !important;
+    overflow-x: auto !important;
     box-sizing: border-box !important;
     word-wrap: break-word !important;
     overflow-wrap: break-word !important;
 }
 
-/* Ensure images and other content in email body don't cause overflow */
+/* Ensure images and other content in inline email blocks don't clip */
 .email-preview .email-body img,
 .email-preview .email-body table,
 .email-preview .email-body iframe,
@@ -2413,31 +2413,6 @@ body.mailbox-density-compact .eamil-body p {
 .eamil-body table,
 .eamil-body iframe {
     max-width: 100% !important;
-    height: auto !important;
-}
-
-/* Ensure tables in email body wrap properly */
-.email-preview .email-body table,
-.email-body table,
-.eamil-body table {
-    table-layout: auto !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-    display: block !important;
-}
-
-.email-preview .email-body table thead,
-.email-preview .email-body table tbody,
-.email-preview .email-body table tr,
-.email-body table thead,
-.email-body table tbody,
-.email-body table tr,
-.eamil-body table thead,
-.eamil-body table tbody,
-.eamil-body table tr {
-    display: table !important;
-    width: 100% !important;
-    table-layout: fixed !important;
 }
 
 /* Hide sorting icon in preview pane table headers */
@@ -3665,6 +3640,71 @@ body.mailbox-emails .dataTables_wrapper .pagination > li > a {
     font-weight: 500 !important;
     border-radius: 5px !important;
     padding: 6px 12px !important;
+}
+
+/* ====================================================
+   MAILBOX PAGE FULL-WIDTH & ISOLATED EMAIL FRAME GUARD
+   ==================================================== */
+#wrapper.mailbox-module-page > .content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 50px 25px 25px !important;
+    box-sizing: border-box !important;
+}
+
+.mailbox-module-page .panel_s .btn-danger.display-block {
+    white-space: normal !important;
+    text-align: center !important;
+    padding: 9px 12px !important;
+    line-height: 1.35 !important;
+}
+
+@media (min-width: 992px) {
+    #wrapper.mailbox-module-page > .content > .row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-start !important;
+    }
+
+    #wrapper.mailbox-module-page > .content > .row::before,
+    #wrapper.mailbox-module-page > .content > .row::after {
+        display: none !important;
+    }
+
+    #wrapper.mailbox-module-page > .content > .row > .col-md-2 {
+        flex: 0 0 210px !important;
+        width: 210px !important;
+        min-width: 200px !important;
+        max-width: 220px !important;
+        float: none !important;
+    }
+
+    #wrapper.mailbox-module-page > .content > .row > .col-md-10 {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        float: none !important;
+    }
+}
+
+.mailbox-detail-view,
+.mailbox-sender-card,
+.mailbox-body-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.mailbox-email-frame {
+    display: block !important;
+    width: 100% !important;
+    min-height: 160px;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
 }
 
 

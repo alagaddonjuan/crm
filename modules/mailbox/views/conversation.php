@@ -68,7 +68,7 @@
         <div class="">
           <div class="email-media"></div>
             <div class="email-body mleft20 mright20 mtop20 mbot20">
-            <p id="message_body"></p>
+            <div id="message_body"><iframe id="conversation_email_frame" class="mailbox-email-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
             <hr>
             <div class="email-attch">
               <p>
@@ -114,7 +114,12 @@
   }
 
   function send_mail_modal(data,module_dir_url) {
-    $("#message_body").html(data.body);
+    var convFrame = document.getElementById('conversation_email_frame');
+    if (convFrame && typeof window.mailboxRenderIsolatedFrame === 'function') {
+      window.mailboxRenderIsolatedFrame(convFrame, data.body || '');
+    } else {
+      $("#message_body").html(data.body || '');
+    }
     $('#send_mail_modal').modal('show');
     $(".media.mt-0").eq(0).append(data.profile);
 

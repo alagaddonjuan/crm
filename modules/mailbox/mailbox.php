@@ -745,6 +745,9 @@ function mailbox_load_js()
                             if (response && response.trim().length > 0) {
                                 jQuery("#preview_content").html(response);
                                 jQuery("#preview_content").data("email-id", email_id);
+                                if (typeof window.mailboxResizeAllEmailFrames === "function") {
+                                    window.mailboxResizeAllEmailFrames("#preview_content");
+                                }
 
                                 // REMOVED: Old auto-mark code - now handled by the main preview code below
 

@@ -1241,3 +1241,140 @@ function showCopyFeedback() {
     }, 2500);
 }
 window.showCopyFeedback = showCopyFeedback;
+
+/**
+ * Auto-resize an isolated email body iframe to fit its rendered height without cutting off content.
+ */
+function mailboxResizeEmailFrame(iframe) {
+    if (!iframe) {
+        return;
+    }
+    try {
+        var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (!doc) {
+            return;
+        }
+        var html = doc.documentElement;
+        var body = doc.body;
+        var updateHeight = function() {
+            if (!iframe.isConnected) {
+                return;
+            }
+            var rawHeight = Math.max(
+                html ? html.scrollHeight : 0,
+                body ? body.scrollHeight : 0,
+                140
+            );
+            var hasHorizontalOverflow = !!(html && iframe.clientWidth > 0 && html.scrollWidth > (iframe.clientWidth + 2));
+            iframe.style.height = (rawHeight + (hasHorizontalOverflow ? 20 : 8)) + 'px';
+        };
+
+        updateHeight();
+
+        if (!iframe._mbListenersBound) {
+            iframe._mbListenersBound = true;
+            if (typeof ResizeObserver === 'function' && (body || html)) {
+                var obs = new ResizeObserver(function() {
+                    updateHeight();
+                });
+                if (body) { obs.observe(body); }
+                if (html && html !== body) { obs.observe(html); }
+                iframe._mbResizeObs = obs;
+            }
+            if (doc.querySelectorAll) {
+                var imgs = doc.querySelectorAll('img');
+                for (var i = 0; i < imgs.length; i++) {
+                    if (!imgs[i].complete) {
+                        imgs[i].addEventListener('load', updateHeight, { once: true });
+                        imgs[i].addEventListener('error', updateHeight, { once: true });
+                    }
+                }
+            }
+            setTimeout(updateHeight, 120);
+            setTimeout(updateHeight, 450);
+        }
+    } catch (e) {
+        // Ignore cross-origin or detached frame errors
+    }
+}
+window.mailboxResizeEmailFrame = mailboxResizeEmailFrame;
+
+function mailboxResizeAllEmailFrames(root) {
+    var scope = root ? document.querySelector(root) : document;
+    if (!scope || !scope.querySelectorAll) {
+        return;
+    }
+    var frames = scope.querySelectorAll('iframe.mailbox-email-frame');
+    for (var i = 0; i < frames.length; i++) {
+        mailboxResizeEmailFrame(frames[i]);
+    }
+}
+window.mailboxResizeAllEmailFrames = mailboxResizeAllEmailFrames;
+
+/**
+ * Wrap raw email HTML for isolated iframe srcdoc rendering in JS modals.
+ */
+function mailboxBuildIsolatedEmailDoc(rawHtml) {
+    var clean = String(rawHtml || '');
+    clean = clean.replace(/<(script|iframe|object|embed|applet)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    clean = clean.replace(/<(script|iframe|object|embed|applet)\b[^>]*\/?>/gi, '');
+    clean = clean.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>/gi, '');
+    clean = clean.replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    clean = clean.replace(/javascript\s*:/gi, '');
+
+    var styleMatches = clean.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || [];
+    var extractedStyles = styleMatches.join('\n');
+    clean = clean.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+
+    var bodyMatch = clean.match(/<body\b[^>]*>([\s\S]*)<\/body>/i);
+    if (bodyMatch) {
+        clean = bodyMatch[1];
+    }
+    clean = clean.replace(/<!DOCTYPE[^>]*>/gi, '');
+    clean = clean.replace(/<\/?(?:html|head|body)\b[^>]*>/gi, '');
+    clean = clean.replace(/<(title|base|link|meta)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
+
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><base target="_blank">'
+        + '<style>html, body { margin: 0; padding: 0; background: transparent; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; } img, video, svg { max-width: 100%; height: auto; } table { max-width: 100%; } pre, code { white-space: pre-wrap; word-break: break-word; max-width: 100%; } a { color: #2563eb; }</style>'
+        + extractedStyles
+        + '<style>html { height: auto !important; min-height: 0 !important; overflow-x: auto !important; overflow-y: hidden !important; } body { height: auto !important; min-height: 0 !important; width: 100% !important; box-sizing: border-box !important; overflow-x: auto !important; overflow-y: hidden !important; }</style>'
+        + '</head><body>' + clean + '</body></html>';
+}
+window.mailboxBuildIsolatedEmailDoc = mailboxBuildIsolatedEmailDoc;
+
+function mailboxRenderIsolatedFrame(iframe, rawHtml) {
+    if (!iframe) {
+        return;
+    }
+    iframe._mbListenersBound = false;
+    iframe.onload = function() {
+        mailboxResizeEmailFrame(iframe);
+    };
+    iframe.srcdoc = mailboxBuildIsolatedEmailDoc(rawHtml);
+}
+window.mailboxRenderIsolatedFrame = mailboxRenderIsolatedFrame;
+
+(function() {
+    var bindFrameResizeHooks = function() {
+        mailboxResizeAllEmailFrames();
+        window.addEventListener('resize', function() {
+            mailboxResizeAllEmailFrames();
+        });
+        if (typeof jQuery !== 'undefined') {
+            jQuery(document).on('shown.bs.modal', function(e) {
+                if (e && e.target) {
+                    var frames = e.target.querySelectorAll('iframe.mailbox-email-frame');
+                    for (var i = 0; i < frames.length; i++) {
+                        mailboxResizeEmailFrame(frames[i]);
+                    }
+                }
+            });
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindFrameResizeHooks);
+    } else {
+        bindFrameResizeHooks();
+    }
+})();

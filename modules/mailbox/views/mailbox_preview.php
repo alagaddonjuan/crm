@@ -84,24 +84,7 @@
     <hr>
     <div id="ai-preview-summary-container" style="display:none; margin-bottom: 15px;"></div>
     <div class="email-body">
-        <?php 
-        // Check if HTML is enabled for current staff (per-staff preference)
-        $CI = &get_instance();
-        $staff_id = get_staff_user_id();
-        $CI->db->select('enable_html');
-        $CI->db->from(db_prefix() . 'staff');
-        $CI->db->where('staffid', $staff_id);
-        $staff_html_setting = $CI->db->get()->row();
-        $html_enabled = isset($staff_html_setting->enable_html) && ($staff_html_setting->enable_html == 1);
-        
-        if ($html_enabled) {
-            // HTML enabled - output as-is (already sanitized)
-            echo $mailbox->body;
-        } else {
-            // HTML disabled - output in paragraph
-            echo '<p>' . $mailbox->body . '</p>';
-        }
-        ?>
+        <?php echo render_mailbox_isolated_body($mailbox->body, get_staff_user_id()); ?>
     </div>
     <?php if (!empty($attachments) && is_array($attachments) && count($attachments) > 0) { ?>
     <hr>

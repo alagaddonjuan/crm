@@ -410,7 +410,7 @@ class Mailbox extends AdminController
         $data['contacts']       = $this->mailbox_model->select_contact();
         $data['staffs']         = $this->mailbox_model->select_staff();
         $data['mailbox_id']     = $id;
-        $data['bodyclass']      = 'dynamic-create-groups';
+        $data['bodyclass']      = 'mailbox mailbox-emails mailbox-detail dynamic-create-groups';
 
         $this->mailbox_model->check_mailbox($id, 'inbox');
 
@@ -438,7 +438,7 @@ class Mailbox extends AdminController
         $data['contacts']       = $this->mailbox_model->select_contact();
         $data['staffs']         = $this->mailbox_model->select_staff();
         $data['mailbox_id']     = $id;
-        $data['bodyclass']      = 'dynamic-create-groups';
+        $data['bodyclass']      = 'mailbox mailbox-emails mailbox-detail dynamic-create-groups';
 
         $this->mailbox_model->check_mailbox($id, 'outbox');
 

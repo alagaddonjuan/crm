@@ -1065,3 +1065,158 @@ function clean_mailbox_body_snippet($body, $max_length = 80)
 
     return $text;
 }
+
+/**
+ * Check whether HTML email rendering is enabled for the given staff user.
+ *
+ * @param int|null $staff_id
+ * @return bool
+ */
+function mailbox_is_staff_html_enabled($staff_id = null)
+{
+    static $staff_html_cache = [];
+
+    if ($staff_id === null && function_exists('get_staff_user_id')) {
+        $staff_id = (int)get_staff_user_id();
+    } else {
+        $staff_id = (int)$staff_id;
+    }
+
+    if ($staff_id > 0 && array_key_exists($staff_id, $staff_html_cache)) {
+        return $staff_html_cache[$staff_id];
+    }
+
+    $html_enabled = true;
+    $CI = &get_instance();
+    if ($staff_id > 0 && isset($CI->db) && $CI->db->field_exists('enable_html', db_prefix() . 'staff')) {
+        $CI->db->select('enable_html');
+        $CI->db->from(db_prefix() . 'staff');
+        $CI->db->where('staffid', $staff_id);
+        $q = $CI->db->get();
+        $row = ($q && is_object($q)) ? $q->row() : null;
+        if ($row && isset($row->enable_html) && $row->enable_html !== null) {
+            $html_enabled = ((int)$row->enable_html === 1);
+        }
+    }
+
+    if ($staff_id > 0) {
+        $staff_html_cache[$staff_id] = $html_enabled;
+    }
+
+    return $html_enabled;
+}
+
+/**
+ * Sanitize and wrap an email body inside a self-contained HTML5 document for sandboxed iframe srcdoc rendering
+ * so incoming email <style> rules (e.g. .content, .container, body) can never leak onto the CRM admin page.
+ *
+ * @param string $body
+ * @param int|null $staff_id
+ * @return string
+ */
+function mailbox_prepare_isolated_email_html($body, $staff_id = null)
+{
+    $raw = is_string($body) ? trim($body) : '';
+    $html_enabled = mailbox_is_staff_html_enabled($staff_id);
+
+    // Always strip active execution vectors and meta redirects before building srcdoc
+    $clean = preg_replace('/<(script|iframe|object|embed|applet)\b[^>]*>.*?<\/\1>/is', '', $raw);
+    $clean = preg_replace('/<(script|iframe|object|embed|applet)\b[^>]*\/?>/is', '', $clean);
+    $clean = preg_replace('/<meta\b[^>]*http-equiv\s*=\s*["\']?refresh["\']?[^>]*>/is', '', $clean);
+    $clean = preg_replace('/\son\w+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean);
+    $clean = preg_replace('/javascript\s*:/i', '', $clean);
+
+    $extracted_styles = '';
+    $body_style_attr  = '';
+
+    if ($html_enabled) {
+        if (preg_match_all('/<style\b[^>]*>.*?<\/style>/is', $clean, $style_matches)) {
+            $extracted_styles = implode("\n", $style_matches[0]);
+            $clean = preg_replace('/<style\b[^>]*>.*?<\/style>/is', '', $clean);
+        }
+
+        if (preg_match('/<body\b([^>]*)>(.*)<\/body>/is', $clean, $body_match)) {
+            $attrs = $body_match[1];
+            $clean = $body_match[2];
+            $inline_parts = [];
+            if (preg_match('/style\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $sm)) {
+                $inline_parts[] = rtrim(trim($sm[1] !== '' ? $sm[1] : $sm[2]), ';');
+            }
+            if (preg_match('/bgcolor\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $bm)) {
+                $bg = $bm[1] !== '' ? $bm[1] : ($bm[2] !== '' ? $bm[2] : ($bm[3] ?? ''));
+                if ($bg !== '') {
+                    $inline_parts[] = 'background-color: ' . htmlspecialchars($bg, ENT_QUOTES, 'UTF-8');
+                }
+            }
+            if (!empty($inline_parts)) {
+                $body_style_attr = ' style="' . htmlspecialchars(implode('; ', array_filter($inline_parts)), ENT_QUOTES, 'UTF-8') . '"';
+            }
+        }
+
+        // Remove outer document wrappers after extracting styles and body content
+        $clean = preg_replace('/<!DOCTYPE[^>]*>/i', '', $clean);
+        $clean = preg_replace('/<\/?(?:html|head|body)\b[^>]*>/i', '', $clean);
+        $clean = preg_replace('/<(title|base|link|meta)\b[^>]*>(?:.*?<\/\1>)?/is', '', $clean);
+
+        if ($clean !== '' && !preg_match('/<(?:p|div|br|table|ul|ol|blockquote|pre|h[1-6])\b/i', $clean)) {
+            $clean = nl2br($clean);
+        }
+    } else {
+        $clean = str_replace('&nbsp;', ' ', $clean);
+        $clean = preg_replace('/<(style|head|title|base|link|meta)\b[^>]*>.*?<\/\1>/is', '', $clean);
+        $clean = preg_replace('/<!DOCTYPE[^>]*>/i', '', $clean);
+        $allowed_tags = '<br><a><p><b><i><u><strong><em><ul><ol><li><blockquote><span><div><hr>';
+        $clean = strip_tags($clean, $allowed_tags);
+        $clean = preg_replace('/\s*style\s*=\s*(?:"[^"]*"|\'[^\']*\')/i', '', $clean);
+        $clean = preg_replace("/[\r\n]+/", "\n", $clean);
+        $clean = preg_replace('/\n(\s*\n)+/', '<br />', $clean);
+        $clean = preg_replace('/\n/', '<br>', $clean);
+    }
+
+    $base_styles = '<style>'
+        . 'html, body { margin: 0; padding: 0; background: transparent; color: #1e293b; '
+        . 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; '
+        . 'font-size: 14px; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; } '
+        . 'img, video, svg { max-width: 100%; height: auto; } '
+        . 'table { max-width: 100%; } '
+        . 'pre, code { white-space: pre-wrap; word-break: break-word; max-width: 100%; } '
+        . 'a { color: #2563eb; }'
+        . '</style>';
+
+    // Applied last inside the isolated frame so email CSS cannot clip vertical height or create double scrollbars
+    $frame_guard_styles = '<style>'
+        . 'html { height: auto !important; min-height: 0 !important; overflow-x: auto !important; overflow-y: hidden !important; } '
+        . 'body { height: auto !important; min-height: 0 !important; width: 100% !important; box-sizing: border-box !important; overflow-x: auto !important; overflow-y: hidden !important; }'
+        . '</style>';
+
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><base target="_blank">'
+        . $base_styles
+        . $extracted_styles
+        . $frame_guard_styles
+        . '</head><body' . $body_style_attr . '>'
+        . $clean
+        . '</body></html>';
+}
+
+/**
+ * Render an email body inside a sandboxed, auto-resizing iframe so its CSS stays isolated from the CRM UI.
+ *
+ * @param string $body
+ * @param int|null $staff_id
+ * @param array $attrs
+ * @return string
+ */
+function render_mailbox_isolated_body($body, $staff_id = null, $attrs = [])
+{
+    $doc   = mailbox_prepare_isolated_email_html($body, $staff_id);
+    $class = trim('mailbox-email-frame ' . (string)($attrs['class'] ?? ''));
+    $id    = !empty($attrs['id']) ? ' id="' . htmlspecialchars((string)$attrs['id'], ENT_QUOTES, 'UTF-8') . '"' : '';
+
+    return '<iframe' . $id
+        . ' class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '"'
+        . ' sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"'
+        . ' referrerpolicy="no-referrer"'
+        . ' onload="if (typeof window.mailboxResizeEmailFrame === \'function\') { window.mailboxResizeEmailFrame(this); }"'
+        . ' srcdoc="' . htmlspecialchars($doc, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"'
+        . '></iframe>';
+}
