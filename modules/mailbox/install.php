@@ -294,6 +294,10 @@ try {
   // Index might already exist, continue
 }
 
+if (!$CI->db->field_exists('content_id', db_prefix() . 'mail_attachment')) {
+  $CI->db->query('ALTER TABLE `' . db_prefix() . 'mail_attachment` ADD COLUMN `content_id` VARCHAR(255) NULL DEFAULT NULL');
+}
+
 // Add OAuth settings (for new installations)
 add_option('mailbox_gmail_client_id', '');
 add_option('mailbox_gmail_client_secret', '');

@@ -857,61 +857,68 @@ class ImapService
             $formatted['body'] = $bodyData['body'];
             $formatted['html'] = $bodyData['html'];
 
-            // Get attachments safely (metadata only - content fetched separately)
-            $formatted['attachments'] = [];
-            try {
-                // Ensure message body is parsed to get attachment metadata
-                if (!$message->getBodies()) {
-                    $message->parseBody();
-                }
-                
-                $attachments = $message->getAttachments();
-                if ($attachments && method_exists($attachments, 'count') && $attachments->count() > 0) {
-                    $attachmentIndex = 0;
-                    foreach ($attachments as $attachment) {
-                        $name = '';
-                        // Try multiple methods to get name
-                        try {
-                            if (method_exists($attachment, 'getName')) {
-                                $name = $attachment->getName();
-                            }
-                            if (empty($name) && property_exists($attachment, 'name')) {
-                                $name = $attachment->name;
-                            }
-                            if (empty($name) && isset($attachment->name)) {
-                                $name = $attachment->name;
-                            }
-                        } catch (Exception $e) {
-                            // Ignore errors
-                        }
-                        
-                        // Fallback if still empty
-                        if (empty($name)) {
-                            $name = 'attachment_' . ($attachmentIndex + 1);
-                        }
-                        
-                        $size = 0;
-                        try {
-                            if (method_exists($attachment, 'getSize')) {
-                                $size = $attachment->getSize();
-                            } elseif (isset($attachment->size)) {
-                                $size = $attachment->size;
-                            }
-                        } catch (Exception $e) {
-                            // Ignore size errors
-                        }
-                        
-                        $formatted['attachments'][] = [
-                            'name' => $name,
-                            'size' => $size,
-                            'filename' => $name,
-                        ];
-                        
-                        $attachmentIndex++;
+            // Preserve full attachment metadata (including content_id & data) extracted by getBody()
+            if (!empty($bodyData['attachments'])) {
+                $formatted['attachments'] = $bodyData['attachments'];
+            } else {
+                $formatted['attachments'] = [];
+                try {
+                    if (!$message->getBodies()) {
+                        $message->parseBody();
                     }
+
+                    $attachments = $message->getAttachments();
+                    if ($attachments && method_exists($attachments, 'count') && $attachments->count() > 0) {
+                        $attachmentIndex = 0;
+                        foreach ($attachments as $attachment) {
+                            $name = '';
+                            try {
+                                if (method_exists($attachment, 'getName')) {
+                                    $name = $attachment->getName();
+                                }
+                                if (empty($name) && property_exists($attachment, 'name')) {
+                                    $name = $attachment->name;
+                                }
+                                if (empty($name) && isset($attachment->name)) {
+                                    $name = $attachment->name;
+                                }
+                            } catch (Exception $e) {}
+
+                            if (empty($name) || strtolower(trim((string)$name)) === 'undefined') {
+                                $name = 'attachment_' . ($attachmentIndex + 1);
+                            }
+
+                            $size = 0;
+                            try {
+                                if (method_exists($attachment, 'getSize')) {
+                                    $size = $attachment->getSize();
+                                } elseif (isset($attachment->size)) {
+                                    $size = $attachment->size;
+                                }
+                            } catch (Exception $e) {}
+
+                            $cid = '';
+                            try {
+                                if (method_exists($attachment, 'getId')) {
+                                    $cid = trim((string)$attachment->getId(), "<> \t\r\n");
+                                } elseif (isset($attachment->id)) {
+                                    $cid = trim((string)$attachment->id, "<> \t\r\n");
+                                }
+                            } catch (Exception $e) {}
+
+                            $formatted['attachments'][] = [
+                                'name'       => $name,
+                                'size'       => $size,
+                                'filename'   => $name,
+                                'content_id' => $cid,
+                            ];
+
+                            $attachmentIndex++;
+                        }
+                    }
+                } catch (Exception $e) {
+                    log_activity('Error getting attachments: ' . $e->getMessage());
                 }
-            } catch (Exception $e) {
-                log_activity('Error getting attachments: ' . $e->getMessage());
             }
         } else {
             $formatted['body'] = null;
@@ -1096,10 +1103,33 @@ class ImapService
                         if (method_exists($att, 'getDisposition')) { $disposition = strtolower(trim((string)$att->getDisposition())); }
                         elseif (isset($att->disposition)) { $disposition = strtolower(trim((string)$att->disposition)); }
                     } catch (\Throwable $e) {}
+                    $contentType = '';
+                    try {
+                        if (method_exists($att, 'getContentType')) { $contentType = strtolower(trim((string)$att->getContentType())); }
+                        elseif (isset($att->content_type)) { $contentType = strtolower(trim((string)$att->content_type)); }
+                    } catch (\Throwable $e) {}
+
+                    $extMap = [
+                        'image/png'     => 'png',
+                        'image/jpeg'    => 'jpg',
+                        'image/jpg'     => 'jpg',
+                        'image/gif'     => 'gif',
+                        'image/webp'    => 'webp',
+                        'image/svg+xml' => 'svg',
+                        'image/bmp'     => 'bmp',
+                    ];
+                    $cleanName = trim((string)$name);
+                    if ($cleanName === '' || strtolower($cleanName) === 'undefined') {
+                        $cidStem = $contentId !== '' ? preg_replace('/[^a-zA-Z0-9._-]/', '_', explode('@', $contentId)[0]) : '';
+                        $cleanName = ($cidStem !== '' ? $cidStem : ('inline_' . ($idx + 1)));
+                    }
+                    if (pathinfo($cleanName, PATHINFO_EXTENSION) === '' && isset($extMap[$contentType])) {
+                        $cleanName .= '.' . $extMap[$contentType];
+                    }
 
                     $attachments[] = [
-                        'name'        => $name,
-                        'filename'    => $name,
+                        'name'        => $cleanName,
+                        'filename'    => $cleanName,
                         'content_id'  => $contentId,
                         'disposition' => $disposition,
                         'size'        => method_exists($att, 'getSize') ? $att->getSize() : ($att->size ?? 0),

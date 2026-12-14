@@ -398,8 +398,8 @@ function prepare_imap_email_body_html($body, $staff_id = null)
         // Note: PHP preg_replace doesn't support 'g' flag, it replaces all by default
         $body = preg_replace('/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/is', '', $body);
         $body = preg_replace('/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/is', '', $body);
-        $body = preg_replace('/on\w+\s*=\s*["\'][^"\']*["\']/i', '', $body);
-        $body = preg_replace('/on\w+\s*=\s*[^\s>]*/i', '', $body);
+        $body = preg_replace('/\son\w+\s*=\s*["\'][^"\']*["\']/i', '', $body);
+        $body = preg_replace('/\son\w+\s*=\s*[^\s>]*/i', '', $body);
         $body = preg_replace('/javascript:/i', '', $body);
         
         // Allow CSS in <style> tags but sanitize
@@ -1150,7 +1150,11 @@ function mailbox_normalize_outgoing_html($body)
     // Rich HTML from TinyMCE / signature builder: clean up newlines inside table tags instead of inserting <br>
     $clean = preg_replace('/(<(?:table|thead|tbody|tfoot|tr|td|th)\b[^>]*>)\s+/i', '$1', $raw);
     $clean = preg_replace('/\s+(<\/(?:table|thead|tbody|tfoot|tr|td|th)>)/i', '$1', $clean);
-    return mailbox_strip_legacy_foster_breaks($clean);
+    $clean = mailbox_strip_legacy_foster_breaks($clean);
+    if (function_exists('mailbox_heal_corporate_signature_images')) {
+        $clean = mailbox_heal_corporate_signature_images($clean, false);
+    }
+    return $clean;
 }
 
 /**
@@ -1354,6 +1358,129 @@ function mailbox_resolve_cid_urls_in_html($html, $mail_id, $type = 'inbox', arra
 }
 
 /**
+ * Heal Google Image Proxy URLs, stale HTTP/localhost module paths, and unattached
+ * corporate signature image references in email HTML.
+ *
+ * @param string $html
+ * @param bool $heal_external_broken
+ * @return string
+ */
+function mailbox_heal_corporate_signature_images($html, $heal_external_broken = true)
+{
+    if (!is_string($html) || $html === '' || stripos($html, '<img') === false) {
+        return (string)$html;
+    }
+
+    $local_url  = function_exists('base_url') ? rtrim((string)base_url(), '/') : '';
+    $local_host = $local_url !== '' ? strtolower((string)parse_url($local_url, PHP_URL_HOST)) : '';
+    $local_host = preg_replace('/^www\./', '', $local_host);
+    $use_https  = (stripos($local_url, 'https://') === 0) || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+    $base_domain = '';
+    if ($local_host !== '' && preg_match('/([a-z0-9-]+\.[a-z]{2,})$/i', $local_host, $dm)) {
+        $base_domain = strtolower($dm[1]);
+    }
+
+    $default_logo = function_exists('get_option') ? trim((string)get_option('mailbox_q4i_company_logo')) : '';
+    if ($default_logo === '') {
+        $default_logo = function_exists('module_dir_url')
+            ? module_dir_url('si_custom_theme', 'assets/images/q4i_logo_color.png')
+            : ($local_url !== '' ? $local_url . '/modules/si_custom_theme/assets/images/q4i_logo_color.png' : 'https://crm.q4iltd.com/modules/si_custom_theme/assets/images/q4i_logo_color.png');
+    }
+    $default_banner = function_exists('get_option') ? trim((string)get_option('mailbox_q4i_banner_gif')) : '';
+    if ($default_banner === '') {
+        $default_banner = function_exists('module_dir_url')
+            ? module_dir_url(MAILBOX_MODULE, 'assets/images/q4i_services_banner.gif')
+            : ($local_url !== '' ? $local_url . '/modules/mailbox/assets/images/q4i_services_banner.gif' : 'https://crm.q4iltd.com/modules/mailbox/assets/images/q4i_services_banner.gif');
+    }
+    if ($use_https) {
+        if (stripos($default_logo, 'http://') === 0 && stripos($default_logo, 'localhost') === false) {
+            $default_logo = 'https://' . substr($default_logo, 7);
+        }
+        if (stripos($default_banner, 'http://') === 0 && stripos($default_banner, 'localhost') === false) {
+            $default_banner = 'https://' . substr($default_banner, 7);
+        }
+    }
+
+    $company_name = function_exists('get_option') ? trim((string)get_option('mailbox_q4i_company_name')) : '';
+    if ($company_name === '') {
+        $company_name = 'Q4I LTD';
+    }
+
+    return preg_replace_callback('/<img\b([^>]*)>/is', function ($m) use ($local_url, $local_host, $base_domain, $use_https, $default_logo, $default_banner, $company_name, $heal_external_broken) {
+        $attrs = $m[1];
+        if (!preg_match('/\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $sm)) {
+            return $m[0];
+        }
+        $raw_src = trim($sm[1] !== '' ? $sm[1] : ($sm[2] !== '' ? $sm[2] : ($sm[3] ?? '')));
+        $src     = html_entity_decode($raw_src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $updated = $src;
+
+        // 1. Unwrap Google Image Proxy URLs pointing back to CRM/corporate assets (#https://...)
+        if (preg_match('~^https?://ci\d*\.googleusercontent\.com/[^#]+#(https?://.+)$~i', $updated, $gm)) {
+            $inner = trim($gm[1]);
+            $inner_host = strtolower((string)parse_url($inner, PHP_URL_HOST));
+            $inner_host = preg_replace('/^www\./', '', $inner_host);
+            $is_own = ($local_host !== '' && $inner_host === $local_host)
+                || ($base_domain !== '' && ($inner_host === $base_domain || substr($inner_host, -strlen('.' . $base_domain)) === '.' . $base_domain))
+                || stripos($inner, '/modules/mailbox/assets/images/') !== false
+                || stripos($inner, '/modules/si_custom_theme/assets/images/') !== false;
+            if ($is_own) {
+                $updated = $inner;
+            }
+        }
+
+        // 2. Repair localhost, relative, or http:// references to CRM module image assets
+        if (preg_match('~^(?:https?://(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/[^/]*)?|/)?/?modules/(mailbox|si_custom_theme)/assets/images/([^\s"\'<>?#]+)~i', $updated, $mm)) {
+            $mod  = strtolower($mm[1]);
+            $file = $mm[2];
+            $updated = function_exists('module_dir_url')
+                ? module_dir_url($mod, 'assets/images/' . $file)
+                : ($local_url !== '' ? $local_url . '/modules/' . $mod . '/assets/images/' . $file : $updated);
+        } elseif ($use_https && stripos($updated, 'http://') === 0) {
+            $h = strtolower((string)parse_url($updated, PHP_URL_HOST));
+            $h = preg_replace('/^www\./', '', $h);
+            if (($local_host !== '' && $h === $local_host) || ($base_domain !== '' && ($h === $base_domain || substr($h, -strlen('.' . $base_domain)) === '.' . $base_domain))) {
+                $updated = 'https://' . substr($updated, 7);
+            }
+        }
+
+        // 3. Heal unresolved cid: or authenticated webmail image links inside Q4I corporate signatures
+        if ($heal_external_broken) {
+            $is_broken_ref = ($updated === ''
+                || stripos($updated, 'cid:') === 0
+                || preg_match('#^https?://mail\.google\.com/mail/#i', $updated)
+                || preg_match('#^https?://outlook\.(?:live|office|office365)\.com/#i', $updated));
+            if ($is_broken_ref) {
+                $alt = '';
+                if (preg_match('/\balt\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $attrs, $am)) {
+                    $alt = trim(html_entity_decode($am[1] !== '' ? $am[1] : ($am[2] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                }
+                if ($alt !== '') {
+                    if (stripos($alt, 'Our Products & Services') !== false || stripos($alt, 'q4i_services_banner') !== false) {
+                        $updated = $default_banner;
+                    } elseif (strcasecmp($alt, $company_name) === 0 || strcasecmp($alt, 'Q4I LTD') === 0 || strcasecmp($alt, 'Q4 International') === 0) {
+                        $updated = $default_logo;
+                    }
+                }
+            }
+        }
+
+        if ($updated === $src || $updated === '') {
+            return $m[0];
+        }
+
+        $new_attrs = preg_replace(
+            '/\bsrc\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+            'src="' . htmlspecialchars($updated, ENT_QUOTES, 'UTF-8') . '"',
+            $attrs,
+            1
+        );
+        return '<img' . $new_attrs . '>';
+    }, $html);
+}
+
+/**
  * Determine whether an image URL is external (non-CRM origin) and gate it when images are not trusted yet.
  *
  * @param string $html
@@ -1376,15 +1503,35 @@ function mailbox_apply_external_image_trust($html, $trust_external = true, &$blo
     }
     $local_host = preg_replace('/^www\./', '', $local_host);
 
+    $base_domain = '';
+    if ($local_host !== '' && preg_match('/([a-z0-9-]+\.[a-z]{2,})$/i', $local_host, $dm)) {
+        $base_domain = strtolower($dm[1]);
+    }
+
+    $trusted_hosts = array_filter([$local_host, $base_domain]);
+    if (function_exists('get_option')) {
+        foreach (['mailbox_q4i_company_logo', 'mailbox_q4i_banner_gif'] as $opt) {
+            $opt_url = trim((string)get_option($opt));
+            if ($opt_url !== '') {
+                $oh = strtolower((string)parse_url($opt_url, PHP_URL_HOST));
+                $oh = preg_replace('/^www\./', '', $oh);
+                if ($oh !== '') {
+                    $trusted_hosts[] = $oh;
+                }
+            }
+        }
+    }
+    $trusted_hosts = array_values(array_unique($trusted_hosts));
+
     $placeholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-    return preg_replace_callback('/<img\b([^>]*)>/is', function ($m) use ($local_host, $placeholder, &$blocked_count) {
+    return preg_replace_callback('/<img\b([^>]*)>/is', function ($m) use ($trusted_hosts, $base_domain, $placeholder, &$blocked_count) {
         $attrs = $m[1];
         if (!preg_match('/\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $sm)) {
             return $m[0];
         }
         $src = trim($sm[1] !== '' ? $sm[1] : ($sm[2] !== '' ? $sm[2] : ($sm[3] ?? '')));
-        if ($src === '' || stripos($src, 'data:') === 0 || stripos($src, 'cid:') === 0 || strpos($src, '/') === 0 && strpos($src, '//') !== 0) {
+        if ($src === '' || stripos($src, 'data:') === 0 || stripos($src, 'cid:') === 0 || (strpos($src, '/') === 0 && strpos($src, '//') !== 0)) {
             return $m[0];
         }
 
@@ -1393,7 +1540,9 @@ function mailbox_apply_external_image_trust($html, $trust_external = true, &$blo
             $url_for_parse = (strpos($src, '//') === 0) ? ('https:' . $src) : $src;
             $img_host = strtolower((string)parse_url($url_for_parse, PHP_URL_HOST));
             $img_host = preg_replace('/^www\./', '', $img_host);
-            if ($img_host !== '' && $img_host !== $local_host) {
+            $matches_trusted = in_array($img_host, $trusted_hosts, true)
+                || ($base_domain !== '' && substr($img_host, -strlen('.' . $base_domain)) === '.' . $base_domain);
+            if ($img_host !== '' && !$matches_trusted) {
                 $is_external = true;
             }
         }
@@ -1480,6 +1629,7 @@ function mailbox_prepare_isolated_email_html($body, $staff_id = null, $context =
         }
 
         $clean = mailbox_strip_legacy_foster_breaks($clean);
+        $clean = mailbox_heal_corporate_signature_images($clean, true);
 
         if ($clean !== '' && !preg_match('/<(?:p|div|br|table|ul|ol|blockquote|pre|h[1-6])\b/i', $clean)) {
             $clean = nl2br($clean);
@@ -1789,6 +1939,7 @@ function mailbox_build_clean_quote_html($mail, $action_type = 'inbox', $method =
         $raw_body = $cid_res['html'];
     }
     $raw_body = mailbox_strip_legacy_foster_breaks($raw_body);
+    $raw_body = mailbox_heal_corporate_signature_images($raw_body, true);
 
     $date_raw = ($action_type === 'outbox') ? ($mail->date_sent ?? '') : ($mail->date_received ?? '');
     $date_fmt = !empty($date_raw) ? date('D, M j, Y \a\t g:i A', strtotime($date_raw)) : '';

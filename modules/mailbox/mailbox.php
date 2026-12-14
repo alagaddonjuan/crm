@@ -2606,11 +2606,26 @@ function scan_email_server($force = false, $import_all = false, $target_staff_id
 							continue;
 						}
 
+						static $att_has_cid_col = null;
+						if ($att_has_cid_col === null) {
+							if (!$CI->db->field_exists('content_id', db_prefix() . 'mail_attachment')) {
+								$prev_att_dbg = $CI->db->db_debug;
+								$CI->db->db_debug = false;
+								@$CI->db->query('ALTER TABLE `' . db_prefix() . 'mail_attachment` ADD COLUMN `content_id` VARCHAR(255) NULL DEFAULT NULL');
+								$CI->db->db_debug = $prev_att_dbg;
+							}
+							$att_has_cid_col = $CI->db->field_exists('content_id', db_prefix() . 'mail_attachment');
+						}
+
 						$matt               = [];
 						$matt['mail_id']    = $inbox_id;
 						$matt['type']       = 'inbox';
 						$matt['file_name']  = $filename;
 						$matt['file_type']  = get_mime_by_extension($filename);
+						if ($att_has_cid_col) {
+							$cid_clean = trim((string)($attachment['content_id'] ?? ''), "<> \t\r\n");
+							$matt['content_id'] = $cid_clean !== '' ? substr($cid_clean, 0, 255) : null;
+						}
 						$CI->db->insert(db_prefix().'mail_attachment', $matt);
 
 						if ($CI->db->affected_rows() > 0) {

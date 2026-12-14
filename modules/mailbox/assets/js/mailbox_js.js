@@ -1347,60 +1347,60 @@ function mailboxResizeEmailFrame(iframe) {
 
         updateHeight();
 
-        if (!iframe._mbListenersBound) {
-            iframe._mbListenersBound = true;
-            if (typeof ResizeObserver === 'function' && (body || html)) {
-                var obs = new ResizeObserver(function() {
-                    updateHeight();
-                });
-                if (body) { obs.observe(body); }
-                if (html && html !== body) { obs.observe(html); }
-                iframe._mbResizeObs = obs;
-            }
-            if (doc.querySelectorAll) {
-                var imgs = doc.querySelectorAll('img');
-                for (var i = 0; i < imgs.length; i++) {
-                    (function(imgEl) {
-                        var handleBrokenImg = function() {
-                            if (imgEl.getAttribute('data-mb-img-blocked') === '1' || imgEl.getAttribute('data-mb-fallback-done') === '1') {
-                                return;
-                            }
-                            imgEl.setAttribute('data-mb-fallback-done', '1');
-                            var wAttr = parseInt(imgEl.getAttribute('width') || '0', 10);
-                            var hAttr = parseInt(imgEl.getAttribute('height') || '0', 10);
-                            // Silently hide tiny 1x1 tracking pixels; render compact pill for visible broken images
-                            if ((wAttr > 0 && wAttr <= 3) || (hAttr > 0 && hAttr <= 3)) {
-                                imgEl.style.display = 'none';
-                            } else {
-                                var badge = doc.createElement('span');
-                                badge.className = 'mb-broken-img-badge';
-                                var alt = (imgEl.getAttribute('alt') || '').trim();
-                                badge.textContent = alt ? ('Image: ' + alt) : 'Image unavailable';
-                                if (imgEl.parentNode) {
-                                    imgEl.parentNode.replaceChild(badge, imgEl);
-                                }
-                            }
-                            updateHeight();
-                        };
-
-                        if (imgEl.complete) {
-                            if (imgEl.naturalWidth === 0 && imgEl.getAttribute('data-mb-img-blocked') !== '1') {
-                                handleBrokenImg();
-                            }
-                        } else {
-                            imgEl.addEventListener('load', updateHeight, { once: true });
-                            imgEl.addEventListener('error', handleBrokenImg, { once: true });
-                        }
-                    })(imgs[i]);
-                }
-
-                // Auto-collapse quoted thread history inside email reader frames with Gmail-style "..." button
-                if (!iframe.id || iframe.id.indexOf('mb_reply_quote_preview') !== 0) {
-                    mailboxCollapseQuotedInDoc(doc, updateHeight);
-                }
-            }
+        if (!iframe._mbObsBound && typeof ResizeObserver === 'function' && (body || html)) {
+            iframe._mbObsBound = true;
+            var obs = new ResizeObserver(function() {
+                updateHeight();
+            });
+            if (body) { obs.observe(body); }
+            if (html && html !== body) { obs.observe(html); }
+            iframe._mbResizeObs = obs;
             setTimeout(updateHeight, 120);
             setTimeout(updateHeight, 450);
+        }
+
+        if (doc.querySelectorAll) {
+            var imgs = doc.querySelectorAll('img');
+            for (var i = 0; i < imgs.length; i++) {
+                (function(imgEl) {
+                    var handleBrokenImg = function() {
+                        if (imgEl.getAttribute('data-mb-img-blocked') === '1' || imgEl.getAttribute('data-mb-fallback-done') === '1') {
+                            return;
+                        }
+                        imgEl.setAttribute('data-mb-fallback-done', '1');
+                        var wAttr = parseInt(imgEl.getAttribute('width') || '0', 10);
+                        var hAttr = parseInt(imgEl.getAttribute('height') || '0', 10);
+                        // Silently hide tiny 1x1 tracking pixels; render compact pill for visible broken images
+                        if ((wAttr > 0 && wAttr <= 3) || (hAttr > 0 && hAttr <= 3)) {
+                            imgEl.style.display = 'none';
+                        } else {
+                            var badge = doc.createElement('span');
+                            badge.className = 'mb-broken-img-badge';
+                            var alt = (imgEl.getAttribute('alt') || '').trim();
+                            badge.textContent = alt ? ('Image: ' + alt) : 'Image unavailable';
+                            if (imgEl.parentNode) {
+                                imgEl.parentNode.replaceChild(badge, imgEl);
+                            }
+                        }
+                        updateHeight();
+                    };
+
+                    if (imgEl.complete) {
+                        if (imgEl.naturalWidth === 0 && imgEl.getAttribute('data-mb-img-blocked') !== '1') {
+                            handleBrokenImg();
+                        }
+                    } else if (imgEl.getAttribute('data-mb-img-bound') !== '1') {
+                        imgEl.setAttribute('data-mb-img-bound', '1');
+                        imgEl.addEventListener('load', updateHeight, { once: true });
+                        imgEl.addEventListener('error', handleBrokenImg, { once: true });
+                    }
+                })(imgs[i]);
+            }
+
+            // Auto-collapse quoted thread history once document is ready inside email reader frames
+            if (body && doc.readyState === 'complete' && (!iframe.id || iframe.id.indexOf('mb_reply_quote_preview') !== 0)) {
+                mailboxCollapseQuotedInDoc(doc, updateHeight);
+            }
         }
     } catch (e) {
         // Ignore cross-origin or detached frame errors
@@ -1474,6 +1474,7 @@ function mailboxShowImagesInFrame(frameId, btn) {
                     img.setAttribute('src', realSrc);
                 }
                 img.removeAttribute('data-mb-img-blocked');
+                img.removeAttribute('data-mb-img-bound');
                 img.style.display = '';
                 img.addEventListener('load', function() { mailboxResizeEmailFrame(iframe); }, { once: true });
             }
@@ -1732,6 +1733,8 @@ function mailboxBuildIsolatedEmailDoc(rawHtml) {
     clean = clean.replace(/<!DOCTYPE[^>]*>/gi, '');
     clean = clean.replace(/<\/?(?:html|head|body)\b[^>]*>/gi, '');
     clean = clean.replace(/<(title|base|link|meta)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
+    // Unwrap Google Image Proxy fragments pointing back to local CRM / corporate module images
+    clean = clean.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])https?:\/\/ci\d*\.googleusercontent\.com\/[^"'#]+#(https?:\/\/[^"']*?\/modules\/(?:mailbox|si_custom_theme)\/assets\/images\/[^"']*)(["'])/gi, '$1$2$3');
 
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><base target="_blank">'
         + '<style>html, body { margin: 0; padding: 0; background: transparent; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; line-height: 1.6; overflow-wrap: break-word; word-wrap: break-word; } img, video, svg { max-width: 100%; height: auto; } table { max-width: 100%; } pre, code { white-space: pre-wrap; word-break: break-word; max-width: 100%; } a { color: #2563eb; }</style>'
@@ -1745,7 +1748,7 @@ function mailboxRenderIsolatedFrame(iframe, rawHtml) {
     if (!iframe) {
         return;
     }
-    iframe._mbListenersBound = false;
+    iframe._mbObsBound = false;
     iframe.onload = function() {
         mailboxResizeEmailFrame(iframe);
     };

@@ -284,7 +284,7 @@
                     var staffSig = (typeof mailboxStaffSignature !== 'undefined' && mailboxStaffSignature) ? mailboxStaffSignature : ((window.mailboxConfig && window.mailboxConfig.staffSignature) ? window.mailboxConfig.staffSignature : '');
                     if (editor) {
                         if (staffSig) {
-                            editor.setContent(generatedBody + '<br><br>' + staffSig);
+                            editor.setContent(generatedBody + '<div class="mailbox-sig-wrap">' + staffSig + '</div>');
                         } else {
                             editor.setContent(generatedBody);
                         }

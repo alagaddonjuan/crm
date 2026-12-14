@@ -496,7 +496,7 @@ function generateQ4iSignature() {
 '        <tr>\n' +
 '          <td style="vertical-align: middle; padding-right: 15px;">\n' +
 '            <a href="' + companyWeb + '" target="_blank" style="text-decoration: none; display: block;">\n' +
-'              <img src="' + companyLogo + '" alt="' + companyName + '" height="50" style="height: 50px; width: auto; max-height: 50px; display: block; border: 0;" />\n' +
+'              <img src="' + companyLogo + '" alt="' + companyName + '" width="93" height="50" style="height: 50px; width: auto; max-height: 50px; display: block; border: 0;" />\n' +
 '            </a>\n' +
 '          </td>\n' +
 '          <td style="border-left: 2px solid #0077b6; padding-left: 15px; vertical-align: middle;">\n' +
@@ -513,11 +513,11 @@ function generateQ4iSignature() {
 '      <table cellpadding="0" cellspacing="0" border="0" style="font-size: 12px; color: #555555; width: 100%;">\n' +
 '        <tr>\n' +
 '          <td style="padding-right: 18px; vertical-align: top; width: 50%;">\n' +
-'            <strong>Phone:</strong> <a href="tel:' + staffPhone + '" style="color: #0077b6; text-decoration: none;">' + staffPhone + '</a><br>\n' +
-'            <strong>Email:</strong> <a href="mailto:' + staffEmail + '" style="color: #0077b6; text-decoration: none;">' + staffEmail + '</a>\n' +
+'            <strong>Phone:</strong> <a href="tel:' + staffPhone + '" style="color: #0077b6; text-decoration: none;"><span style="color: #0077b6; text-decoration: none;">' + staffPhone + '</span></a><br>\n' +
+'            <strong>Email:</strong> <a href="mailto:' + staffEmail + '" style="color: #0077b6; text-decoration: none;"><span style="color: #0077b6; text-decoration: none;">' + staffEmail + '</span></a>\n' +
 '          </td>\n' +
 '          <td style="border-left: 1px solid #e0e0e0; padding-left: 18px; vertical-align: top; width: 50%;">\n' +
-'            <strong>Web:</strong> <a href="' + companyWeb + '" target="_blank" style="color: #0077b6; text-decoration: none;">' + cleanWeb + '</a><br>\n' +
+'            <strong>Web:</strong> <a href="' + companyWeb + '" target="_blank" style="color: #0077b6; text-decoration: none;"><span style="color: #0077b6; text-decoration: none;">' + cleanWeb + '</span></a><br>\n' +
 '            <strong>Office:</strong> <span style="color: #555555;">' + companyPhone + '</span>\n' +
 '          </td>\n' +
 '        </tr>\n' +
@@ -528,7 +528,7 @@ function generateQ4iSignature() {
 '  <tr>\n' +
 '    <td style="padding-top: 10px; padding-bottom: 12px; width: 100%;">\n' +
 '      <a href="' + bannerUrl + '" target="_blank" style="text-decoration: none; display: block;">\n' +
-'        <img src="' + bannerGif + '" alt="Our Products & Services - ' + companyName + '" style="width: 100%; max-width: 580px; height: auto; display: block; border: 0; border-radius: 4px;" />\n' +
+'        <img src="' + bannerGif + '" alt="Our Products & Services - ' + companyName + '" width="580" style="width: 100%; max-width: 580px; height: auto; display: block; border: 0; border-radius: 4px;" />\n' +
 '      </a>\n' +
 '    </td>\n' +
 '  </tr>\n' +
