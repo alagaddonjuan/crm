@@ -1086,11 +1086,24 @@ class ImapService
                         }
                     } catch (\Throwable $e) {}
 
+                    $contentId = '';
+                    try {
+                        if (method_exists($att, 'getId')) { $contentId = trim((string)$att->getId(), "<> \t\r\n"); }
+                        elseif (isset($att->id)) { $contentId = trim((string)$att->id, "<> \t\r\n"); }
+                    } catch (\Throwable $e) {}
+                    $disposition = '';
+                    try {
+                        if (method_exists($att, 'getDisposition')) { $disposition = strtolower(trim((string)$att->getDisposition())); }
+                        elseif (isset($att->disposition)) { $disposition = strtolower(trim((string)$att->disposition)); }
+                    } catch (\Throwable $e) {}
+
                     $attachments[] = [
-                        'name' => $name,
-                        'filename' => $name,
-                        'size' => method_exists($att, 'getSize') ? $att->getSize() : ($att->size ?? 0),
-                        'data' => $content
+                        'name'        => $name,
+                        'filename'    => $name,
+                        'content_id'  => $contentId,
+                        'disposition' => $disposition,
+                        'size'        => method_exists($att, 'getSize') ? $att->getSize() : ($att->size ?? 0),
+                        'data'        => $content
                     ];
                     $idx++;
                 }

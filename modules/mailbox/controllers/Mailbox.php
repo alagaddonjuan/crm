@@ -634,7 +634,7 @@ class Mailbox extends AdminController
                 redirect(admin_url('mailbox?group=inbox'));
             }
         }
-        $data['attachments'] = $this->mailbox_model->get_mail_attachment($id, 'inbox');
+        $data['attachments'] = $this->mailbox_model->get_mail_attachment($id, $type);
         $data['group']       = $group;
         $data['type']        = 'reply';
         $data['action_type'] = $type;
@@ -651,6 +651,30 @@ class Mailbox extends AdminController
         $this->load->view('mailbox', $data);
     }
 
+
+    public function trust_sender_images()
+    {
+        if (!$this->input->is_ajax_request() && !$this->input->post()) {
+            show_404();
+            return;
+        }
+        $sender_email = trim((string)$this->input->post('sender_email'));
+        $trust_domain = ($this->input->post('trust_domain') === '1');
+        $staff_id     = (int)get_staff_user_id();
+
+        if ($sender_email === '' || strpos($sender_email, '@') === false) {
+            echo json_encode(['success' => false, 'message' => 'Invalid sender email address.']);
+            return;
+        }
+
+        $saved = mailbox_add_trusted_sender($sender_email, $staff_id, $trust_domain);
+        echo json_encode([
+            'success' => $saved,
+            'message' => $saved
+                ? 'Images from ' . htmlspecialchars($sender_email, ENT_QUOTES, 'UTF-8') . ' will now always load automatically.'
+                : 'Could not save trusted sender preference.',
+        ]);
+    }
 
     /**
      * Assign leads

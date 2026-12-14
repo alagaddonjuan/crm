@@ -84,25 +84,38 @@
     <hr>
     <div id="ai-preview-summary-container" style="display:none; margin-bottom: 15px;"></div>
     <div class="email-body">
-        <?php echo render_mailbox_isolated_body($mailbox->body, get_staff_user_id()); ?>
+        <?php
+        $preview_frame_id   = 'mailbox_preview_frame_' . (int)$mailbox->id;
+        $preview_meta       = [];
+        $preview_sender     = ($type === 'outbox') ? (string)get_staff_email_by_id((int)($mailbox->sender_staff_id ?? 0)) : (string)($mailbox->from_email ?? '');
+        $preview_frame_html = render_mailbox_isolated_body(
+            $mailbox->body,
+            get_staff_user_id(),
+            ['id' => $preview_frame_id],
+            [
+                'mail_id'      => $mailbox->id,
+                'type'         => $type,
+                'attachments'  => isset($attachments) && is_array($attachments) ? $attachments : [],
+                'sender_email' => $preview_sender,
+                'show_images'  => ($type === 'outbox'),
+            ],
+            $preview_meta
+        );
+        echo render_mailbox_image_trust_banner($preview_meta, $preview_frame_id);
+        echo $preview_frame_html;
+        ?>
     </div>
-    <?php if (!empty($attachments) && is_array($attachments) && count($attachments) > 0) { ?>
-    <hr>
-    <div class="email-attachments">
-        <h5><?php echo _l('mailbox_file_attachment'); ?></h5>
-        <ul class="list-unstyled">
-            <?php foreach ($attachments as $attachment) { 
-                if (isset($attachment['file_name']) && !empty($attachment['file_name'])) {
-                    $attachment_url = module_dir_url(MAILBOX_MODULE).'uploads/'.$type.'/'.$mailbox->id.'/'.$attachment['file_name'];
-            ?>
-            <li class="mb-3" style="padding-bottom: 8px; border-bottom: 1px solid #eee;">
-                <i class="<?php echo get_mime_class(isset($attachment['file_type']) ? $attachment['file_type'] : ''); ?>"></i>
-                <a href="<?php echo $attachment_url; ?>" target="_blank"><?php echo htmlspecialchars($attachment['file_name']); ?></a>
-            </li>
-            <?php } } ?>
-        </ul>
-    </div>
-    <?php } ?>
+    <?php
+    if (!empty($attachments) && is_array($attachments)) {
+        echo '<hr>' . render_mailbox_attachments_grid(
+            $attachments,
+            $mailbox->id,
+            $type,
+            $preview_meta['inline_files'] ?? [],
+            $mailbox->has_attachment ?? 0
+        );
+    }
+    ?>
 </div>
 
 <style>

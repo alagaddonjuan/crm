@@ -2383,8 +2383,9 @@ function scan_email_server($force = false, $import_all = false, $target_staff_id
 						}
 
 						$data['attachments'][] = [
-							'filename' => $_at_name,
-							'data' => $_at_data
+							'filename'   => $_at_name,
+							'content_id' => isset($at['content_id']) ? (string)$at['content_id'] : '',
+							'data'       => $_at_data
 						];
 					}
 				} else {
@@ -2562,6 +2563,7 @@ function scan_email_server($force = false, $import_all = false, $target_staff_id
 					}
 
 					$attachments_saved = 0; // Track successfully saved attachments
+					$saved_att_meta    = [];
 					foreach ($data['attachments'] as $attachment) {
 						if (empty($attachment['data'])) {
 							continue;
@@ -2614,14 +2616,26 @@ function scan_email_server($force = false, $import_all = false, $target_staff_id
 						if ($CI->db->affected_rows() > 0) {
 							$attachments_saved++;
 						}
+						$saved_att_meta[] = [
+							'file_name'  => $filename,
+							'content_id' => $attachment['content_id'] ?? '',
+						];
 					}
 
-					// Update has_attachment flag if at least one attachment was saved
+					// Update has_attachment flag and resolve inline cid: image URLs against saved attachments
+					$inbox_update = [];
 					if ($attachments_saved > 0) {
+						$inbox_update['has_attachment'] = 1;
+					}
+					if (!empty($saved_att_meta) && !empty($inbox['body']) && stripos($inbox['body'], 'cid:') !== false && function_exists('mailbox_resolve_cid_urls_in_html')) {
+						$cid_res = mailbox_resolve_cid_urls_in_html($inbox['body'], $inbox_id, 'inbox', $saved_att_meta);
+						if ($cid_res['html'] !== $inbox['body']) {
+							$inbox_update['body'] = $cid_res['html'];
+						}
+					}
+					if (!empty($inbox_update)) {
 						$CI->db->where('id', $inbox_id);
-						$CI->db->update(db_prefix().'mail_inbox', [
-							'has_attachment' => 1,
-						]);
+						$CI->db->update(db_prefix().'mail_inbox', $inbox_update);
 					}
 
 					// REMOVED: Auto-mark as read on import
@@ -2690,8 +2704,9 @@ function send_schedule_emails()
         }
 
         // Prepare recipients
-        $to = str_replace(';', ',', $scheduled_outbox['to']);
-        $cc = isset($scheduled_outbox['cc']) && strlen($scheduled_outbox['cc']) > 0 ? $scheduled_outbox['cc'] : '';
+        $to  = str_replace(';', ',', $scheduled_outbox['to']);
+        $cc  = isset($scheduled_outbox['cc']) && strlen($scheduled_outbox['cc']) > 0 ? str_replace(';', ',', $scheduled_outbox['cc']) : '';
+        $bcc = isset($scheduled_outbox['bcc']) && strlen($scheduled_outbox['bcc']) > 0 ? str_replace(';', ',', $scheduled_outbox['bcc']) : '';
 
         // Check if staff has OAuth configured for sending
         $oauth_send_success = false;
@@ -2726,10 +2741,13 @@ function send_schedule_emails()
             if (!empty($cc)) {
                 $CI->email->cc($cc);
             }
+            if (!empty($bcc)) {
+                $CI->email->bcc($bcc);
+            }
             $CI->email->subject($scheduled_outbox['subject']);
             $CI->email->message($scheduled_outbox['body']);
-            $outobx_attach_dir = module_dir_url(MAILBOX_MODULE).'uploads/outbox/'.$scheduled_outbox['id'];
-            if (file_exists($outobx_attach_dir)) {
+            $outobx_attach_dir = MAILBOX_MODULE_UPLOAD_FOLDER.'/outbox/'.$scheduled_outbox['id'];
+            if (is_dir($outobx_attach_dir)) {
                 $outbox_files = scandir($outobx_attach_dir);
                 $outbox_files = array_diff($outbox_files, array(".", ".."));
                 foreach ($outbox_files as $outbox_file) {

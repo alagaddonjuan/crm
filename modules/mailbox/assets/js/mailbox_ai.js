@@ -10,8 +10,17 @@
         /**
          * Insert content into TinyMCE while preserving user signature
          */
-        insertPreservingSignature: function(editorId, newHtml) {
+        insertPreservingSignature: function(editorId, newHtml, targetSelector) {
+            if (targetSelector) {
+                var $target = $(targetSelector);
+                if ($target.length && $target.is('[contenteditable="true"]')) {
+                    $target.html(newHtml).focus();
+                    return;
+                }
+            }
+
             var editor = (typeof tinymce !== 'undefined') ? tinymce.get(editorId) : null;
+            var staffSig = (typeof mailboxStaffSignature !== 'undefined' && mailboxStaffSignature) ? mailboxStaffSignature : ((window.mailboxConfig && window.mailboxConfig.staffSignature) ? window.mailboxConfig.staffSignature : '');
             if (!editor) {
                 // Fallback to textarea
                 var textarea = $('#' + editorId);
@@ -22,18 +31,15 @@
             }
 
             var currentContent = editor.getContent();
-            
-            // Check if current content contains signature or quote markers
-            // Signatures often start with '--', 'Best regards', 'Kind regards', or user's signature HTML
+            var sigIdx = currentContent.indexOf('<div class="mailbox-sig-wrap"');
             var quoteIndex = currentContent.indexOf('---');
-            if (quoteIndex !== -1) {
-                // If there's an email quote, place reply at top
-                var beforeQuote = currentContent.substring(0, quoteIndex).trim();
-                var quoteAndRest = currentContent.substring(quoteIndex);
-                editor.setContent(newHtml + '<br><br>' + quoteAndRest);
+            if (sigIdx !== -1) {
+                editor.setContent(newHtml + currentContent.substring(sigIdx));
+            } else if (quoteIndex !== -1) {
+                editor.setContent(newHtml + '<br><br>' + currentContent.substring(quoteIndex));
+            } else if (staffSig) {
+                editor.setContent(newHtml + '<div class="mailbox-sig-wrap">' + staffSig + '</div>');
             } else {
-                // If it's a new email compose, check if signature is already at the bottom
-                // Prepend or replace body part, preserving signature
                 editor.setContent(newHtml);
             }
         },
@@ -41,7 +47,7 @@
         /**
          * Open AI Reply Dialog
          */
-        openReplyModal: function(emailId, type) {
+        openReplyModal: function(emailId, type, targetSelector) {
             $('#mailbox-ai-reply-modal').remove();
 
             var modalHtml = `
@@ -141,7 +147,7 @@
 
             $('#btn-ai-insert-reply').on('click', function() {
                 if (generatedHtml) {
-                    mailboxAi.insertPreservingSignature('body', generatedHtml);
+                    mailboxAi.insertPreservingSignature('body', generatedHtml, targetSelector);
                     modal.modal('hide');
                     alert_float('success', 'AI response inserted into email editor.');
                 }

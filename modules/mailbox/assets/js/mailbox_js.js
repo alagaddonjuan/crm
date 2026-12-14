@@ -128,34 +128,59 @@ function enable_email_autocomplete() {
      * Auto Complete for the receipt email
      */
     
-    // Clean trailing commas before form submission
-    $('#mailbox-compose-form').on('submit', function() {
-        var toField = $('input[name="to"]');
-        var ccField = $('input[name="cc"]');
-        
-        if (toField.length) {
-            var toVal = toField.val().trim();
-            // Remove trailing comma/semicolon and spaces
-            toVal = toVal.replace(/[,;]\s*$/, '');
-            toField.val(toVal);
-        }
-        
-        if (ccField.length) {
-            var ccVal = ccField.val().trim();
-            // Remove trailing comma/semicolon and spaces
-            ccVal = ccVal.replace(/[,;]\s*$/, '');
-            ccField.val(ccVal);
+    // Clean trailing separators & merge quoted payload on form submission
+    $(document).off('submit.mbCompose', '#mailbox-compose-form').on('submit.mbCompose', '#mailbox-compose-form', function() {
+        $(this).find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
+            var v = ($(this).val() || '').trim().replace(/[,;]\s*$/, '');
+            $(this).val(v);
+        });
+
+        if (typeof tinymce !== 'undefined' && tinymce.get('body')) {
+            tinymce.triggerSave();
+            var ed = tinymce.get('body');
+            var html = ed ? ed.getContent() : ($('#body').val() || '');
+            var $inc = $('#mailbox_include_quoted');
+            var $qPayload = $('#mailbox_quoted_html_payload');
+            if ($inc.length && $inc.is(':checked') && $qPayload.length && !$(this).data('quoted-merged')) {
+                var qHtml = ($qPayload.val() || '').trim();
+                if (qHtml !== '' && html.indexOf('gmail_quote') === -1) {
+                    var combined = html + '<br>' + qHtml;
+                    if (ed) { ed.setContent(combined); }
+                    $('#body').val(combined);
+                    $(this).data('quoted-merged', '1');
+                }
+            }
         }
     });
-    
-    $('.email-autocomplete input').keyup(function() {
+
+    $(document).off('submit.mbQuickReply', '#mailbox-quick-reply-form').on('submit.mbQuickReply', '#mailbox-quick-reply-form', function() {
+        $(this).find('input[name="to"], input[name="cc"], input[name="bcc"]').each(function() {
+            var v = ($(this).val() || '').trim().replace(/[,;]\s*$/, '');
+            $(this).val(v);
+        });
+        var editorHtml = $('#quick_reply_editor').html() || '';
+        var parts = [editorHtml];
+        var $sigCb = $('#qr_include_sig');
+        var sigHtml = ($('#qr_signature_payload').val() || '').trim();
+        if ((!$sigCb.length || $sigCb.is(':checked')) && sigHtml !== '') {
+            parts.push('<div class="mailbox-sig-wrap">' + sigHtml + '</div>');
+        }
+        var $qCb = $('#qr_include_quote');
+        var qHtml = ($('#qr_quote_payload').val() || '').trim();
+        if ($qCb.length && $qCb.is(':checked') && qHtml !== '') {
+            parts.push(qHtml);
+        }
+        $('#qr_body_input').val(parts.join('<br>'));
+    });
+
+    $(document).off('keyup.mbAc', '.email-autocomplete input').on('keyup.mbAc', '.email-autocomplete input', function() {
         let receipt_el = this;
-        let fullValue = $(receipt_el).val();
-        
-        // Extract only the last email being typed (after the last comma)
-        let lastCommaIndex = fullValue.lastIndexOf(',');
-        let receipt_keyword = lastCommaIndex !== -1 ? fullValue.substring(lastCommaIndex + 1).trim() : fullValue.trim();
-        
+        let fullValue = $(receipt_el).val() || '';
+
+        let lastSepIndex = Math.max(fullValue.lastIndexOf(','), fullValue.lastIndexOf(';'));
+        let receipt_keyword = lastSepIndex !== -1 ? fullValue.substring(lastSepIndex + 1).trim() : fullValue.trim();
+
+        var $wrap = $(receipt_el).closest('.email-autocomplete');
         if (receipt_keyword) {
             $.ajax({
                 type: "POST",
@@ -165,60 +190,51 @@ function enable_email_autocomplete() {
                     let receipts = JSON.parse(response);
                     let recipients_html = '';
                     for (let receipt_index = 0; receipt_index < receipts.length; receipt_index++) {
-                        recipients_html += '<div class="receipt" data-email="' + receipts[receipt_index].email + '">' + receipts[receipt_index].email + '(' + receipts[receipt_index].firstname + ' ' + receipts[receipt_index].lastname + ' - ' + receipts[receipt_index].company + ')</div>';
+                        recipients_html += '<div class="receipt" data-email="' + receipts[receipt_index].email + '">' + receipts[receipt_index].email + ' (' + receipts[receipt_index].firstname + ' ' + receipts[receipt_index].lastname + ' - ' + receipts[receipt_index].company + ')</div>';
                     }
-                    if ($(receipt_el).closest('.email-autocomplete').find('.receipts').length) {
-                        $(receipt_el).closest('.email-autocomplete').find('.receipts').html(recipients_html);
+                    if ($wrap.find('.receipts').length) {
+                        $wrap.find('.receipts').html(recipients_html);
                         if (recipients_html) {
-                            $(receipt_el).closest('.email-autocomplete').find('.receipts').addClass('active');
+                            $wrap.find('.receipts').addClass('active');
+                        } else {
+                            $wrap.find('.receipts').removeClass('active');
                         }
                     } else {
-                        $(receipt_el).closest('.email-autocomplete').append('<div class="receipts' + (recipients_html ? ' active' : '') + '">' + recipients_html + '</div>');
+                        $wrap.append('<div class="receipts' + (recipients_html ? ' active' : '') + '">' + recipients_html + '</div>');
                     }
-                    $('.email-autocomplete .receipts .receipt').click(function() {
-                        var currentVal = $('.email-autocomplete input').val();
+                    $wrap.find('.receipts .receipt').off('click.mbAc').on('click.mbAc', function() {
+                        var $targetInput = $(this).closest('.email-autocomplete').find('input').first();
+                        var currentVal = $targetInput.val() || '';
                         var selectedEmail = $(this).data('email');
-                        
-                        // Find the last comma and replace everything after it with the selected email
-                        var lastCommaIndex = currentVal.lastIndexOf(',');
-                        var newValue = '';
-                        
-                        if (lastCommaIndex !== -1) {
-                            // There are previous emails - keep them and add the selected one
-                            newValue = currentVal.substring(0, lastCommaIndex + 1) + ' ' + selectedEmail + ', ';
-                        } else {
-                            // This is the first email
-                            newValue = selectedEmail + ', ';
-                        }
-                        
-                        $('.email-autocomplete input').val(newValue);
-                        
-                        // Keep focus on input to allow adding more emails
-                        $('.email-autocomplete input').focus();
-                        
-                        // Clear the dropdown
-                        $('.email-autocomplete .receipts').html('').removeClass('active');
+
+                        var lastIdx = Math.max(currentVal.lastIndexOf(','), currentVal.lastIndexOf(';'));
+                        var newValue = lastIdx !== -1
+                            ? (currentVal.substring(0, lastIdx + 1) + ' ' + selectedEmail + ', ')
+                            : (selectedEmail + ', ');
+
+                        $targetInput.val(newValue).focus();
+                        $wrap.find('.receipts').html('').removeClass('active');
                     });
                 }
             });
         } else {
-            if ($(receipt_el).closest('.email-autocomplete').find('.receipts').length) {
-                $(receipt_el).closest('.email-autocomplete').find('.receipts').html('');
-            } else {
-                $(receipt_el).closest('.email-autocomplete').append('<div class="receipts"></div>');
+            if ($wrap.find('.receipts').length) {
+                $wrap.find('.receipts').html('').removeClass('active');
             }
         }
     });
-    $('.email-autocomplete input').focus(function() {
-        if ($('.email-autocomplete .receipts').length) {
-            $('.email-autocomplete .receipts').addClass('active');
+    $(document).off('focus.mbAc', '.email-autocomplete input').on('focus.mbAc', '.email-autocomplete input', function() {
+        var $r = $(this).closest('.email-autocomplete').find('.receipts');
+        if ($r.length && $r.html().trim() !== '') {
+            $r.addClass('active');
         }
     });
-    $('.email-autocomplete input').blur(function() {
-        if ($('.email-autocomplete .receipts').length) {
+    $(document).off('blur.mbAc', '.email-autocomplete input').on('blur.mbAc', '.email-autocomplete input', function() {
+        var $r = $(this).closest('.email-autocomplete').find('.receipts');
+        if ($r.length) {
             setTimeout(function() {
-                $('.email-autocomplete .receipts').removeClass('active');
-            }, 500);
+                $r.removeClass('active');
+            }, 300);
         }
     });
 }
@@ -464,14 +480,14 @@ function check_email_template() {
 
             if (editor) {
                 var currentContent = editor.getContent();
+                var sigIdx = currentContent.indexOf('<div class="mailbox-sig-wrap"');
                 var quoteIndex = currentContent.indexOf('---');
-                if (quoteIndex !== -1) {
-                    // In reply view, keep quoted section and signature
-                    var quoteAndRest = currentContent.substring(quoteIndex);
-                    editor.setContent(message + '<br><br>' + quoteAndRest);
+                if (sigIdx !== -1) {
+                    editor.setContent(message + currentContent.substring(sigIdx));
+                } else if (quoteIndex !== -1) {
+                    editor.setContent(message + '<br><br>' + currentContent.substring(quoteIndex));
                 } else if (staffSig) {
-                    // In compose view, keep the user signature
-                    editor.setContent(message + '<br><br>' + staffSig);
+                    editor.setContent(message + '<div class="mailbox-sig-wrap">' + staffSig + '</div>');
                 } else {
                     editor.setContent(message);
                 }
@@ -1284,10 +1300,43 @@ function mailboxResizeEmailFrame(iframe) {
             if (doc.querySelectorAll) {
                 var imgs = doc.querySelectorAll('img');
                 for (var i = 0; i < imgs.length; i++) {
-                    if (!imgs[i].complete) {
-                        imgs[i].addEventListener('load', updateHeight, { once: true });
-                        imgs[i].addEventListener('error', updateHeight, { once: true });
-                    }
+                    (function(imgEl) {
+                        var handleBrokenImg = function() {
+                            if (imgEl.getAttribute('data-mb-img-blocked') === '1' || imgEl.getAttribute('data-mb-fallback-done') === '1') {
+                                return;
+                            }
+                            imgEl.setAttribute('data-mb-fallback-done', '1');
+                            var wAttr = parseInt(imgEl.getAttribute('width') || '0', 10);
+                            var hAttr = parseInt(imgEl.getAttribute('height') || '0', 10);
+                            // Silently hide tiny 1x1 tracking pixels; render compact pill for visible broken images
+                            if ((wAttr > 0 && wAttr <= 3) || (hAttr > 0 && hAttr <= 3)) {
+                                imgEl.style.display = 'none';
+                            } else {
+                                var badge = doc.createElement('span');
+                                badge.className = 'mb-broken-img-badge';
+                                var alt = (imgEl.getAttribute('alt') || '').trim();
+                                badge.textContent = alt ? ('Image: ' + alt) : 'Image unavailable';
+                                if (imgEl.parentNode) {
+                                    imgEl.parentNode.replaceChild(badge, imgEl);
+                                }
+                            }
+                            updateHeight();
+                        };
+
+                        if (imgEl.complete) {
+                            if (imgEl.naturalWidth === 0 && imgEl.getAttribute('data-mb-img-blocked') !== '1') {
+                                handleBrokenImg();
+                            }
+                        } else {
+                            imgEl.addEventListener('load', updateHeight, { once: true });
+                            imgEl.addEventListener('error', handleBrokenImg, { once: true });
+                        }
+                    })(imgs[i]);
+                }
+
+                // Auto-collapse quoted thread history inside email reader frames with Gmail-style "..." button
+                if (!iframe.id || iframe.id.indexOf('mb_reply_quote_preview') !== 0) {
+                    mailboxCollapseQuotedInDoc(doc, updateHeight);
                 }
             }
             setTimeout(updateHeight, 120);
@@ -1298,6 +1347,296 @@ function mailboxResizeEmailFrame(iframe) {
     }
 }
 window.mailboxResizeEmailFrame = mailboxResizeEmailFrame;
+
+/**
+ * Detect quoted email chains inside an isolated iframe document and collapse them behind a Gmail "..." toggle.
+ */
+function mailboxCollapseQuotedInDoc(doc, onToggle) {
+    if (!doc || !doc.body || doc.body.getAttribute('data-mb-quote-collapsed') === '1') {
+        return;
+    }
+    doc.body.setAttribute('data-mb-quote-collapsed', '1');
+
+    var candidates = doc.body.querySelectorAll('.gmail_quote, blockquote[type="cite"], #divRplyFwdMsg, #appendonsend');
+    var targetQuote = null;
+    for (var i = 0; i < candidates.length; i++) {
+        var el = candidates[i];
+        // Skip nested quotes inside an already matched container
+        if (el.parentElement && el.parentElement.closest && el.parentElement.closest('.gmail_quote, blockquote[type="cite"], #divRplyFwdMsg')) {
+            continue;
+        }
+        // Only collapse if meaningful message content precedes the quote
+        var bodyTextLen = (doc.body.textContent || '').trim().length;
+        var quoteTextLen = (el.textContent || '').trim().length;
+        if (bodyTextLen - quoteTextLen >= 15 && quoteTextLen >= 30) {
+            targetQuote = el;
+            break;
+        }
+    }
+
+    if (!targetQuote || !targetQuote.parentNode) {
+        return;
+    }
+
+    targetQuote.style.display = 'none';
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mb-quote-toggle-btn';
+    btn.title = 'Show trimmed content';
+    btn.textContent = '\u2022\u2022\u2022';
+    btn.addEventListener('click', function() {
+        var isHidden = (targetQuote.style.display === 'none');
+        targetQuote.style.display = isHidden ? '' : 'none';
+        btn.title = isHidden ? 'Hide quoted content' : 'Show trimmed content';
+        if (typeof onToggle === 'function') {
+            setTimeout(onToggle, 30);
+        }
+    });
+    targetQuote.parentNode.insertBefore(btn, targetQuote);
+}
+
+/**
+ * Unblock external images in a specific isolated email frame.
+ */
+function mailboxShowImagesInFrame(frameId, btn) {
+    var iframe = document.getElementById(frameId);
+    if (!iframe) {
+        return;
+    }
+    try {
+        var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (doc) {
+            var blocked = doc.querySelectorAll('img[data-mb-img-blocked="1"]');
+            for (var i = 0; i < blocked.length; i++) {
+                var img = blocked[i];
+                var realSrc = img.getAttribute('data-mb-blocked-src');
+                if (realSrc) {
+                    img.setAttribute('src', realSrc);
+                }
+                img.removeAttribute('data-mb-img-blocked');
+                img.style.display = '';
+                img.addEventListener('load', function() { mailboxResizeEmailFrame(iframe); }, { once: true });
+            }
+            mailboxResizeEmailFrame(iframe);
+        }
+    } catch (e) {}
+
+    var bar = document.getElementById('trust_bar_' + frameId);
+    if (bar) {
+        bar.style.display = 'none';
+    }
+}
+window.mailboxShowImagesInFrame = mailboxShowImagesInFrame;
+
+/**
+ * Persist trusted sender allowlist via AJAX and display blocked images immediately.
+ */
+function mailboxTrustSenderAndShow(frameId, senderEmail, btn) {
+    mailboxShowImagesInFrame(frameId, btn);
+    if (!senderEmail) {
+        return;
+    }
+    if (typeof window.csrf_jquery_ajax_setup === 'function') {
+        window.csrf_jquery_ajax_setup();
+    }
+    $.post(admin_url + 'mailbox/trust_sender_images', { sender_email: senderEmail }, function(res) {
+        try {
+            var data = typeof res === 'object' ? res : JSON.parse(res);
+            if (data && data.success && typeof alert_float === 'function') {
+                alert_float('success', data.message || 'Sender images trusted.');
+            }
+        } catch (e) {}
+    });
+}
+window.mailboxTrustSenderAndShow = mailboxTrustSenderAndShow;
+
+/**
+ * Open Gmail-style Attachment Lightbox modal for images and PDFs.
+ */
+function mailboxOpenAttachmentModal(url, name, type) {
+    var $modal = $('#mailboxAttachmentPreviewModal');
+    if (!$modal.length) {
+        window.open(url, '_blank');
+        return;
+    }
+    $('#mbPreviewModalTitle').text(name || 'Attachment Preview');
+    $('#mbPreviewModalDownload').attr('href', url).attr('download', name || '');
+    $('#mbPreviewModalOpen').attr('href', url);
+
+    var $body = $('#mbPreviewModalBody').empty();
+    if (type === 'image') {
+        var $img = $('<img>').attr('src', url).attr('alt', name || '').css({
+            'max-width': '100%',
+            'max-height': '70vh',
+            'border-radius': '6px',
+            'box-shadow': '0 4px 20px rgba(0,0,0,0.4)'
+        });
+        $body.append($img);
+    } else if (type === 'pdf') {
+        var $iframe = $('<iframe>').attr('src', url).css({
+            'width': '100%',
+            'height': '70vh',
+            'border': '0',
+            'border-radius': '6px',
+            'background': '#fff'
+        });
+        $body.append($iframe);
+    } else {
+        $body.html('<p style="color:#e2e8f0;padding:30px;">Preview is not available for this file type. Use Download or Open above.</p>');
+    }
+    $modal.modal('show');
+}
+window.mailboxOpenAttachmentModal = mailboxOpenAttachmentModal;
+
+/**
+ * Expand inline Gmail Quick Reply card in Reply or Reply All mode.
+ */
+function mailboxOpenQuickReply(mode) {
+    var $card = $('#mailbox_quick_reply_card');
+    var $bar  = $('#mailbox_bottom_actions_bar');
+    if (!$card.length) {
+        return;
+    }
+    var isAll = (mode === 'replyall');
+    var toVal = isAll ? ($card.attr('data-replyall-to') || '') : ($card.attr('data-reply-to') || '');
+    var ccVal = isAll ? ($card.attr('data-replyall-cc') || '') : ($card.attr('data-reply-cc') || '');
+    var subj  = isAll ? ($card.attr('data-replyall-subject') || '') : ($card.attr('data-reply-subject') || '');
+    var act   = isAll ? ($card.attr('data-replyall-action') || '') : ($card.attr('data-reply-action') || '');
+    var pop   = act;
+
+    $('#qr_mode_label').text(isAll ? 'Reply All' : 'Reply');
+    $('#qr_to').val(toVal);
+    $('#qr_cc').val(ccVal);
+    $('#qr_subject').val(subj);
+    if (act) {
+        $('#mailbox-quick-reply-form').attr('action', act);
+    }
+    if (pop) {
+        $('#qr_popout_link').attr('href', pop);
+    }
+    if (ccVal.trim() !== '') {
+        $('#qr_cc_row').show();
+    } else {
+        $('#qr_cc_row').hide();
+    }
+
+    $bar.hide();
+    $card.slideDown(160, function() {
+        $('#quick_reply_editor').focus();
+    });
+}
+window.mailboxOpenQuickReply = mailboxOpenQuickReply;
+
+/**
+ * Pull hidden quoted message into TinyMCE on Reply/Forward if user clicks "Edit quoted text inline".
+ */
+function mailboxPullQuoteIntoEditor(btn) {
+    var $payload = $('#mailbox_quoted_html_payload');
+    var qHtml = $payload.length ? ($payload.val() || '').trim() : '';
+    if (!qHtml) {
+        return;
+    }
+    if (typeof tinymce !== 'undefined' && tinymce.get('body')) {
+        var ed = tinymce.get('body');
+        ed.setContent(ed.getContent() + '<br>' + qHtml);
+    } else {
+        var $ta = $('#body');
+        $ta.val(($ta.val() || '') + '<br>' + qHtml);
+    }
+    $('#mailbox-compose-form').data('quoted-merged', '1');
+    $('#mailbox-quoted-section').slideUp(150);
+    if (typeof alert_float === 'function') {
+        alert_float('info', 'Quoted message inserted into the editor.');
+    }
+}
+window.mailboxPullQuoteIntoEditor = mailboxPullQuoteIntoEditor;
+
+/**
+ * Initialize clean TinyMCE editor without dashed table grid borders and multi-file attachment chips.
+ */
+function mailboxInitRichEditorsAndChips() {
+    if ($('.mailbox-tinymce').length && typeof init_editor === 'function') {
+        if (typeof tinymce !== 'undefined') {
+            tinymce.remove('.mailbox-tinymce');
+        }
+        init_editor('.mailbox-tinymce', {
+            plugins: ['advlist', 'autoresize', 'autosave', 'lists', 'link', 'image', 'codesample', 'code', 'fullscreen', 'media', 'table'],
+            toolbar: 'fontfamily fontsize | forecolor backcolor | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code',
+            height: 260,
+            min_height: 240,
+            autoresize_max_height: 440,
+            relative_urls: false,
+            remove_script_host: false,
+            convert_urls: false,
+            content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #1e293b; } table, td, th { border-style: none !important; }'
+        });
+    }
+
+    $(document).off('change.mbFiles', '.gmail-multi-file-input').on('change.mbFiles', '.gmail-multi-file-input', function() {
+        var input = this;
+        var $container = $(input).closest('[data-attach-container]');
+        var $chips = $container.find('.gmail-attach-chips');
+        if (!input._mbDt && typeof DataTransfer === 'function') {
+            input._mbDt = new DataTransfer();
+        }
+        if (input._mbDt && input.files && input.files.length) {
+            for (var i = 0; i < input.files.length; i++) {
+                var f = input.files[i];
+                var dup = false;
+                for (var j = 0; j < input._mbDt.files.length; j++) {
+                    if (input._mbDt.files[j].name === f.name && input._mbDt.files[j].size === f.size) {
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) {
+                    input._mbDt.items.add(f);
+                }
+            }
+            input.files = input._mbDt.files;
+        }
+        mailboxRenderAttachmentChips($container, input);
+    });
+}
+
+function mailboxRenderAttachmentChips($container, input) {
+    var $chips = $container.find('.gmail-attach-chips').empty();
+    if (!input.files || !input.files.length) {
+        return;
+    }
+    var formatSz = function(bytes) {
+        if (!bytes) return '';
+        var kb = bytes / 1024;
+        return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB';
+    };
+    for (var i = 0; i < input.files.length; i++) {
+        (function(idx, file) {
+            var $chip = $('<div class="gmail-attach-chip"></div>');
+            $chip.append($('<i class="fa fa-paperclip"></i>'));
+            $chip.append($('<span class="chip-name"></span>').text(file.name));
+            var sz = formatSz(file.size);
+            if (sz) {
+                $chip.append($('<span class="chip-size"></span>').text(sz));
+            }
+            var $rm = $('<button type="button" class="chip-remove" title="Remove">&times;</button>');
+            $rm.on('click', function() {
+                if (input._mbDt && typeof DataTransfer === 'function') {
+                    var nextDt = new DataTransfer();
+                    for (var k = 0; k < input._mbDt.files.length; k++) {
+                        if (k !== idx) { nextDt.items.add(input._mbDt.files[k]); }
+                    }
+                    input._mbDt = nextDt;
+                    input.files = nextDt.files;
+                } else {
+                    input.value = '';
+                }
+                mailboxRenderAttachmentChips($container, input);
+            });
+            $chip.append($rm);
+            $chips.append($chip);
+        })(i, input.files[i]);
+    }
+}
 
 function mailboxResizeAllEmailFrames(root) {
     var scope = root ? document.querySelector(root) : document;
@@ -1357,6 +1696,9 @@ window.mailboxRenderIsolatedFrame = mailboxRenderIsolatedFrame;
 (function() {
     var bindFrameResizeHooks = function() {
         mailboxResizeAllEmailFrames();
+        if (typeof jQuery !== 'undefined') {
+            mailboxInitRichEditorsAndChips();
+        }
         window.addEventListener('resize', function() {
             mailboxResizeAllEmailFrames();
         });

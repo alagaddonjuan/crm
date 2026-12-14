@@ -90,13 +90,19 @@ class Mailbox_model extends App_Model
         $outbox['sender_staff_id']      = $staff_id;
         $clean_to_list                  = $this->parse_recipient_list($data['to'] ?? '');
         $clean_cc_list                  = $this->parse_recipient_list($data['cc'] ?? '');
+        $clean_bcc_list                 = $this->parse_recipient_list($data['bcc'] ?? '');
         $data['to']                     = !empty($clean_to_list) ? implode(';', $clean_to_list) : trim((string)($data['to'] ?? ''));
         $data['cc']                     = !empty($clean_cc_list) ? implode(';', $clean_cc_list) : trim((string)($data['cc'] ?? ''));
+        $data['bcc']                    = !empty($clean_bcc_list) ? implode(';', $clean_bcc_list) : trim((string)($data['bcc'] ?? ''));
         $outbox['to']                   = $data['to'];
         $outbox['cc']                   = $data['cc'];
+        $outbox['bcc']                  = $data['bcc'];
         $outbox['sender_name']          = get_staff_full_name($staff_id);
         $outbox['subject']              = _strip_tags($data['subject'] ?? '');
-        $outbox['body']                 = nl2br_save_html($data['body'] ?? '');
+        $data['body']                   = function_exists('mailbox_normalize_outgoing_html')
+            ? mailbox_normalize_outgoing_html($data['body'] ?? '')
+            : nl2br_save_html($data['body'] ?? '');
+        $outbox['body']                 = $data['body'];
         // Only set date_sent for actual sent emails, not drafts
         if (!isset($data['sendmail']) || $data['sendmail'] != 'draft') {
             $outbox['date_sent']        = date('Y-m-d H:i:s');
@@ -209,7 +215,7 @@ class Mailbox_model extends App_Model
         $inbox['cc']                 = $data['cc'];
         $inbox['sender_name']        = get_staff_full_name($staff_id);
         $inbox['subject']            = _strip_tags($data['subject'] ?? '');
-        $inbox['body']               = nl2br_save_html($data['body'] ?? '');
+        $inbox['body']               = $outbox['body'];
         $inbox['date_received']      = date('Y-m-d H:i:s');
         $inbox['folder']             = 'inbox';
         $inbox['from_email']         = $sender_email;
@@ -264,16 +270,72 @@ class Mailbox_model extends App_Model
         if ($outbox_id > 0) {
             if (count($array_inbox_id) > 0) {
                 foreach ($array_inbox_id as $inbox_id) {
-                    $attachments = handle_mail_attachments($inbox_id, 'inbox', 'attachments', 'copy');
-                    if ($attachments) {
-                        $this->insert_mail_attachments_to_database($attachments, $inbox_id, 'inbox');
+                    $copied_in = handle_mail_attachments($inbox_id, 'inbox', 'attachments', 'copy');
+                    if ($copied_in) {
+                        $this->insert_mail_attachments_to_database($copied_in, $inbox_id, 'inbox');
                     }
                 }
             }
 
-            $attachments = handle_mail_attachments($outbox_id, 'outbox');
-            if ($attachments) {
-                $this->insert_mail_attachments_to_database($attachments, $outbox_id, 'outbox');
+            $uploaded_out = handle_mail_attachments($outbox_id, 'outbox');
+            if ($uploaded_out) {
+                $this->insert_mail_attachments_to_database($uploaded_out, $outbox_id, 'outbox');
+                $attachments = $uploaded_out;
+            }
+
+            // Copy selected original attachments when forwarding an email
+            if (!empty($data['forward_attachments']) && is_array($data['forward_attachments']) && !empty($data['reply_from_id'])) {
+                $src_id   = (int)$data['reply_from_id'];
+                $src_type = (($data['reply_type'] ?? 'inbox') === 'outbox') ? 'outbox' : 'inbox';
+                $src_dir  = rtrim(MAILBOX_MODULE_UPLOAD_FOLDER, '/') . '/' . $src_type . '/' . $src_id . '/';
+                $dst_dir  = rtrim(MAILBOX_MODULE_UPLOAD_FOLDER, '/') . '/outbox/' . (int)$outbox_id . '/';
+                $fwd_rows = [];
+
+                if (!is_dir($dst_dir)) {
+                    @mkdir($dst_dir, 0755, true);
+                    @file_put_contents($dst_dir . 'index.html', '');
+                }
+
+                foreach ($data['forward_attachments'] as $raw_fname) {
+                    $safe_fname = basename((string)$raw_fname);
+                    if ($safe_fname === '' || $safe_fname === '.' || $safe_fname === '..') {
+                        continue;
+                    }
+                    $src_path = $src_dir . $safe_fname;
+                    if (!is_file($src_path)) {
+                        continue;
+                    }
+                    $dst_name = unique_filename($dst_dir, $safe_fname);
+                    if (@copy($src_path, $dst_dir . $dst_name)) {
+                        $fwd_rows[] = [
+                            'file_name' => $dst_name,
+                            'file_type' => get_mime_by_extension($dst_name) ?: 'application/octet-stream',
+                        ];
+                    }
+                }
+
+                if (!empty($fwd_rows)) {
+                    $this->insert_mail_attachments_to_database($fwd_rows, $outbox_id, 'outbox');
+                    $attachments = array_merge($attachments ?: [], $fwd_rows);
+                    if (count($array_inbox_id) > 0) {
+                        foreach ($array_inbox_id as $in_id) {
+                            $in_dir = rtrim(MAILBOX_MODULE_UPLOAD_FOLDER, '/') . '/inbox/' . (int)$in_id . '/';
+                            if (!is_dir($in_dir)) {
+                                @mkdir($in_dir, 0755, true);
+                                @file_put_contents($in_dir . 'index.html', '');
+                            }
+                            $in_rows = [];
+                            foreach ($fwd_rows as $fr) {
+                                if (@copy($dst_dir . $fr['file_name'], $in_dir . $fr['file_name'])) {
+                                    $in_rows[] = $fr;
+                                }
+                            }
+                            if (!empty($in_rows)) {
+                                $this->insert_mail_attachments_to_database($in_rows, $in_id, 'inbox');
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -453,8 +515,9 @@ class Mailbox_model extends App_Model
                         }
                     }
 
-                    $to_string = !empty($clean_to_list) ? implode(', ', $clean_to_list) : str_replace(';', ',', $data['to']);
-                    $cc_string = !empty($clean_cc_list) ? implode(', ', $clean_cc_list) : str_replace(';', ',', $data['cc'] ?? '');
+                    $to_string  = !empty($clean_to_list) ? implode(', ', $clean_to_list) : str_replace(';', ',', $data['to']);
+                    $cc_string  = !empty($clean_cc_list) ? implode(', ', $clean_cc_list) : str_replace(';', ',', $data['cc'] ?? '');
+                    $bcc_string = !empty($clean_bcc_list) ? implode(', ', $clean_bcc_list) : str_replace(';', ',', $data['bcc'] ?? '');
 
                     $this->email->from($from_email, $inbox['sender_name']);
                     if (!empty($reply_to)) {
@@ -463,6 +526,9 @@ class Mailbox_model extends App_Model
                     $this->email->to($to_string);
                     if (!empty($cc_string)) {
                         $this->email->cc($cc_string);
+                    }
+                    if (!empty($bcc_string)) {
+                        $this->email->bcc($bcc_string);
                     }
                     $this->email->subject($inbox['subject']);
                     $this->email->message($data['body']);
@@ -517,6 +583,9 @@ class Mailbox_model extends App_Model
                         $this->email->to($to_string);
                         if (!empty($cc_string)) {
                             $this->email->cc($cc_string);
+                        }
+                        if (!empty($bcc_string)) {
+                            $this->email->bcc($bcc_string);
                         }
                         $this->email->subject($inbox['subject']);
                         $this->email->message($data['body']);
@@ -1540,7 +1609,9 @@ class Mailbox_model extends App_Model
             unset($data['custom_fields']);
         }
         $data['name']                       = trim($data['name']);
-        $data['body']                       = nl2br_save_html($data['body']);
+        $data['body']                       = function_exists('mailbox_normalize_outgoing_html')
+            ? mailbox_normalize_outgoing_html($data['body'])
+            : nl2br_save_html($data['body']);
         $data                               = hooks()->apply_filters('before_create_mailbox_auto_reply', $data);
         $this->db->insert(db_prefix() . 'mail_auto_replies', $data);
         $auto_reply_id = $this->db->insert_id();
@@ -1563,7 +1634,9 @@ class Mailbox_model extends App_Model
      */
     public function update_auto_reply($data, $id)
     {
-        $data['body']                 = nl2br_save_html($data['body']);
+        $data['body']                 = function_exists('mailbox_normalize_outgoing_html')
+            ? mailbox_normalize_outgoing_html($data['body'])
+            : nl2br_save_html($data['body']);
         $affectedRows   = 0;
         $auto_reply     = $this->get_auto_reply($id);
         if (isset($data['custom_fields'])) {
@@ -1821,7 +1894,10 @@ class Mailbox_model extends App_Model
         $headers[] = 'To: ' . $data['to'];
         
         if (!empty($data['cc'])) {
-            $headers[] = 'Cc: ' . $data['cc'];
+            $headers[] = 'Cc: ' . str_replace(';', ', ', $data['cc']);
+        }
+        if (!empty($data['bcc'])) {
+            $headers[] = 'Bcc: ' . str_replace(';', ', ', $data['bcc']);
         }
         
         $headers[] = 'Subject: ' . $inbox['subject'];
@@ -1957,7 +2033,7 @@ class Mailbox_model extends App_Model
             }
         }
         
-        // Add CC recipients
+        // Add CC & BCC recipients
         if (!empty($data['cc'])) {
             $message['message']['ccRecipients'] = [];
             $ccRecipients = explode(',', str_replace(';', ',', $data['cc']));
@@ -1965,6 +2041,18 @@ class Mailbox_model extends App_Model
                 $recipient = trim($recipient);
                 if (!empty($recipient)) {
                     $message['message']['ccRecipients'][] = [
+                        'emailAddress' => ['address' => $recipient]
+                    ];
+                }
+            }
+        }
+        if (!empty($data['bcc'])) {
+            $message['message']['bccRecipients'] = [];
+            $bccRecipients = explode(',', str_replace(';', ',', $data['bcc']));
+            foreach ($bccRecipients as $recipient) {
+                $recipient = trim($recipient);
+                if (!empty($recipient)) {
+                    $message['message']['bccRecipients'][] = [
                         'emailAddress' => ['address' => $recipient]
                     ];
                 }

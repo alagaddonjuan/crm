@@ -790,5 +790,22 @@ jQuery(document).ready(function() {
         </div>
     </div>
 </div>
+
+<!-- Attachment Lightbox Preview Modal -->
+<div class="modal fade" id="mailboxAttachmentPreviewModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 920px;">
+        <div class="modal-content" style="border-radius: 10px; overflow: hidden;">
+            <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between; padding: 12px 18px; background: #0f172a; color: #fff;">
+                <h4 class="modal-title" id="mbPreviewModalTitle" style="color:#fff; font-size:15px; font-weight:600; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></h4>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <a id="mbPreviewModalDownload" href="#" download class="btn btn-xs btn-primary"><i class="fa fa-download"></i> Download</a>
+                    <a id="mbPreviewModalOpen" href="#" target="_blank" class="btn btn-xs btn-default"><i class="fa fa-external-link"></i> Open</a>
+                    <button type="button" class="close" data-dismiss="modal" style="color:#fff; opacity:0.85; margin-left:6px;">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="mbPreviewModalBody" style="background:#1e293b; padding:16px; text-align:center; min-height:240px; max-height:78vh; overflow:auto;"></div>
+        </div>
+    </div>
+</div>
 </body>
 </html>

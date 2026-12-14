@@ -2,39 +2,45 @@
 
 <?php echo form_open_multipart($this->uri->uri_string(), ['id' => 'mailbox-compose-form']); ?>
 
-<div class="clearfix mtop20"></div>
-<div class="row">
-    <div class="col-md-12">
-        <div class="form-group">
-            <?php
-                $to             = '';
-                $cc             = '';
-                $subject        = '';
-                $body           = '';
-                $scheduled_at   = '';
-            ?>
-            <?php if (isset($mail)) {
-                $to             = $mail->to;
-                $cc             = $mail->cc;
-                $subject        = $mail->subject;
-                $body           = $mail->body;
-                $scheduled_at   = $mail->scheduled_at ? $mail->scheduled_at->format('Y-m-d H:i') : '';
-            }
-            ?>
-            <div class="form-group email-autocomplete" app-field-wrapper="to">
-                <label for="to" class="control-label">
-                    <?php echo _l('mailbox_to'); ?>
-                    <i class="fa fa-question-circle" data-toggle="tooltip" title="<?php echo _l('mailbox_multi_email_split'); ?>" style="margin-left: 5px;"></i>
-                </label>
-                <input type="text" id="to" name="to" class="form-control" value="<?php echo htmlspecialchars($to); ?>">
-            </div>
-            <?php echo render_input('cc', 'CC', $cc); ?>
-            <?php echo render_input('subject', 'mailbox_subject', $subject); ?>
+<?php
+$to           = '';
+$cc           = '';
+$bcc          = '';
+$subject      = '';
+$body         = '';
+$scheduled_at = '';
+if (isset($mail)) {
+    $to           = (string)($mail->to ?? '');
+    $cc           = (string)($mail->cc ?? '');
+    $bcc          = (string)($mail->bcc ?? '');
+    $subject      = (string)($mail->subject ?? '');
+    $body         = (string)($mail->body ?? '');
+    $scheduled_at = !empty($mail->scheduled_at) ? (is_object($mail->scheduled_at) ? $mail->scheduled_at->format('Y-m-d H:i') : date('Y-m-d H:i', strtotime($mail->scheduled_at))) : '';
+}
 
-            <div class="form-group select-placeholder">
-                <label for="templateid" class="control-label"><?= _l('email_template'); ?></label>
-                <select name="templateid" data-live-search="true" id="templateid" class="form-control selectpicker" data-none-selected-text="<?= _l('dropdown_non_selected_tex'); ?>">
-                    <option></option>
+$CI = &get_instance();
+$myid = (int)get_staff_user_id();
+$currentuser = $CI->db->select('mail_signature')->from(db_prefix() . 'staff')->where('staffid', $myid)->get()->row();
+$mail_signature = $currentuser ? mailbox_normalize_outgoing_html((string)$currentuser->mail_signature) : '';
+$ai_enabled = get_option('mailbox_ai_enabled') === '1';
+
+$initial_compose_body = $body !== '' ? $body : '<p><br></p>';
+if ($mail_signature !== '' && !isset($mail)) {
+    $initial_compose_body .= '<div class="mailbox-sig-wrap">' . $mail_signature . '</div>';
+}
+?>
+<script>var mailboxStaffSignature = <?php echo json_encode($mail_signature ?: ''); ?>;</script>
+
+<div class="gmail-composer-card">
+    <div class="gmail-composer-header">
+        <div class="gmail-composer-title">
+            <span class="gmail-mode-pill"><i class="fa fa-edit"></i> <?php echo isset($mail) ? _l('mailbox_draft') : _l('mailbox_compose'); ?></span>
+            <span class="gmail-header-subj"><?php echo $subject !== '' ? htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') : 'New Message'; ?></span>
+        </div>
+        <div class="gmail-composer-header-actions">
+            <div class="gmail-template-picker" title="<?= _l('email_template'); ?>">
+                <select name="templateid" data-live-search="true" id="templateid" class="selectpicker" data-width="190px" data-style="btn-default btn-xs" data-none-selected-text="<?= _l('email_template'); ?>">
+                    <option value=""></option>
                     <?php foreach ($email_templates as $email_template) { ?>
                         <option value="<?= $email_template['emailtemplateid']; ?>" <?= isset($mail) && $mail->templateid == $email_template['emailtemplateid'] ? 'selected' : ''; ?>>
                             <?= e($email_template['name']); ?>
@@ -42,72 +48,84 @@
                     <?php } ?>
                 </select>
             </div>
-            
-            <?php
-                $CI = &get_instance();
-                $myid = get_staff_user_id();
-                $CI->db->select('mail_signature')->from(db_prefix().'staff')->where('staffid', $myid);
-                $currentuser = $CI->db->get()->row();
-                $mail_signature = $currentuser ? $currentuser->mail_signature : '';
-                $ai_enabled = get_option('mailbox_ai_enabled') === '1';
-            ?>
-
-            <div class="clearfix mtop10 mbot10">
-                <?php if ($ai_enabled) { ?>
-                    <button type="button" class="btn btn-info pull-right" onclick="mailboxAi.openDraftModal();" style="background: linear-gradient(135deg, #0288d1, #005b9f); border: none; font-weight: 500;">
-                        <i class="fa fa-pencil-square-o"></i> <?php echo _l('mailbox_ai_draft'); ?>
-                    </button>
-                <?php } ?>
-            </div>
-
-            <script>var mailboxStaffSignature = <?php echo json_encode($mail_signature ?: ''); ?>;</script>
-            <hr />
-            <?php 
-                if ($mail_signature !== null) {
-                    echo render_textarea('body', 'mailbox_body', $body.$mail_signature, [], [], '', 'tinymce tinymce-compose');
-                } else {
-                    echo render_textarea('body', 'mailbox_body', $body, [], [], '', 'tinymce tinymce-compose');
-                }
-            ?>
+            <?php if ($ai_enabled) { ?>
+                <button type="button" class="btn btn-xs btn-info gmail-ai-btn" onclick="mailboxAi.openDraftModal();">
+                    <i class="fa fa-pencil-square-o"></i> <?php echo _l('mailbox_ai_draft'); ?>
+                </button>
+            <?php } ?>
+            <a href="<?php echo admin_url('mailbox'); ?>" class="btn btn-xs btn-default" title="<?php echo _l('cancel'); ?>">
+                <i class="fa fa-times"></i>
+            </a>
         </div>
-        <div class="attachments">
-            <div class="attachment">
-                <div class="mbot15">
-                    <div class="form-group">
-                        <label for="attachment" class="control-label"><?php echo _l('ticket_add_attachments'); ?></label>
-                        <div class="input-group">
-                            <input type="file" extension="<?php echo str_replace('.', '', get_option('ticket_attachments_file_extensions')); ?>" filesize="<?php echo file_upload_max_size(); ?>" class="form-control" name="attachments[0]" accept="<?php echo get_ticket_form_accepted_mimes(); ?>">
-                            <span class="input-group-btn">
-                                <button class="btn btn-success add_more_attachments p8-half" data-max="<?php echo get_option('maximum_allowed_ticket_attachments'); ?>" type="button"><i class="fa fa-plus"></i></button>
-                            </span>
-                        </div>
-                    </div>
-                </div>
+    </div>
+
+    <div class="gmail-field-list">
+        <div class="gmail-field-row email-autocomplete">
+            <label for="to" class="gmail-field-lbl"><?php echo _l('mailbox_to'); ?></label>
+            <input type="text" id="to" name="to" class="gmail-field-input" value="<?php echo htmlspecialchars($to, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Recipients (comma or semicolon separated)">
+            <div class="gmail-toggle-pills">
+                <button type="button" class="btn-link" onclick="$('#compose_cc_row').slideToggle(120);">Cc</button>
+                <button type="button" class="btn-link" onclick="$('#compose_bcc_row').slideToggle(120);">Bcc</button>
             </div>
         </div>
-        
+
+        <div class="gmail-field-row email-autocomplete" id="compose_cc_row" style="<?php echo $cc !== '' ? '' : 'display:none;'; ?>">
+            <label for="cc" class="gmail-field-lbl">Cc</label>
+            <input type="text" id="cc" name="cc" class="gmail-field-input" value="<?php echo htmlspecialchars($cc, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Cc recipients">
+        </div>
+
+        <div class="gmail-field-row email-autocomplete" id="compose_bcc_row" style="<?php echo $bcc !== '' ? '' : 'display:none;'; ?>">
+            <label for="bcc" class="gmail-field-lbl">Bcc</label>
+            <input type="text" id="bcc" name="bcc" class="gmail-field-input" value="<?php echo htmlspecialchars($bcc, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Bcc recipients">
+        </div>
+
+        <div class="gmail-field-row">
+            <label for="subject" class="gmail-field-lbl"><?php echo _l('mailbox_subject'); ?></label>
+            <input type="text" id="subject" name="subject" class="gmail-field-input gmail-subject-input" value="<?php echo htmlspecialchars($subject, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Subject">
+        </div>
+    </div>
+
+    <div class="gmail-editor-area">
+        <?php echo render_textarea('body', '', $initial_compose_body, [], [], '', 'tinymce-manual mailbox-tinymce'); ?>
+    </div>
+
+    <div class="gmail-attach-zone" data-attach-container>
+        <div class="gmail-attach-chips"></div>
+        <div class="gmail-file-inputs" style="display:none;">
+            <input type="file" extension="<?php echo str_replace('.', '', get_option('ticket_attachments_file_extensions')); ?>" filesize="<?php echo file_upload_max_size(); ?>" class="gmail-multi-file-input" name="attachments[]" multiple accept="<?php echo get_ticket_form_accepted_mimes(); ?>">
+        </div>
+    </div>
+
+    <div id="compose_schedule_row" class="gmail-schedule-box" style="<?php echo $scheduled_at !== '' ? '' : 'display:none;'; ?>">
         <?php echo render_datetime_input('scheduled_at', 'mailbox_scheduled_at', $scheduled_at); ?>
+    </div>
 
-        <div class="btn-group mbpull-left">
-            <a href="<?php echo admin_url().'mailbox'; ?>" class="btn btn-warning close-send-template-modal"><?php echo _l('cancel'); ?></a> 
-        </div>
-        <div class="pull-right">
+    <div class="gmail-composer-footer">
+        <div class="gmail-footer-left">
+            <button type="submit" name="sendmail" value="outbox" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary gmail-send-pill">
+                <i class="fa fa-paper-plane"></i> <?php echo _l('mailbox_send'); ?>
+            </button>
+            <button type="button" class="btn btn-default btn-sm gmail-attach-trigger" onclick="$(this).closest('form').find('.gmail-multi-file-input').trigger('click');">
+                <i class="fa fa-paperclip"></i> Attach files
+            </button>
+            <button type="button" class="btn btn-default btn-sm" onclick="$('#compose_schedule_row').slideToggle(120);">
+                <i class="fa fa-clock-o"></i> Schedule
+            </button>
             <?php if (!isset($mail)) { ?>
-                <button type="submit" name="sendmail" value="draft" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-primary mbot10">
-                    <i class="fa fa-file menu-icon"></i> <?php echo _l('mailbox_save_draft'); ?>
+                <button type="submit" name="sendmail" value="draft" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-default btn-sm">
+                    <i class="fa fa-save"></i> <?php echo _l('mailbox_save_draft'); ?>
                 </button>
             <?php } ?>
             <?php if (isset($mail) && !$mail->draft) { ?>
-                <a class="btn btn-info mbot10" type="button" data-toggle="modal" data-target="#customers_item_modal"><i class="fa fa-user"></i> <?php echo _l('assign_customers'); ?></a>
-                <a class="btn btn-success mbot10" type="button" data-toggle="modal" href="<?= admin_url('mailbox/insert_task_data'); ?>"><i class="fa fa-life-ring"></i> <?php echo _l('assign_task'); ?></a>
-                <button class="btn btn-succes mbot10s" type="button" data-toggle="modal" data-target="#sales_item_modal"><i class="fa fa-bullhorn"></i> <?php echo _l('assign_to_leads'); ?></button>
-                <button class="btn btn-danger mbot10" type="button" data-toggle="modal" data-target="#ticket_item_modal"><i class="fa fa-life-ring"></i> <?php echo _l('assign_to_tickets'); ?></button>
+                <a class="btn btn-default btn-sm" type="button" data-toggle="modal" data-target="#customers_item_modal"><i class="fa fa-user"></i> <?php echo _l('assign_customers'); ?></a>
+                <a class="btn btn-default btn-sm" type="button" href="<?= admin_url('mailbox/insert_task_data'); ?>"><i class="fa fa-life-ring"></i> <?php echo _l('assign_task'); ?></a>
+                <button class="btn btn-default btn-sm" type="button" data-toggle="modal" data-target="#sales_item_modal"><i class="fa fa-bullhorn"></i> <?php echo _l('assign_to_leads'); ?></button>
+                <button class="btn btn-default btn-sm" type="button" data-toggle="modal" data-target="#ticket_item_modal"><i class="fa fa-life-ring"></i> <?php echo _l('assign_to_tickets'); ?></button>
             <?php } ?>
-            <button type="submit" name="sendmail" value="outbox" autocomplete="off" data-loading-text="<?php echo _l('wait_text'); ?>" class="btn btn-info mbot10">
-                <i class="fa fa-paper-plane menu-icon"></i>
-                <?php echo _l('mailbox_send'); ?>
-            </button>
         </div>
+        <a href="<?php echo admin_url('mailbox'); ?>" class="btn btn-link text-danger btn-sm">
+            <i class="fa fa-trash"></i> Discard
+        </a>
     </div>
 </div>
 <?php echo form_close(); ?>

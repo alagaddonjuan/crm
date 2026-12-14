@@ -661,6 +661,25 @@ img.mr-2.rounded-circle {
     cursor: pointer;
     padding: 5px 0;
 }
+.gmail-field-row.email-autocomplete .receipts {
+    top: 100% !important;
+    left: 68px !important;
+    width: calc(100% - 68px) !important;
+    z-index: 1060 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14) !important;
+    max-height: 240px !important;
+    overflow-y: auto !important;
+    padding: 4px 0 !important;
+}
+.gmail-field-row.email-autocomplete .receipts .receipt {
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+    color: #1e293b !important;
+}
+.gmail-field-row.email-autocomplete .receipts .receipt:hover {
+    background: #f1f5f9 !important;
+}
 
 .mail-tag {
     display: inline;
@@ -3705,6 +3724,476 @@ body.mailbox-emails .dataTables_wrapper .pagination > li > a {
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
+}
+
+/* ====================================================
+   GMAIL-STYLE AVATARS, TRUST BAR, ATTACHMENT CARDS & COMPOSER
+   ==================================================== */
+.mailbox-initials-avatar {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    letter-spacing: 0.5px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+    flex-shrink: 0 !important;
+}
+
+.mailbox-recipient-summary {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    font-size: 12.5px !important;
+    color: #64748b !important;
+}
+
+.mailbox-meta-toggle-btn {
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    border-radius: 4px !important;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+    cursor: pointer !important;
+}
+.mailbox-meta-toggle-btn:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+.mailbox-sender-details-panel {
+    margin-top: 8px !important;
+    padding: 10px 12px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    color: #334155 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    line-height: 1.65 !important;
+}
+.mailbox-sender-details-panel .detail-lbl {
+    display: inline-block !important;
+    min-width: 48px !important;
+    color: #94a3b8 !important;
+    font-weight: 600 !important;
+}
+
+/* External Image Privacy / Trust Banner */
+.mailbox-image-trust-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 9px 14px !important;
+    margin-bottom: 14px !important;
+    background: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    border-radius: 6px !important;
+    font-size: 12.5px !important;
+    color: #78350f !important;
+}
+.mailbox-image-trust-bar .trust-bar-info {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+.mailbox-image-trust-bar .trust-bar-actions {
+    display: inline-flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+/* Gmail Attachment Cards Grid */
+.mailbox-attachments-section {
+    margin-top: 20px !important;
+    padding-top: 16px !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+.mailbox-attach-header {
+    font-size: 12.5px !important;
+    color: #334155 !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+.mailbox-attach-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
+    gap: 12px !important;
+}
+.mailbox-attach-card {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+.mailbox-attach-card:hover {
+    border-color: #93c5fd !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+.mailbox-attach-card .attach-preview-thumb {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 112px !important;
+    background: #f8fafc !important;
+    overflow: hidden !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+.mailbox-attach-card .attach-preview-thumb img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+.mailbox-attach-card .attach-preview-icon {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    height: 112px !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+.mailbox-attach-card .attach-preview-icon i {
+    font-size: 28px !important;
+}
+.mailbox-attach-card .attach-preview-icon span {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px !important;
+}
+.mailbox-attach-card .attach-card-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+}
+.mailbox-attach-card .attach-card-meta {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+.mailbox-attach-card .attach-card-name {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-decoration: none !important;
+}
+.mailbox-attach-card .attach-card-size {
+    font-size: 10.5px !important;
+    color: #94a3b8 !important;
+}
+.mailbox-attach-card .attach-download-btn {
+    color: #64748b !important;
+    padding: 4px 6px !important;
+    border-radius: 4px !important;
+    flex-shrink: 0 !important;
+}
+.mailbox-attach-card .attach-download-btn:hover {
+    background: #f1f5f9 !important;
+    color: #2563eb !important;
+}
+.mailbox-inline-attach-toggle {
+    margin-top: 12px !important;
+}
+
+/* Bottom Pill Bar & Inline Quick Reply Card */
+.mailbox-bottom-reply-wrap {
+    margin-top: 4px !important;
+}
+.mailbox-bottom-actions-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+}
+.mailbox-pill-btn {
+    border-radius: 20px !important;
+    padding: 7px 18px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+.mailbox-pill-btn:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+}
+.mailbox-quick-reply-card,
+.gmail-composer-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08) !important;
+    overflow: visible !important;
+}
+.quick-reply-header,
+.gmail-composer-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 10px 16px !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top-left-radius: 9px !important;
+    border-top-right-radius: 9px !important;
+}
+.quick-reply-title,
+.gmail-composer-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+}
+.gmail-mode-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 3px 10px !important;
+    border-radius: 14px !important;
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    flex-shrink: 0 !important;
+}
+.gmail-header-subj {
+    color: #475569 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 480px !important;
+}
+.quick-reply-header-actions,
+.gmail-composer-header-actions {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+.gmail-ai-btn {
+    background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+    border: none !important;
+    font-weight: 500 !important;
+}
+
+.gmail-field-list {
+    padding: 0 16px !important;
+    background: #ffffff !important;
+}
+.gmail-field-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 6px 0 !important;
+    position: relative !important;
+}
+.gmail-field-lbl {
+    width: 58px !important;
+    min-width: 58px !important;
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+}
+.gmail-field-input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    border: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    font-size: 13.5px !important;
+    color: #0f172a !important;
+    padding: 4px 0 !important;
+    box-shadow: none !important;
+}
+.gmail-subject-input {
+    font-weight: 600 !important;
+}
+.gmail-toggle-pills {
+    display: inline-flex !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+}
+.gmail-toggle-pills .btn-link {
+    font-size: 12px !important;
+    color: #64748b !important;
+    padding: 2px 5px !important;
+    text-decoration: none !important;
+}
+.gmail-toggle-pills .btn-link:hover {
+    color: #2563eb !important;
+    text-decoration: underline !important;
+}
+
+.gmail-editor-area {
+    padding: 10px 16px 4px !important;
+}
+.gmail-editor-area .tox-tinymce {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+}
+.quick-reply-editor-wrap {
+    padding: 12px 16px 4px !important;
+}
+.quick-reply-editable {
+    min-height: 110px !important;
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    outline: none !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    color: #1e293b !important;
+    padding: 6px 2px !important;
+}
+.quick-reply-editable:empty::before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+}
+.quick-reply-quote-bar,
+.gmail-quoted-section {
+    padding: 6px 16px 10px !important;
+}
+.gmail-quoted-bar {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+.gmail-dots-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2px 10px !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    cursor: pointer !important;
+    line-height: 1.25 !important;
+}
+.gmail-dots-btn:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+.gmail-quoted-preview-wrap {
+    margin-top: 10px !important;
+    padding: 12px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+}
+
+.gmail-forward-attachments,
+.gmail-attach-zone,
+.gmail-schedule-box {
+    padding: 6px 16px !important;
+}
+.gmail-forward-att-title {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    margin-bottom: 6px !important;
+}
+.gmail-attach-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+.gmail-attach-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 10px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    color: #1e293b !important;
+    max-width: 280px !important;
+}
+.gmail-attach-chip .chip-name {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+.gmail-attach-chip .chip-size {
+    color: #64748b !important;
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+}
+.gmail-attach-chip .chip-remove {
+    border: 0 !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    padding: 0 2px !important;
+    cursor: pointer !important;
+}
+.gmail-attach-chip .chip-remove:hover {
+    color: #dc2626 !important;
+}
+
+.quick-reply-footer,
+.gmail-composer-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 12px 16px !important;
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-bottom-left-radius: 9px !important;
+    border-bottom-right-radius: 9px !important;
+}
+.qr-footer-left,
+.gmail-footer-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+.gmail-send-pill {
+    border-radius: 20px !important;
+    padding: 7px 20px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
 }
 
 

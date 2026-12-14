@@ -1,75 +1,39 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 
 <div class="mailbox-detail-view">
-    <div class="email-media mailbox-sender-card">
-        <div class="mailbox-sender-left">
-            <div class="mailbox-sender-avatar">
-                <?php echo staff_profile_image($mailbox->from_staff_id, ['mr-2 rounded-circle']); ?>
-            </div>
-            <div class="mailbox-sender-info">
-                <div class="mailbox-sender-title">
-                    <strong><?php echo htmlspecialchars($mailbox->sender_name); ?></strong>
-                    <?php if (!empty($mailbox->from_email)) { ?>
-                        <span class="mailbox-sender-email">&lt;<?php echo htmlspecialchars($mailbox->from_email); ?>&gt;</span>
-                    <?php } ?>
-                </div>
-                <div class="mailbox-recipient-meta">
-                    <span><strong>To:</strong> <?php echo htmlspecialchars($mailbox->to); ?></span>
-                    <?php if (!empty($mailbox->cc)) { ?>
-                        <span class="mailbox-meta-divider">|</span>
-                        <span><strong>Cc:</strong> <?php echo htmlspecialchars($mailbox->cc); ?></span>
-                    <?php } ?>
-                </div>
-            </div>
-        </div>
-        <div class="mailbox-sender-right">
-            <span class="mailbox-date-badge">
-                <i class="fa fa-calendar" style="margin-right: 4px; color: #94a3b8;"></i>
-                <?php echo date('d/m/Y H:i', strtotime($mailbox->date_received)); ?>
-            </span>
-        </div>
-    </div>
+    <?php echo render_mailbox_sender_card($mailbox, 'inbox'); ?>
 
     <div class="email-body mailbox-body-card">
         <div id="ai-summary-container" style="display:none; margin-bottom: 20px;"></div>
-        <?php echo render_mailbox_isolated_body($mailbox->body, get_staff_user_id()); ?>
-        <?php 
-        // Debug: Check if attachments variable exists and has data
-        $has_attachments_in_db = isset($attachments) && !empty($attachments) && is_array($attachments) && count($attachments) > 0;
-        $has_attachment_flag = isset($mailbox->has_attachment) && $mailbox->has_attachment > 0;
-        
-        // Show attachments section if either condition is true
-        if ($has_attachment_flag || $has_attachments_in_db) { ?>
-            <div class="email-attch">
-                <p><?php echo _l('mailbox_file_attachment'); ?></p>
-                <div class="emai-img">
-                    <div class="">
-                        <?php 
-                        if ($has_attachments_in_db) {
-                            foreach ($attachments as $attachment) {
-                                if (isset($attachment['file_name']) && !empty($attachment['file_name'])) {
-                                    $attachment_url = module_dir_url(MAILBOX_MODULE).'uploads/'.$type.'/'.$mailbox->id.'/'.$attachment['file_name'];  ?>
-                                    <div class="mbot15 row" data-attachment-id="<?php echo isset($attachment['id']) ? $attachment['id'] : ''; ?>">
-                                        <div class="col-md-8">
-                                            <div class="mbpull-left"><i class="<?php echo get_mime_class(isset($attachment['file_type']) ? $attachment['file_type'] : ''); ?>"></i></div>
-                                            <a href="<?php echo $attachment_url; ?>" target="_blank"><?php echo htmlspecialchars($attachment['file_name']); ?></a>
-                                            <br />
-                                            <small class="text-muted"> <?php echo isset($attachment['file_type']) ? $attachment['file_type'] : ''; ?></small>
-                                        </div>
-                                    </div>
-                            <?php
-                                }
-                            }
-                        } else {
-                            // Show message if has_attachment flag is set but no records found
-                            echo '<p class="text-muted">Attachments expected but not found in database. Email ID: ' . $mailbox->id . ', Type: ' . $type . '</p>';
-                        }
-                        ?>
-                    </div>
-                </div>
-            </div>
-        <?php } ?>
+        <?php
+        $frame_id   = 'mailbox_detail_frame_' . (int)$mailbox->id;
+        $frame_meta = [];
+        $frame_html = render_mailbox_isolated_body(
+            $mailbox->body,
+            get_staff_user_id(),
+            ['id' => $frame_id],
+            [
+                'mail_id'      => $mailbox->id,
+                'type'         => 'inbox',
+                'attachments'  => isset($attachments) && is_array($attachments) ? $attachments : [],
+                'sender_email' => $mailbox->from_email ?? '',
+            ],
+            $frame_meta
+        );
+        echo render_mailbox_image_trust_banner($frame_meta, $frame_id);
+        echo $frame_html;
+
+        echo render_mailbox_attachments_grid(
+            isset($attachments) && is_array($attachments) ? $attachments : [],
+            $mailbox->id,
+            'inbox',
+            $frame_meta['inline_files'] ?? [],
+            $mailbox->has_attachment ?? 0
+        );
+        ?>
     </div>
+
+    <?php echo render_mailbox_quick_reply_bar($mailbox, 'inbox', isset($attachments) && is_array($attachments) ? $attachments : []); ?>
 
     <!-- Bottom Metadata & CRM Workflow Grid -->
     <div class="mailbox-detail-footer-grid">
