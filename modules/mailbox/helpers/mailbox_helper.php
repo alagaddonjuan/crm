@@ -1407,7 +1407,7 @@ function mailbox_heal_corporate_signature_images($html, $heal_external_broken = 
         $company_name = 'Q4I LTD';
     }
 
-    return preg_replace_callback('/<img\b([^>]*)>/is', function ($m) use ($local_url, $local_host, $base_domain, $use_https, $default_logo, $default_banner, $company_name, $heal_external_broken) {
+    $html = preg_replace_callback('/<img\b([^>]*)>/is', function ($m) use ($local_url, $local_host, $base_domain, $use_https, $default_logo, $default_banner, $company_name, $heal_external_broken) {
         $attrs = $m[1];
         if (!preg_match('/\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $sm)) {
             return $m[0];
@@ -1478,6 +1478,45 @@ function mailbox_heal_corporate_signature_images($html, $heal_external_broken = 
         );
         return '<img' . $new_attrs . '>';
     }, $html);
+
+    if ($heal_external_broken) {
+        $html = preg_replace_callback(
+            '/(<a\b[^>]*\bhref\s*=\s*(?:"https?:\/\/(?:www\.)?q4iltd\.com[^"]*"|\'https?:\/\/(?:www\.)?q4iltd\.com[^\']*\')[^>]*>\s*)<img\b([^>]*)>(\s*<\/a>)/is',
+            function ($am) use ($default_logo, $default_banner) {
+                $attrs = $am[2];
+                if (!preg_match('/\bsrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $sm)) {
+                    return $am[0];
+                }
+                $src = html_entity_decode(trim($sm[1] !== '' ? $sm[1] : ($sm[2] !== '' ? $sm[2] : ($sm[3] ?? ''))), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $is_broken = ($src === ''
+                    || stripos($src, 'cid:') === 0
+                    || preg_match('#^https?://mail\.google\.com/mail/#i', $src)
+                    || preg_match('#^https?://outlook\.(?:live|office|office365)\.com/#i', $src));
+                if (!$is_broken) {
+                    return $am[0];
+                }
+                $target = '';
+                if (preg_match('/max-width\s*:\s*580px|width\s*=\s*["\']?580|width\s*:\s*100%/i', $attrs)) {
+                    $target = $default_banner;
+                } elseif (preg_match('/\bheight\s*=\s*["\']?(?:4[0-9]|5[0-9]|60)["\']?|max-height\s*:\s*50px|height\s*:\s*50px|\bwidth\s*=\s*["\']?9[0-5]["\']?/i', $attrs)) {
+                    $target = $default_logo;
+                }
+                if ($target === '') {
+                    return $am[0];
+                }
+                $new_attrs = preg_replace(
+                    '/\bsrc\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+                    'src="' . htmlspecialchars($target, ENT_QUOTES, 'UTF-8') . '"',
+                    $attrs,
+                    1
+                );
+                return $am[1] . '<img' . $new_attrs . '>' . $am[3];
+            },
+            $html
+        );
+    }
+
+    return $html;
 }
 
 /**
@@ -1599,7 +1638,13 @@ function mailbox_prepare_isolated_email_html($body, $staff_id = null, $context =
             $clean = preg_replace('/<style\b[^>]*>.*?<\/style>/is', '', $clean);
         }
 
-        if (preg_match('/<body\b([^>]*)>(.*)<\/body>/is', $clean, $body_match)) {
+        // Remove outer document wrappers after extracting styles; keep quoted nested bodies intact
+        $clean = preg_replace('/<!DOCTYPE[^>]*>/i', '', $clean);
+        $clean = preg_replace('/<\/?(?:html|head)\b[^>]*>/i', '', $clean);
+        $clean = preg_replace('/<(title|base|link|meta|xml)\b[^>]*>(?:.*?<\/\1>)?/is', '', $clean);
+
+        // Only extract inner <body> when it wraps the ENTIRE message (never discard reply text above a quoted <body>!)
+        if (preg_match('/^\s*<body\b([^>]*)>(.*)<\/body>\s*$/is', $clean, $body_match)) {
             $attrs = $body_match[1];
             $clean = $body_match[2];
             $inline_parts = [];
@@ -1617,10 +1662,9 @@ function mailbox_prepare_isolated_email_html($body, $staff_id = null, $context =
             }
         }
 
-        // Remove outer document wrappers after extracting styles and body content
-        $clean = preg_replace('/<!DOCTYPE[^>]*>/i', '', $clean);
-        $clean = preg_replace('/<\/?(?:html|head|body)\b[^>]*>/i', '', $clean);
-        $clean = preg_replace('/<(title|base|link|meta)\b[^>]*>(?:.*?<\/\1>)?/is', '', $clean);
+        // Neutralize any nested <body>...</body> from quoted messages into safe <div> wrappers
+        $clean = preg_replace('/<body\b([^>]*)>/is', '<div$1>', $clean);
+        $clean = preg_replace('/<\/body\s*>/is', '</div>', $clean);
 
         if ($mail_id > 0 && !empty($attachments)) {
             $cid_res      = mailbox_resolve_cid_urls_in_html($clean, $mail_id, $type, $attachments);
@@ -1940,6 +1984,13 @@ function mailbox_build_clean_quote_html($mail, $action_type = 'inbox', $method =
     }
     $raw_body = mailbox_strip_legacy_foster_breaks($raw_body);
     $raw_body = mailbox_heal_corporate_signature_images($raw_body, true);
+    // Strip document-level wrappers from quoted emails so replies never embed nested <html><body> documents
+    $raw_body = preg_replace('/<!DOCTYPE[^>]*>/i', '', $raw_body);
+    $raw_body = preg_replace('/<(head|title|meta|base|link|xml|script|iframe)\b[^>]*>.*?<\/\1>/is', '', $raw_body);
+    $raw_body = preg_replace('/<(meta|base|link)\b[^>]*\/?>/is', '', $raw_body);
+    $raw_body = preg_replace('/<\/?html\b[^>]*>/is', '', $raw_body);
+    $raw_body = preg_replace('/<body\b([^>]*)>/is', '<div$1>', $raw_body);
+    $raw_body = preg_replace('/<\/body\s*>/is', '</div>', $raw_body);
 
     $date_raw = ($action_type === 'outbox') ? ($mail->date_sent ?? '') : ($mail->date_received ?? '');
     $date_fmt = !empty($date_raw) ? date('D, M j, Y \a\t g:i A', strtotime($date_raw)) : '';

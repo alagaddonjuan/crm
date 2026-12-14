@@ -1726,13 +1726,16 @@ function mailboxBuildIsolatedEmailDoc(rawHtml) {
     var extractedStyles = styleMatches.join('\n');
     clean = clean.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
 
-    var bodyMatch = clean.match(/<body\b[^>]*>([\s\S]*)<\/body>/i);
+    clean = clean.replace(/<!DOCTYPE[^>]*>/gi, '');
+    clean = clean.replace(/<\/?(?:html|head)\b[^>]*>/gi, '');
+    clean = clean.replace(/<(title|base|link|meta|xml)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
+    // Only unwrap <body> if it wraps the entire email; convert nested quoted <body> tags into <div> without discarding reply text above them
+    var bodyMatch = clean.match(/^\s*<body\b[^>]*>([\s\S]*)<\/body>\s*$/i);
     if (bodyMatch) {
         clean = bodyMatch[1];
+    } else {
+        clean = clean.replace(/<body\b([^>]*)>/gi, '<div$1>').replace(/<\/body\s*>/gi, '</div>');
     }
-    clean = clean.replace(/<!DOCTYPE[^>]*>/gi, '');
-    clean = clean.replace(/<\/?(?:html|head|body)\b[^>]*>/gi, '');
-    clean = clean.replace(/<(title|base|link|meta)\b[^>]*>(?:[\s\S]*?<\/\1>)?/gi, '');
     // Unwrap Google Image Proxy fragments pointing back to local CRM / corporate module images
     clean = clean.replace(/(<img\b[^>]*\bsrc\s*=\s*["'])https?:\/\/ci\d*\.googleusercontent\.com\/[^"'#]+#(https?:\/\/[^"']*?\/modules\/(?:mailbox|si_custom_theme)\/assets\/images\/[^"']*)(["'])/gi, '$1$2$3');
 
