@@ -1136,6 +1136,79 @@ class Q4i_restaurant extends AdminController
         redirect(admin_url('q4i_restaurant/operations_hr'));
     }
 
+    /* =========================================================================
+     * SLICE R4: EXECUTIVE COMMAND HUB, AI COPILOT, FEEDBACK LOOP & NRS
+     * ====================================================================== */
+
+    public function executive()
+    {
+        $fin      = $this->rest_model->branch_finance();
+        $loansSvc = $this->rest_model->loans();
+        $fbAi     = $this->rest_model->feedback_ai();
+        $branches = $fin->getBranches(true, false);
+        $branchId = (int) ($this->input->get('branch_id') ?: 0);
+        $targetDt = trim((string) ($this->input->get('nrs_date', true) ?: date('Y-m-d')));
+
+        $data['title']             = _l('q4i_rest_executive');
+        $data['settings']          = q4i_restaurant_get_settings();
+        $data['branches']          = $branches;
+        $data['filter_branch_id']  = $branchId;
+        $data['nrs_date']          = $targetDt;
+        $data['comparison']        = $fin->getGroupBranchComparison(date('Y-m-01'), date('Y-m-d'));
+        $data['loan_summary']      = $loansSvc->getPortfolioSummary(-1);
+        $data['leaderboard']       = $fbAi->getWaiterLeaderboard($branchId, date('Y-m-01'), date('Y-m-d'));
+        $data['feedback_rows']     = $fbAi->getRecentFeedback($branchId, 40);
+        $data['nrs_summary']       = $fbAi->getNrsComplianceSummary($targetDt, $branchId);
+        $data['ai_wallet']         = $fbAi->getAiWalletSnapshot();
+        $data['ai_reply']          = isset($this->session) ? $this->session->flashdata('q4i_rest_ai_reply') : null;
+        $data['has_acc_module']    = file_exists(FCPATH . 'modules/q4i_accounting/services/AiWalletService.php');
+
+        $this->load->view('q4i_restaurant/executive', $data);
+    }
+
+    public function ask_ai_advisor()
+    {
+        try {
+            $question = trim((string) $this->input->post('question', true));
+            $branchId = (int) $this->input->post('branch_id');
+            $res      = $this->rest_model->feedback_ai()->askAiAdvisor($question, $branchId, get_staff_user_id());
+            if ($this->input->is_ajax_request()) {
+                return $this->json_response(['ok' => true, 'result' => $res]);
+            }
+            if (isset($this->session)) {
+                $this->session->set_flashdata('q4i_rest_ai_reply', $res);
+            }
+        } catch (\Throwable $e) {
+            if ($this->input->is_ajax_request()) {
+                return $this->json_response(['ok' => false, 'message' => $e->getMessage()], 400);
+            }
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/executive'));
+    }
+
+    public function resolve_feedback($feedbackId)
+    {
+        try {
+            $this->rest_model->feedback_ai()->resolveFeedbackTicket((int) $feedbackId);
+            set_alert('success', 'Guest recovery case marked as resolved.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/executive'));
+    }
+
+    public function sync_nrs_b2b_invoice($orderId)
+    {
+        try {
+            $inv = $this->rest_model->sync_perfex_invoice((int) $orderId);
+            set_alert($inv ? 'success' : 'warning', $inv ? 'Perfex B2B Invoice created cleanly for NRS E-Invoicing.' : 'Could not link invoice client.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/executive'));
+    }
+
     private function handle_menu_image_upload()
     {
         if (empty($_FILES['image']['name']) || (int) ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {

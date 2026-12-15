@@ -134,7 +134,22 @@ class Menu extends ClientsController
         $data['order']        = $order;
         $data['settings']     = q4i_restaurant_get_settings();
         $data['company_name'] = get_option('companyname') ?: 'Q4I Restaurant';
+        $data['feedback']     = $this->db->where('order_id', (int) $order->id)->get(db_prefix() . 'q4i_rest_feedback')->row();
         $this->load->view('q4i_restaurant/public/order_status', $data);
+    }
+
+    public function submit_feedback($hash = '')
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $fb   = $this->rest_model->feedback_ai()->submitGuestFeedback($hash, (array) $post);
+            $msg  = ($fb->reward_coupon_code)
+                ? "Thank you — a Manager has been alerted & coupon {$fb->reward_coupon_code} issued for your next visit."
+                : 'Thank you for rating your experience!';
+            return $this->json_or_redirect(true, $msg, site_url('dine/order/' . $hash), 200, ['feedback' => $fb]);
+        } catch (\Throwable $e) {
+            return $this->json_or_redirect(false, $e->getMessage(), site_url('dine/order/' . $hash), 400);
+        }
     }
 
     private function json_or_redirect($ok, $message, $url, $statusCode = 200, array $extra = [])

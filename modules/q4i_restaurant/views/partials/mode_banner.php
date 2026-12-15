@@ -72,6 +72,9 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             <a href="<?= admin_url('q4i_restaurant/operations_hr'); ?>" class="btn <?= $activeNav === 'operations_hr' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-user-shield"></i> Clock-In, Fleet &amp; HR
             </a>
+            <a href="<?= admin_url('q4i_restaurant/executive'); ?>" class="btn <?= $activeNav === 'executive' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-robot"></i> Executive &amp; AI Hub
+            </a>
             <?php if (is_admin() || staff_can('edit', 'q4i_restaurant')) : ?>
                 <a href="<?= admin_url('q4i_restaurant/settings'); ?>" class="btn <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-sliders"></i> Setup

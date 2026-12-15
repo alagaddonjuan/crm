@@ -60,6 +60,47 @@
         <a href="<?= site_url('dine' . ($order->table_qr_token ? '/' . $order->table_qr_token : '')); ?>" class="btn btn-back">
             Back to Digital Menu
         </a>
+
+        <!-- Diner Experience Feedback & 3-Star Recovery Loop -->
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
+            <?php if (!empty($feedback)) : ?>
+                <div class="status-box" style="background:<?= $feedback->sentiment === 'negative' ? '#fef2f2' : '#ecfdf5'; ?>;color:<?= $feedback->sentiment === 'negative' ? '#991b1b' : '#065f46'; ?>;">
+                    Thank You! You rated us <?= number_format((float) $feedback->avg_rating, 1); ?> / 5.0
+                    <?php if (!empty($feedback->reward_coupon_code)) : ?>
+                        <div style="margin-top:8px;font-size:13px;">
+                            Recovery Gift Code: <code><?= html_escape($feedback->reward_coupon_code); ?></code> (A manager is reviewing your visit)
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php else : ?>
+                <h4 style="margin:0 0 10px;color:#0B3A75;">Rate Your Experience</h4>
+                <form method="post" action="<?= site_url('dine/submit_feedback/' . $order->order_hash); ?>">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+                        <div>
+                            <label style="font-size:12px;">Food (1-5)</label>
+                            <select name="rating_food" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+                                <option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px;">Service</label>
+                            <select name="rating_service" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+                                <option value="5">5 - Fast</option><option value="4">4 - Good</option><option value="3">3 - Slow</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px;">Ambience</label>
+                            <select name="rating_ambience" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+                                <option value="5">5 - Great</option><option value="4">4 - Good</option><option value="3">3 - Fair</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option>
+                            </select>
+                        </div>
+                    </div>
+                    <input type="text" name="customer_phone" value="<?= html_escape($order->customer_phone); ?>" placeholder="Phone / WhatsApp (for instant voucher)" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
+                    <textarea name="comment" rows="2" placeholder="Tell us how your meal or service went..." style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;"></textarea>
+                    <button type="submit" class="btn btn-pay" style="width:100%;border:none;cursor:pointer;">Submit Feedback</button>
+                </form>
+            <?php endif; ?>
+        </div>
     </div>
 
     <script>

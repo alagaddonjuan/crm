@@ -1529,4 +1529,10 @@ class Q4i_restaurant_model extends App_Model
         require_once dirname(__DIR__) . '/services/AttendanceFleetHrService.php';
         return new AttendanceFleetHrService($this);
     }
+
+    public function feedback_ai()
+    {
+        require_once dirname(__DIR__) . '/services/FeedbackAiNrsService.php';
+        return new FeedbackAiNrsService($this);
+    }
 }

@@ -173,13 +173,21 @@ function q4i_restaurant_init_menu_items()
         'position' => 11,
     ]);
 
+    $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
+        'slug'     => 'q4i-rest-executive',
+        'name'     => _l('q4i_rest_executive'),
+        'icon'     => 'fa fa-robot',
+        'href'     => admin_url('q4i_restaurant/executive'),
+        'position' => 12,
+    ]);
+
     if (is_admin() || staff_can('edit', Q4I_RESTAURANT_MODULE_NAME)) {
         $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
             'slug'     => 'q4i-rest-settings',
             'name'     => _l('q4i_rest_settings'),
             'icon'     => 'fa fa-sliders',
             'href'     => admin_url('q4i_restaurant/settings'),
-            'position' => 12,
+            'position' => 13,
         ]);
     }
 }
