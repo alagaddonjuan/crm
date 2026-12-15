@@ -8,6 +8,7 @@ class Q4i_accounting_model extends App_Model
     {
         parent::__construct();
         $this->load->helper('q4i_accounting/q4i_accounting');
+        q4i_accounting_ensure_schema($this);
     }
 
     /* =========================================================================
@@ -468,5 +469,108 @@ class Q4i_accounting_model extends App_Model
             $this->db->where('id', (int) $cl->id)->update($p . 'q4i_acc_clients', ['clientid' => $crmClientId]);
         }
         return $crmClientId;
+    }
+
+    /* =========================================================================
+     * V2 SERVICES: LEDGER, CAMA GOVERNANCE, AUDIT LOG & AI WALLET
+     * ====================================================================== */
+
+    /**
+     * @return \LedgerService
+     */
+    public function ledger()
+    {
+        require_once dirname(__DIR__) . '/services/LedgerService.php';
+        return new LedgerService($this->db);
+    }
+
+    /**
+     * @return \AuditLogService
+     */
+    public function audit()
+    {
+        require_once dirname(__DIR__) . '/services/AuditLogService.php';
+        return new AuditLogService($this->db);
+    }
+
+    /**
+     * @return \AiWalletService
+     */
+    public function ai_wallet()
+    {
+        require_once dirname(__DIR__) . '/services/AiWalletService.php';
+        return new AiWalletService($this);
+    }
+
+    public function get_cama_tasks($accClientId = 0, $status = '')
+    {
+        $p = db_prefix();
+        $this->db->select('t.*, cl.entity_name, cl.rc_number, cl.entity_code');
+        $this->db->from($p . 'q4i_acc_cama_tasks AS t');
+        $this->db->join($p . 'q4i_acc_clients AS cl', 'cl.id = t.acc_client_id', 'left');
+        if ((int) $accClientId > 0) {
+            $this->db->where('t.acc_client_id', (int) $accClientId);
+        }
+        if ($status !== '') {
+            $this->db->where('t.status', $status);
+        }
+        return $this->db->order_by('t.due_date', 'ASC')->limit(200)->get()->result();
+    }
+
+    public function save_cama_task(array $data)
+    {
+        $p           = db_prefix();
+        $accClientId = (int) ($data['acc_client_id'] ?? 0);
+        $obType      = trim((string) ($data['obligation_type'] ?? 'CAMA Annual Return'));
+        $period      = trim((string) ($data['period_label'] ?? date('Y')));
+        $dueDate     = substr((string) ($data['due_date'] ?? date('Y-m-d')), 0, 10);
+
+        if ($accClientId <= 0 || $obType === '' || $period === '') {
+            throw new \InvalidArgumentException('Client entity, obligation type, and period are required.');
+        }
+
+        $row = [
+            'acc_client_id'     => $accClientId,
+            'obligation_type'   => substr($obType, 0, 60),
+            'period_label'      => substr($period, 0, 40),
+            'due_date'          => $dueDate,
+            'assigned_staff_id' => (int) ($data['assigned_staff_id'] ?? (function_exists('get_staff_user_id') ? get_staff_user_id() : 0)),
+            'reviewer_staff_id' => (int) ($data['reviewer_staff_id'] ?? 0),
+            'partner_staff_id'  => (int) ($data['partner_staff_id'] ?? 0),
+            'status'            => 'not_started',
+            'updated_at'        => date('Y-m-d H:i:s'),
+        ];
+
+        $this->db->insert($p . 'q4i_acc_cama_tasks', $row);
+        $id = (int) $this->db->insert_id();
+        $created = $this->db->where('id', $id)->get($p . 'q4i_acc_cama_tasks')->row();
+        $this->audit()->record($accClientId, 'q4i_acc_cama_tasks', $id, 'create_cama_task', null, $created);
+        return $created;
+    }
+
+    public function advance_cama_task($taskId, $newStatus, $staffId = 0)
+    {
+        $allowed = ['not_started', 'making', 'checking', 'partner_approved', 'filed'];
+        if (!in_array($newStatus, $allowed, true)) {
+            throw new \InvalidArgumentException('Invalid governance status.');
+        }
+        $p    = db_prefix();
+        $task = $this->db->where('id', (int) $taskId)->get($p . 'q4i_acc_cama_tasks')->row();
+        if (!$task) {
+            throw new \RuntimeException('Governance task not found.');
+        }
+        if ($staffId <= 0 && function_exists('get_staff_user_id')) {
+            $staffId = (int) get_staff_user_id();
+        }
+        $update = ['status' => $newStatus, 'updated_at' => date('Y-m-d H:i:s')];
+        if ($newStatus === 'checking') {
+            $update['reviewer_staff_id'] = $staffId;
+        } elseif ($newStatus === 'partner_approved' || $newStatus === 'filed') {
+            $update['partner_staff_id'] = $staffId;
+        }
+        $this->db->where('id', (int) $task->id)->update($p . 'q4i_acc_cama_tasks', $update);
+        $after = $this->db->where('id', (int) $task->id)->get($p . 'q4i_acc_cama_tasks')->row();
+        $this->audit()->record((int) $task->acc_client_id, 'q4i_acc_cama_tasks', (int) $task->id, 'cama_' . $newStatus, $task, $after, $staffId);
+        return $after;
     }
 }

@@ -1,11 +1,16 @@
 <?php
 
 $lang['q4i_accounting']            = 'Accounting, Tax & Audit';
+$lang['q4i_acc_ledger']            = 'General Ledger & COA';
 $lang['q4i_acc_filings']           = 'Tax & Compliance Radar';
 $lang['q4i_acc_clients']           = 'Client Entities & TINs';
 $lang['q4i_acc_computations']      = 'VAT & CIT Worksheets';
 $lang['q4i_acc_engagements']       = 'Audit & PBC Workpapers';
+$lang['q4i_acc_governance']        = 'CAMA & Audit Log';
+$lang['q4i_acc_ai_credits']        = 'AI Tokens & BYOK';
 $lang['q4i_acc_settings']          = 'Firm Modes & Setup';
+$lang['q4i_acc_perm_check']        = 'Checker (Review Journals & Tax)';
+$lang['q4i_acc_perm_approve']      = 'Partner Approver (Post, Lock Period & Sign-Off)';
 
 $lang['q4i_acc_preset_book_title']  = 'Mode 1: Solo Bookkeeper / Tax Filer';
 $lang['q4i_acc_preset_book_desc']   = 'Monthly client receipt upload portal, VAT/PAYE/WHT filing deadline radar, and recurring retainer invoicing.';

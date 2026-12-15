@@ -59,4 +59,36 @@ class Accounting_public extends ClientsController
         }
         redirect(site_url('tax/portal/' . $cl->portal_token . '?uploaded=1'));
     }
+
+    /**
+     * Master-context HMAC-verified AI Credit Pack checkout endpoint for SaaS tenants (/tax/ai_topup).
+     *
+     * @return void
+     */
+    public function ai_topup()
+    {
+        if (function_exists('perfex_saas_is_tenant') && perfex_saas_is_tenant()) {
+            show_404();
+        }
+        $walletId = (int) $this->input->get('w');
+        $clientId = (int) $this->input->get('c');
+        $packKey  = trim((string) $this->input->get('p', true));
+        $slug     = trim((string) $this->input->get('s', true));
+        $ts       = (int) $this->input->get('t');
+        $sig      = trim((string) $this->input->get('sig', true));
+
+        $secret   = defined('APP_ENC_KEY') && APP_ENC_KEY !== '' ? APP_ENC_KEY : 'q4i_saas_topup_hmac';
+        $expected = hash_hmac('sha256', "{$walletId}|{$clientId}|{$packKey}|{$slug}|{$ts}", $secret);
+        if (!hash_equals($expected, $sig) || abs(time() - $ts) > 900 || $walletId <= 0 || $clientId <= 0) {
+            show_error('Invalid or expired AI token checkout request.', 403);
+        }
+
+        $res = $this->acc_model->ai_wallet()->createTopupInvoice($packKey, $clientId, $slug);
+        $this->load->model('invoices_model');
+        $inv = $this->invoices_model->get((int) $res['invoice_id']);
+        if ($inv && !empty($inv->hash)) {
+            redirect(site_url('invoice/' . (int) $inv->id . '/' . $inv->hash));
+        }
+        redirect(site_url('clients/invoices'));
+    }
 }

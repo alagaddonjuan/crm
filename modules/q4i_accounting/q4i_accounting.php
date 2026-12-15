@@ -42,10 +42,12 @@ function q4i_accounting_permissions()
 {
     $capabilities = [
         'capabilities' => [
-            'view'   => _l('permission_view') . ' (' . _l('permission_global') . ')',
-            'create' => _l('permission_create'),
-            'edit'   => _l('permission_edit'),
-            'delete' => _l('permission_delete'),
+            'view'            => _l('permission_view') . ' (' . _l('permission_global') . ')',
+            'create'          => _l('permission_create'),
+            'edit'            => _l('permission_edit'),
+            'check_review'    => _l('q4i_acc_perm_check'),
+            'partner_approve' => _l('q4i_acc_perm_approve'),
+            'delete'          => _l('permission_delete'),
         ],
     ];
     register_staff_capabilities(Q4I_ACCOUNTING_MODULE_NAME, $capabilities, _l('q4i_accounting'));
@@ -67,11 +69,19 @@ function q4i_accounting_init_menu_items()
     ]);
 
     $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-ledger',
+        'name'     => _l('q4i_acc_ledger'),
+        'icon'     => 'fa fa-book',
+        'href'     => admin_url('q4i_accounting/ledger'),
+        'position' => 1,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
         'slug'     => 'q4i-acc-filings',
         'name'     => _l('q4i_acc_filings'),
         'icon'     => 'fa fa-calendar-check',
         'href'     => admin_url('q4i_accounting/filings'),
-        'position' => 1,
+        'position' => 2,
     ]);
 
     $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
@@ -79,7 +89,7 @@ function q4i_accounting_init_menu_items()
         'name'     => _l('q4i_acc_clients'),
         'icon'     => 'fa fa-building',
         'href'     => admin_url('q4i_accounting/clients'),
-        'position' => 2,
+        'position' => 3,
     ]);
 
     if ($settings['enable_tax_calc']) {
@@ -88,7 +98,7 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_computations'),
             'icon'     => 'fa fa-file-invoice-dollar',
             'href'     => admin_url('q4i_accounting/computations'),
-            'position' => 3,
+            'position' => 4,
         ]);
     }
 
@@ -98,17 +108,33 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_engagements'),
             'icon'     => 'fa fa-folder-open',
             'href'     => admin_url('q4i_accounting/engagements'),
-            'position' => 4,
+            'position' => 5,
         ]);
     }
 
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-governance',
+        'name'     => _l('q4i_acc_governance'),
+        'icon'     => 'fa fa-shield-halved',
+        'href'     => admin_url('q4i_accounting/governance'),
+        'position' => 6,
+    ]);
+
     if (is_admin() || staff_can('edit', Q4I_ACCOUNTING_MODULE_NAME)) {
+        $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+            'slug'     => 'q4i-acc-ai-credits',
+            'name'     => _l('q4i_acc_ai_credits'),
+            'icon'     => 'fa fa-coins',
+            'href'     => admin_url('q4i_accounting/ai_credits'),
+            'position' => 7,
+        ]);
+
         $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
             'slug'     => 'q4i-acc-settings',
             'name'     => _l('q4i_acc_settings'),
             'icon'     => 'fa fa-sliders',
             'href'     => admin_url('q4i_accounting/settings'),
-            'position' => 5,
+            'position' => 8,
         ]);
     }
 }
@@ -122,6 +148,7 @@ function q4i_accounting_handle_invoice_payment($paymentId)
     $payment = $CI->payments_model->get($paymentId);
     if ($payment && !empty($payment->invoiceid)) {
         $CI->q4i_accounting_model->handle_perfex_invoice_paid((int) $payment->invoiceid, $payment);
+        $CI->q4i_accounting_model->ai_wallet()->fulfillTopupByInvoice((int) $payment->invoiceid);
     }
 }
 

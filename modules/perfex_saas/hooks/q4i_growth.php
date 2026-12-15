@@ -294,6 +294,14 @@ function perfex_saas_q4i_after_payment_added($paymentId)
 
     $CI->load->model(PERFEX_SAAS_MODULE_NAME . '/perfex_saas_growth_model');
     $CI->perfex_saas_growth_model->process_invoice_commission((int) $payment->invoiceid, $paymentId);
+
+    // Fulfill any prepaid Q4I AI Token Pack invoice on Master automatically
+    $aiServiceFile = FCPATH . 'modules/q4i_accounting/services/AiWalletService.php';
+    if (file_exists($aiServiceFile)) {
+        require_once $aiServiceFile;
+        $aiWallet = new AiWalletService($CI);
+        $aiWallet->fulfillTopupByInvoice((int) $payment->invoiceid);
+    }
 }
 
 // Add Referrals & Wallet menu item in Client Portal
