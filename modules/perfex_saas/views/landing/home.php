@@ -77,6 +77,7 @@ $registerTo = $register_url ?? perfex_saas_q4i_landing_register_url();
             </h1>
             <div class="q4i-hero-badges">
               <span class="q4i-hero-pill">10 Industry Suites Included</span>
+              <span class="q4i-hero-pill">Offline POS, IFRS Accounting &amp; AI</span>
               <span class="q4i-hero-pill">Paystack, Flutterwave &amp; RexPay Ready</span>
               <span class="q4i-hero-pill">14-Day Free Trial</span>
             </div>

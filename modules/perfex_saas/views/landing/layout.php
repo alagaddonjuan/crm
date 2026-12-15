@@ -69,8 +69,8 @@ $navLinks = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" />
     <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=3" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=3" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=4" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=4" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=6" />
     <?php hooks()->do_action('q4i_landing_head'); ?>
   </head>
 
@@ -80,7 +80,7 @@ $navLinks = [
       <div class="loading-container">
         <div class="loading"></div>
         <div id="loading-icon">
-          <img src="<?= perfex_saas_q4i_landing_asset('images/q4i-icon.svg'); ?>" alt="<?= html_escape($brand['brand_name']); ?>" />
+          <img src="<?= html_escape($brand['loader_logo_url'] ?? $brand['logo_url']); ?>" alt="<?= html_escape($brand['brand_name']); ?>" onerror="this.onerror=null;this.src='<?= html_escape($brand['icon_url']); ?>';" />
         </div>
       </div>
     </div>
@@ -346,7 +346,7 @@ $navLinks = [
                               <li>
                                 <span class="q4i-office-country"><?= html_escape($office['label']); ?></span>
                                 <?php foreach ($office['lines'] as $addrLine) : ?>
-                                  <span style="display:block;"><?= html_escape($addrLine); ?></span>
+                                  <span class="q4i-office-line"><?= html_escape($addrLine); ?></span>
                                 <?php endforeach; ?>
                               </li>
                             <?php endforeach; ?>

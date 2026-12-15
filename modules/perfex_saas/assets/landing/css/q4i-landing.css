@@ -4,6 +4,30 @@
   --fa-font-sharp-solid: var(--fa-font-solid);
 }
 
+/* Branded Circular Preloader Emblem inside rotating ring */
+.preloader #loading-icon {
+  width: 82px;
+  height: 82px;
+  max-width: 82px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: radial-gradient(circle, rgba(20, 30, 56, 0.96) 0%, rgba(8, 12, 24, 0.98) 100%);
+  border: 1.5px solid rgba(115, 151, 233, 0.45);
+  box-shadow: 0 0 24px rgba(115, 151, 233, 0.28);
+}
+
+.preloader #loading-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
 /* Explicit Header, Offcanvas, and Footer Brand Sizing matching SaasLyn proportions */
 .header-one__logo.q4i-brand-logo img {
   height: 54px;
@@ -268,6 +292,48 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
+}
+
+.q4i-pricing-grid[data-count="4"] .pricing__item {
+  padding: 28px 22px;
+}
+
+.q4i-pricing-grid .pricing-header .plan-type {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 56px;
+}
+
+.q4i-pricing-grid[data-count="4"] .pricing-header .plan-type {
+  font-size: clamp(19px, 1.55vw, 23px);
+}
+
+.q4i-pricing-grid .pricing-header .plan-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px !important;
+}
+
+.q4i-pricing-grid .pricing-header .plan-info .price {
+  font-size: clamp(23px, 2.05vw, 33px);
+  padding: 9px 15px;
+  letter-spacing: -0.03em;
+  max-width: 100%;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.q4i-pricing-grid .pricing-header .plan-info .period {
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.82;
+  padding-left: 4px;
 }
 
 .q4i-pricing-grid .pricing-body {
@@ -281,10 +347,6 @@
 .q4i-pricing-grid .pricing-footer .saaslyn-1-btn {
   padding: 15px 18px;
   font-size: 15px;
-  white-space: nowrap;
-}
-
-.pricing__item .pricing-header .plan-info .period {
   white-space: nowrap;
 }
 
@@ -314,6 +376,12 @@
   color: #fff;
   font-weight: 600;
   vertical-align: middle;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.q4i-pricing-grid .q4i-plan-badge {
+  margin-left: 0;
 }
 
 .q4i-pricing-grid .pricing__item.q4i-featured-plan {
@@ -324,7 +392,12 @@
 /* Footer Dual-Office & VAT layout */
 .q4i-office-list li {
   line-height: 1.5;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.q4i-office-list .q4i-office-line {
+  display: block;
+  margin-bottom: 4px;
 }
 
 .q4i-office-country {

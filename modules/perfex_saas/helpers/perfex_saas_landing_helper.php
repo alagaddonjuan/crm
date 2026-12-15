@@ -28,10 +28,7 @@ function perfex_saas_q4i_landing_brand()
 
     $legalName = 'Q4I Limited';
     $vatNumber = 'VAT Number: 31592617';
-    $phone     = trim((string) get_option('company_phonenumber'));
-    if ($phone === '') {
-        $phone = '+234 800 744 276';
-    }
+    $phone     = '+234 904 022 5843';
 
     $email = trim((string) get_option('smtp_email'));
     if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -40,10 +37,10 @@ function perfex_saas_q4i_landing_brand()
 
     $offices = [
         [
-            'label' => 'Nigeria Offices',
+            'label' => 'Nigeria Offices (Lagos)',
             'lines' => [
                 '10, Dolo Oyekan Street, Lekki 1, Lagos.',
-                '215/219 Ikorodu Road, Obanikoro',
+                '215/219 Ikorodu Road, Obanikoro, Lagos',
             ],
         ],
         [
@@ -53,12 +50,16 @@ function perfex_saas_q4i_landing_brand()
             ],
         ],
     ];
-    $address = '10, Dolo Oyekan Street, Lekki 1, Lagos. | 215/219 Ikorodu Road, Obanikoro | 800 Ingleside Avenue, Suite C2, Catonsville MD 21228';
+    $address = '10, Dolo Oyekan Street, Lekki 1, Lagos. | 215/219 Ikorodu Road, Obanikoro, Lagos | 800 Ingleside Avenue, Suite C2, Catonsville MD 21228';
 
     $uploadedLogo = trim((string) get_option('company_logo'));
-    $logoUrl = ($uploadedLogo !== '' && is_file(FCPATH . 'uploads/company/' . $uploadedLogo))
+    $hasUploaded  = ($uploadedLogo !== '' && is_file(FCPATH . 'uploads/company/' . $uploadedLogo));
+    $logoUrl = $hasUploaded
         ? base_url('uploads/company/' . $uploadedLogo)
         : perfex_saas_q4i_landing_asset('images/q4i-logo.svg');
+    $loaderLogoUrl = $hasUploaded
+        ? $logoUrl
+        : perfex_saas_q4i_landing_asset('images/q4i-icon.png');
 
     $favicon = trim((string) get_option('favicon'));
     $faviconUrl = ($favicon !== '' && is_file(FCPATH . 'uploads/company/' . $favicon))
@@ -91,8 +92,9 @@ function perfex_saas_q4i_landing_brand()
         'office_hours'   => 'Mon - Fri, 08:30 AM - 05:30 PM WAT',
         'socials'        => $socials,
         'logo_url'       => $logoUrl,
+        'loader_logo_url'=> $loaderLogoUrl,
         'fallback_logo'  => perfex_saas_q4i_landing_asset('images/q4i-logo.svg'),
-        'icon_url'       => perfex_saas_q4i_landing_asset('images/q4i-icon.svg'),
+        'icon_url'       => perfex_saas_q4i_landing_asset('images/q4i-icon.png'),
         'favicon_url'    => $faviconUrl,
         'preview_image'  => $previewImage,
         'preview_width'  => 1200,
@@ -111,11 +113,11 @@ function perfex_saas_q4i_landing_industries()
     return [
         [
             'slug'     => 'q4i_restaurant',
-            'badge'    => 'Food & Hospitality',
-            'name'     => 'Restaurants & Cloud Kitchens',
+            'badge'    => 'Food & Multi-Branch ERP',
+            'name'     => 'Restaurants, Cloud Kitchens & QSR',
             'icon'     => 'fa-regular fa-utensils',
-            'summary'  => 'Run dine-in table maps, quick-service POS, and high-volume delivery dispatch with live kitchen routing.',
-            'features' => ['Table & Waiter Order Flow', 'Real-Time Kitchen Display (KDS)', '3 Dedicated Onboarding Modes'],
+            'summary'  => 'Run offline-ready PWA POS, Strong Room blind receiving, butcher yield tracking, zero-trust petty cash & 1-click night audit GL.',
+            'features' => ['Offline PWA POS, KDS & QR Dining', 'Strong Room, Yield & Waybill Stock', 'Zero-Trust Petty Cash, Night Audit & AI'],
         ],
         [
             'slug'     => 'q4i_lounge',
@@ -175,11 +177,11 @@ function perfex_saas_q4i_landing_industries()
         ],
         [
             'slug'     => 'q4i_accounting',
-            'badge'    => 'Finance & Practice',
+            'badge'    => 'IFRS GL & Tax Audit',
             'name'     => 'Accounting, Tax & Audit Firms',
             'icon'     => 'fa-regular fa-calculator',
-            'summary'  => 'Stay ahead of FIRS VAT/CIT/WHT statutory deadlines with automated checklists, PBC portals, and partner sign-off.',
-            'features' => ['Nigerian Statutory Tax Radar', 'Client PBC Document Collection', 'Partner Audit Workpaper Sign-Off'],
+            'summary'  => 'Run multi-client IFRS general ledgers, AI receipt OCR, 3-way bank reconciliation, 2026 NTA tax computation & client PBC portals.',
+            'features' => ['IFRS Double-Entry GL & Excel/OCR', '2026 NTA Tax Engine & TCC Vault', 'Credit Packs, Audit Binder & Portal'],
         ],
         [
             'slug'     => 'q4i_church',
@@ -215,13 +217,13 @@ function perfex_saas_q4i_landing_features()
         ],
         [
             'title'       => '10 Built-In Industry Suites',
-            'description' => 'Turn on hospitality, medical clinics, salons, tech agencies, creator studios, accounting firms, or church tools inside one workspace.',
+            'description' => 'Activate multi-branch Restaurant ERP, IFRS Accounting & Tax, clinics, salons, hotels, agencies, creator studios, or churches inside one workspace.',
             'active'      => false,
             'icon'        => 'fa-regular fa-layer-group',
         ],
         [
-            'title'       => 'WhatsApp, Mailbox & AI Copilots',
-            'description' => 'Respond faster across shared email inboxes, WhatsApp touchpoints, support tickets, and built-in AI assistance.',
+            'title'       => 'WhatsApp, Mailbox & Hybrid AI Copilots',
+            'description' => 'Accelerate work with AI Receipt OCR, Mailbox drafting & Executive Copilots powered by your own API key (BYOK) or prepaid AI credits.',
             'active'      => false,
             'icon'        => 'fa-regular fa-comments',
         ],
@@ -360,11 +362,19 @@ function perfex_saas_q4i_landing_faqs()
         ],
         [
             'question' => 'Can I switch industries or upgrade plans as my business grows?',
-            'answer'   => 'Yes. You can start on Starter or SME Growth and upgrade to Agency anytime to unlock multi-branch workspaces (up to 3 instances) and all 10 specialized industry suites without migrating data.',
+            'answer'   => 'Yes. You can start on Starter or SME Growth and upgrade to Agency anytime to unlock multi-branch workspaces (up to 3 instances) and all 10 specialized industry suites—including Multi-Branch Restaurant ERP and IFRS Accounting & Tax—without migrating data.',
+        ],
+        [
+            'question' => 'What makes the Multi-Branch Restaurant ERP and Accounting suites different?',
+            'answer'   => 'The Restaurant ERP ships with offline-ready PWA POS, Kitchen Display (KDS), Strong Room blind receiving, butcher yield tracking, zero-trust petty cash, and 1-click night audit GL posting. Our Accounting suite adds multi-client IFRS general ledgers, AI receipt OCR, 3-way bank reconciliation, 2026 NTA tax computation, audit binders, and a client PBC portal.',
+        ],
+        [
+            'question' => 'How do AI features, receipt OCR, and token billing work?',
+            'answer'   => 'Tenants can bring their own Gemini/OpenAI API key (BYOK) for zero-markup AI execution across Receipt OCR, Mailbox Drafting, and Executive Copilots, or purchase prepaid Q4I AI credit packs directly from their workspace.',
         ],
         [
             'question' => 'Can I use my own company domain name instead of a subdomain?',
-            'answer'   => 'Subdomains are available on every plan, while SME Growth and Agency plans also support mapping your own custom domain directly to your branded CRM portal.',
+            'answer'   => 'Subdomains (e.g. yourcompany.q4iltd.com) are included on every plan, while SME Growth, Agency, and Enterprise plans also support mapping your own custom business domain directly to your branded CRM portal.',
         ],
         [
             'question' => 'What happens when my 14-day free trial ends?',
@@ -627,11 +637,11 @@ function perfex_saas_q4i_landing_seo($pageKey, array $brand, array $context = []
 
     $homeDesc = $customDesc !== ''
         ? $customDesc
-        : 'All-in-one cloud CRM & multi-industry SaaS platform by ' . $legalName . '. Accept Paystack, Flutterwave & RexPay payments, run HR payroll, inventory & 10 specialized industry suites. Start a 14-day free trial.';
+        : 'All-in-one cloud CRM & multi-industry SaaS platform by ' . $legalName . '. Accept Paystack, Flutterwave & RexPay payments, run offline Restaurant ERP POS, IFRS Accounting & 2026 NTA Tax, AI OCR, HR payroll & 10 specialized suites. Start a 14-day free trial.';
 
     $baseKeywords = $customKw !== ''
         ? $customKw
-        : 'Q4I CRM, cloud CRM Nigeria, multi-industry CRM SaaS, Paystack billing CRM, Flutterwave invoicing, RexPay CRM, restaurant POS CRM, hotel PMS Nigeria, clinic EMR SaaS, salon booking software, HR payroll CRM';
+        : 'Q4I CRM, cloud CRM Nigeria, multi-industry CRM SaaS, Paystack billing CRM, Flutterwave invoicing, RexPay CRM, offline restaurant POS ERP, IFRS accounting software Nigeria, 2026 NTA tax calculator, hotel PMS Nigeria, clinic EMR SaaS, HR payroll CRM';
 
     $indexRobots   = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     $noindexRobots = 'noindex, nofollow';
@@ -645,16 +655,16 @@ function perfex_saas_q4i_landing_seo($pageKey, array $brand, array $context = []
             'robots'      => $indexRobots,
         ],
         'features' => [
-            'title'       => 'Platform Features — Sales CRM, Billing, HR Payroll & AI | ' . $brandName,
-            'description' => 'Explore ' . $brandName . ' core capabilities: lead & deal pipelines, Paystack, Flutterwave & RexPay invoicing, shared WhatsApp & mailbox, HR payroll, inventory, and custom domains.',
-            'keywords'    => 'CRM features, automated invoicing Nigeria, Paystack Flutterwave RexPay CRM, WhatsApp CRM, HR payroll inventory CRM, ' . $baseKeywords,
+            'title'       => 'Platform Features — Sales CRM, Billing, Offline POS, IFRS GL & AI | ' . $brandName,
+            'description' => 'Explore ' . $brandName . ' capabilities: sales & deal pipelines, Paystack, Flutterwave & RexPay invoicing, multi-branch Restaurant ERP & Offline PWA POS, IFRS Accounting & 2026 NTA Tax, Hybrid BYOK/Prepaid AI Copilots, HR payroll & custom domains.',
+            'keywords'    => 'CRM features, automated invoicing Nigeria, Paystack Flutterwave RexPay CRM, offline PWA POS, IFRS general ledger CRM, hybrid BYOK AI credits, HR payroll inventory CRM, ' . $baseKeywords,
             'canonical'   => site_url('features'),
             'robots'      => $indexRobots,
         ],
         'industries' => [
-            'title'       => '10 Industry CRM Suites — Hospitality, Clinics, Salons, Agencies & Churches | ' . $brandName,
-            'description' => 'Launch ready-made vertical suites for restaurants, lounges, hotels, clinics & EMR, physiotherapy, salons & spas, web agencies, creator studios, accounting firms, and churches.',
-            'keywords'    => 'restaurant cloud kitchen POS, hotel PMS CRM, hospital EMR software Nigeria, physiotherapy rehab CRM, salon booking CRM, web agency CRM, church administration software',
+            'title'       => '10 Industry CRM Suites — Restaurant ERP, IFRS Accounting, Clinics & More | ' . $brandName,
+            'description' => 'Launch vertical suites for multi-branch restaurants (Offline POS, Strong Room, Yield & Night Audit), accounting & audit firms (IFRS GL, AI OCR, 2026 NTA Tax & PBC portal), lounges, hotels, clinics & EMR, salons, agencies, creators, and churches.',
+            'keywords'    => 'multi-branch restaurant ERP Nigeria, offline PWA POS CRM, IFRS accounting practice CRM, 2026 NTA tax audit software, hotel PMS CRM, hospital EMR software Nigeria, salon booking CRM, web agency CRM, church administration software',
             'canonical'   => site_url('industries'),
             'robots'      => $indexRobots,
         ],
@@ -795,7 +805,7 @@ function perfex_saas_q4i_landing_schema_json($pageKey, array $brand, array $seo,
             'name'    => 'Q4I Limited — Obanikoro Office',
             'address' => [
                 '@type'           => 'PostalAddress',
-                'streetAddress'   => '215/219 Ikorodu Road, Obanikoro',
+                'streetAddress'   => '215/219 Ikorodu Road, Obanikoro, Lagos',
                 'addressLocality' => 'Lagos',
                 'addressRegion'   => 'LA',
                 'addressCountry'  => 'NG',
@@ -909,7 +919,9 @@ function perfex_saas_q4i_landing_schema_json($pageKey, array $brand, array $seo,
                 'Lead, Deal & Client CRM',
                 'Paystack, Flutterwave & RexPay Billing',
                 '10 Built-In Industry Suites',
-                'WhatsApp, Shared Mailbox & AI Copilots',
+                'Multi-Branch Restaurant ERP & Offline PWA POS',
+                'IFRS Accounting, 2026 NTA Tax & AI Receipt OCR',
+                'WhatsApp, Shared Mailbox & Hybrid AI Copilots (BYOK & Credits)',
                 'HR, Payroll & Inventory Control',
                 'Dedicated Subdomains & Custom Domains',
             ],
