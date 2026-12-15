@@ -9,7 +9,15 @@ $lang['q4i_rest_kitchen']                     = 'Kitchen Display (KDS)';
 $lang['q4i_rest_orders']                      = 'Orders & Bills';
 $lang['q4i_rest_menu']                        = 'Menu & Recipes';
 $lang['q4i_rest_reports']                     = 'Shift Z-Report';
+$lang['q4i_rest_branches']                    = 'Branches & Finance';
+$lang['q4i_rest_petty_cash']                  = 'Petty Cash Imprest';
+$lang['q4i_rest_night_audit']                 = 'Night Audit & Loans';
 $lang['q4i_rest_settings']                    = 'Operating Mode & Setup';
+$lang['q4i_rest_perm_branch_mgr']             = 'Branch Manager (Tier-1 Cash <= ₦10k, Night Audit, Void PIN)';
+$lang['q4i_rest_perm_ops']                    = 'Operations Head (Tier-2 Cash <= ₦100k, Stock Approvals)';
+$lang['q4i_rest_perm_md']                     = 'MD / Owner (All Branches, Tier-3 Capex, Full P&L)';
+$lang['q4i_rest_perm_storekeeper']            = 'Storekeeper (Blind Counts & Requests, No Cost Price)';
+$lang['q4i_rest_perm_accountant']             = 'Accountant (Close Cash Change Loop, GL & Payroll Link)';
 
 // Operating Modes & Presets
 $lang['q4i_rest_preset_counter_title']        = 'Mode 1: Quick Counter / Fast-Food';

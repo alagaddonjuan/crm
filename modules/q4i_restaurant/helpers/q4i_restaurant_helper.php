@@ -2,7 +2,7 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 
-define('Q4I_RESTAURANT_DB_VERSION', '1.0.0');
+define('Q4I_RESTAURANT_DB_VERSION', '2.0.0');
 
 /**
  * Available 1-click industry presets covering Counter Fast-Food,
@@ -307,6 +307,254 @@ function q4i_restaurant_install_schema($CI = null)
             KEY `order_id` (`order_id`),
             KEY `menu_item_id` (`menu_item_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_branches' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_branches` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `branch_code` varchar(30) NOT NULL,
+            `name` varchar(120) NOT NULL,
+            `is_hub_strong_room` tinyint(1) NOT NULL DEFAULT '0',
+            `warehouse_id` int NOT NULL DEFAULT '0',
+            `wip_warehouse_id` int NOT NULL DEFAULT '0',
+            `acc_client_id` int NOT NULL DEFAULT '0',
+            `address` varchar(255) DEFAULT NULL,
+            `allowed_wifi_ips` varchar(255) DEFAULT NULL,
+            `latitude` decimal(10,8) DEFAULT NULL,
+            `longitude` decimal(11,8) DEFAULT NULL,
+            `geofence_meters` int NOT NULL DEFAULT '150',
+            `consumption_tax_pct` decimal(5,2) NOT NULL DEFAULT '0.00',
+            `is_active` tinyint(1) NOT NULL DEFAULT '1',
+            `created_at` datetime DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_branch_code` (`branch_code`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_units' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_units` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `commodity_id` int NOT NULL,
+            `buying_unit_name` varchar(40) NOT NULL DEFAULT '50kg Bag',
+            `counting_unit_name` varchar(40) NOT NULL DEFAULT 'Bag',
+            `recipe_unit_name` varchar(40) NOT NULL DEFAULT 'Grams',
+            `buy_to_recipe_factor` decimal(16,4) NOT NULL DEFAULT '50000.0000',
+            `count_to_recipe_factor` decimal(16,4) NOT NULL DEFAULT '50000.0000',
+            `agreed_vendor_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_commodity` (`commodity_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_procure' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_procure` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `batch_code` varchar(40) NOT NULL,
+            `branch_id` int NOT NULL,
+            `commodity_id` int NOT NULL,
+            `vendor_name` varchar(160) DEFAULT NULL,
+            `step_stage` varchar(30) NOT NULL DEFAULT 'requested',
+            `urgency` varchar(20) NOT NULL DEFAULT 'normal',
+            `purpose` varchar(255) DEFAULT NULL,
+            `ordered_qty` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `blind_received_qty` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `unit_cost` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `raw_weight_kg` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `usable_yield_kg` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `waste_loss_kg` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `yield_pct` decimal(6,2) NOT NULL DEFAULT '0.00',
+            `expiry_date` date DEFAULT NULL,
+            `requested_by` int NOT NULL DEFAULT '0',
+            `approved_by` int NOT NULL DEFAULT '0',
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_batch_code` (`batch_code`),
+            KEY `idx_stage` (`step_stage`, `expiry_date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_transfers' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_transfers` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `waybill_no` varchar(40) NOT NULL,
+            `from_branch_id` int NOT NULL,
+            `to_branch_id` int NOT NULL,
+            `status` varchar(30) NOT NULL DEFAULT 'requested',
+            `transfer_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `gl_journal_id` bigint NOT NULL DEFAULT '0',
+            `requested_by` int NOT NULL DEFAULT '0',
+            `approved_by` int NOT NULL DEFAULT '0',
+            `issued_by` int NOT NULL DEFAULT '0',
+            `received_by` int NOT NULL DEFAULT '0',
+            `issued_at` datetime DEFAULT NULL,
+            `received_at` datetime DEFAULT NULL,
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_waybill` (`waybill_no`),
+            KEY `idx_branches_status` (`to_branch_id`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_xfer_items' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_xfer_items` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `transfer_id` bigint NOT NULL,
+            `commodity_id` int NOT NULL,
+            `unit_cost` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `qty_requested` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `qty_approved` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `qty_issued` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `qty_received` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            `transit_loss_qty` decimal(15,4) NOT NULL DEFAULT '0.0000',
+            PRIMARY KEY (`id`),
+            KEY `idx_transfer` (`transfer_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_petty_wlt' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_petty_wlt` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `branch_id` int NOT NULL,
+            `float_limit` decimal(15,2) NOT NULL DEFAULT '200000.00',
+            `current_balance` decimal(15,2) NOT NULL DEFAULT '200000.00',
+            `low_threshold` decimal(15,2) NOT NULL DEFAULT '20000.00',
+            `updated_at` datetime DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_branch_wallet` (`branch_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_petty_req' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_petty_req` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `req_code` varchar(40) NOT NULL,
+            `branch_id` int NOT NULL,
+            `requester_staff_id` int NOT NULL,
+            `category` varchar(80) NOT NULL,
+            `purpose` varchar(255) DEFAULT NULL,
+            `unit_qty` decimal(12,2) NOT NULL DEFAULT '1.00',
+            `requested_amount` decimal(15,2) NOT NULL,
+            `is_capex` tinyint(1) NOT NULL DEFAULT '0',
+            `required_tier` tinyint NOT NULL DEFAULT '1',
+            `status` varchar(30) NOT NULL DEFAULT 'pending_approval',
+            `actual_spent` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `change_returned` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `evidence_file` varchar(255) DEFAULT NULL,
+            `ocr_doc_id` bigint NOT NULL DEFAULT '0',
+            `waiver_signed_by` int NOT NULL DEFAULT '0',
+            `approved_by` int NOT NULL DEFAULT '0',
+            `disbursed_by` int NOT NULL DEFAULT '0',
+            `closed_by` int NOT NULL DEFAULT '0',
+            `gl_journal_id` bigint NOT NULL DEFAULT '0',
+            `anomaly_note` varchar(255) DEFAULT NULL,
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_req_code` (`req_code`),
+            KEY `idx_requester_status` (`requester_staff_id`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_night_aud' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_night_aud` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `audit_date` date NOT NULL,
+            `branch_id` int NOT NULL,
+            `cashier_staff_id` int NOT NULL,
+            `expected_cash` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `expected_pos_transfer` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `counted_cash` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `counted_pos_slips` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `cash_variance` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `hrp_iou_id` int NOT NULL DEFAULT '0',
+            `gl_journal_id` bigint NOT NULL DEFAULT '0',
+            `status` varchar(25) NOT NULL DEFAULT 'closed',
+            `morning_brief_sent` tinyint(1) NOT NULL DEFAULT '0',
+            `notes` text,
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_branch_date` (`branch_id`, `audit_date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_loans' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_loans` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `branch_id` int NOT NULL DEFAULT '0',
+            `loan_type` varchar(20) NOT NULL DEFAULT 'bank_loan',
+            `lender_or_staff` varchar(160) NOT NULL,
+            `staff_id` int NOT NULL DEFAULT '0',
+            `principal_amount` decimal(15,2) NOT NULL,
+            `interest_rate_pct` decimal(6,2) NOT NULL DEFAULT '0.00',
+            `tenor_months` int NOT NULL DEFAULT '12',
+            `start_date` date NOT NULL,
+            `outstanding_principal` decimal(15,2) NOT NULL,
+            `monthly_payment` decimal(15,2) NOT NULL,
+            `schedule_json` mediumtext NOT NULL,
+            `accrued_months` int NOT NULL DEFAULT '0',
+            `status` varchar(20) NOT NULL DEFAULT 'active',
+            `created_at` datetime DEFAULT NULL,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_feedback' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_feedback` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `order_id` bigint NOT NULL,
+            `branch_id` int NOT NULL DEFAULT '0',
+            `waiter_staff_id` int NOT NULL DEFAULT '0',
+            `customer_phone` varchar(60) DEFAULT NULL,
+            `rating_food` tinyint NOT NULL,
+            `rating_service` tinyint NOT NULL,
+            `rating_ambience` tinyint NOT NULL,
+            `avg_rating` decimal(3,2) NOT NULL,
+            `comment` text,
+            `sentiment` varchar(20) NOT NULL DEFAULT 'neutral',
+            `ticket_status` varchar(25) NOT NULL DEFAULT 'none',
+            `reward_coupon_code` varchar(30) DEFAULT NULL,
+            `escalated_at` datetime DEFAULT NULL,
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `idx_branch_rating` (`branch_id`, `avg_rating`, `ticket_status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_vehicles' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_vehicles` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `branch_id` int NOT NULL DEFAULT '0',
+            `plate_or_code` varchar(50) NOT NULL,
+            `fleet_type` varchar(25) NOT NULL DEFAULT 'internal_bike',
+            `rider_staff_id` int NOT NULL DEFAULT '0',
+            `fuel_and_repair_mtd` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `is_active` tinyint(1) NOT NULL DEFAULT '1',
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_dispatch' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_dispatch` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `order_id` bigint NOT NULL,
+            `branch_id` int NOT NULL DEFAULT '0',
+            `vehicle_id` int NOT NULL DEFAULT '0',
+            `rider_staff_id` int NOT NULL DEFAULT '0',
+            `delivery_fee` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `cod_expected` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `cod_remitted` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `cod_status` varchar(25) NOT NULL DEFAULT 'na',
+            `settled_by` int NOT NULL DEFAULT '0',
+            `dispatched_at` datetime NOT NULL,
+            `delivered_at` datetime DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            KEY `idx_rider_cod` (`rider_staff_id`, `cod_status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_clocks' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_clocks` (
+            `id` bigint NOT NULL AUTO_INCREMENT,
+            `staff_id` int NOT NULL,
+            `branch_id` int NOT NULL,
+            `attendance_log_id` int NOT NULL DEFAULT '0',
+            `photo_path` varchar(255) DEFAULT NULL,
+            `wifi_ip` varchar(45) DEFAULT NULL,
+            `geofence_ok` tinyint(1) NOT NULL DEFAULT '1',
+            `cod_block_checked` tinyint(1) NOT NULL DEFAULT '0',
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `idx_staff_branch` (`staff_id`, `branch_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
+
+        'q4i_rest_hr_strikes' => "CREATE TABLE IF NOT EXISTS `{$p}q4i_rest_hr_strikes` (
+            `id` int NOT NULL AUTO_INCREMENT,
+            `staff_id` int NOT NULL,
+            `branch_id` int NOT NULL DEFAULT '0',
+            `record_type` varchar(25) NOT NULL,
+            `reason` text NOT NULL,
+            `staff_reply` text,
+            `deduction_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+            `hrp_iou_id` int NOT NULL DEFAULT '0',
+            `strike_points` tinyint NOT NULL DEFAULT '0',
+            `status` varchar(20) NOT NULL DEFAULT 'open',
+            `created_at` datetime NOT NULL,
+            PRIMARY KEY (`id`),
+            KEY `idx_staff_type` (`staff_id`, `record_type`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset};",
     ];
 
     foreach ($queries as $tableSuffix => $sql) {
@@ -315,7 +563,82 @@ function q4i_restaurant_install_schema($CI = null)
         }
     }
 
+    // Light non-breaking extensions to existing q4i_rest_orders & q4i_rest_recipes
+    $ordersTbl = $p . 'q4i_rest_orders';
+    if ($CI->db->table_exists($ordersTbl)) {
+        $ordCols = [
+            'branch_id'           => "ADD COLUMN `branch_id` int NOT NULL DEFAULT '1' AFTER `id`",
+            'client_order_uuid'   => "ADD COLUMN `client_order_uuid` varchar(64) DEFAULT NULL AFTER `order_hash`",
+            'consumption_tax_amt' => "ADD COLUMN `consumption_tax_amt` decimal(15,2) NOT NULL DEFAULT '0.00' AFTER `vat_amount`",
+            'is_b2c_retail'       => "ADD COLUMN `is_b2c_retail` tinyint(1) NOT NULL DEFAULT '0' AFTER `source`",
+            'void_reason'         => "ADD COLUMN `void_reason` varchar(255) DEFAULT NULL AFTER `notes`",
+            'void_approved_by'    => "ADD COLUMN `void_approved_by` int NOT NULL DEFAULT '0' AFTER `void_reason`",
+        ];
+        foreach ($ordCols as $col => $ddl) {
+            if (!$CI->db->field_exists($col, $ordersTbl)) {
+                $CI->db->query("ALTER TABLE `{$ordersTbl}` {$ddl}");
+            }
+        }
+    }
+
+    $recTbl = $p . 'q4i_rest_recipes';
+    if ($CI->db->table_exists($recTbl)) {
+        if (!$CI->db->field_exists('input_unit_id', $recTbl)) {
+            $CI->db->query("ALTER TABLE `{$recTbl}` ADD COLUMN `input_unit_id` int NOT NULL DEFAULT '0' AFTER `warehouse_id`");
+        }
+        if (!$CI->db->field_exists('conversion_factor', $recTbl)) {
+            $CI->db->query("ALTER TABLE `{$recTbl}` ADD COLUMN `conversion_factor` decimal(16,4) NOT NULL DEFAULT '1.0000' AFTER `qty_per_portion`");
+        }
+    }
+
     update_option('q4i_restaurant_db_version', Q4I_RESTAURANT_DB_VERSION);
+}
+
+function q4i_restaurant_ensure_schema($CI = null)
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+    if (!$CI) {
+        $CI = &get_instance();
+    }
+    if (!isset($CI->db)) {
+        return;
+    }
+    if (get_option('q4i_restaurant_db_version') !== Q4I_RESTAURANT_DB_VERSION
+        || !$CI->db->table_exists(db_prefix() . 'q4i_rest_branches')) {
+        q4i_restaurant_install_schema($CI);
+        q4i_restaurant_seed_defaults($CI);
+    }
+}
+
+function q4i_restaurant_resolve_active_branch_id(array $branches = [])
+{
+    $CI  = &get_instance();
+    $req = (int) $CI->input->get('branch_id');
+    if ($req > 0 && isset($CI->session)) {
+        $CI->session->set_userdata('q4i_rest_active_branch_id', $req);
+        return $req;
+    }
+    $sess = isset($CI->session) ? (int) $CI->session->userdata('q4i_rest_active_branch_id') : 0;
+    if ($sess > 0) {
+        if (empty($branches)) {
+            return $sess;
+        }
+        foreach ($branches as $b) {
+            if ((int) $b->id === $sess) {
+                return $sess;
+            }
+        }
+    }
+    foreach ($branches as $b) {
+        if (empty($b->is_hub_strong_room)) {
+            return (int) $b->id;
+        }
+    }
+    return !empty($branches) ? (int) $branches[0]->id : 0;
 }
 
 /**
@@ -454,6 +777,29 @@ function q4i_restaurant_seed_defaults($CI = null)
             $CI->db->insert($p . 'q4i_rest_menu_items', $item);
         }
     }
+
+    // Seed unlimited branch structure with 1 Hub (Strong Room) + 1 Main Branch if empty
+    if ($CI->db->table_exists($p . 'q4i_rest_branches') && $CI->db->count_all_results($p . 'q4i_rest_branches') === 0) {
+        $starterBranches = [
+            ['branch_code' => 'STRONG_ROOM', 'name' => 'Central Strong Room (Hub)', 'is_hub_strong_room' => 1, 'consumption_tax_pct' => 0.00],
+            ['branch_code' => 'MAIN_BRANCH', 'name' => 'Flagship Dining Branch', 'is_hub_strong_room' => 0, 'consumption_tax_pct' => 5.00],
+        ];
+        foreach ($starterBranches as $br) {
+            $br['is_active']  = 1;
+            $br['created_at'] = $now;
+            $CI->db->insert($p . 'q4i_rest_branches', $br);
+            $bid = (int) $CI->db->insert_id();
+            if ($bid > 0 && $CI->db->table_exists($p . 'q4i_rest_petty_wlt')) {
+                $CI->db->insert($p . 'q4i_rest_petty_wlt', [
+                    'branch_id'       => $bid,
+                    'float_limit'     => 200000.00,
+                    'current_balance' => 200000.00,
+                    'low_threshold'   => 20000.00,
+                    'updated_at'      => $now,
+                ]);
+            }
+        }
+    }
 }
 
 /**
@@ -465,7 +811,7 @@ function q4i_restaurant_seed_defaults($CI = null)
  * @param float $vatPct
  * @return array
  */
-function q4i_restaurant_calculate_totals(array $lines, $discountAmount = 0.0, $serviceChargePct = 0.0, $vatPct = 0.0)
+function q4i_restaurant_calculate_totals(array $lines, $discountAmount = 0.0, $serviceChargePct = 0.0, $vatPct = 0.0, $consumptionTaxPct = 0.0)
 {
     $subtotal = 0.0;
     foreach ($lines as $line) {
@@ -483,7 +829,10 @@ function q4i_restaurant_calculate_totals(array $lines, $discountAmount = 0.0, $s
     $vatPercent = max(0.0, (float) $vatPct);
     $vatAmount = round($netAfterDiscount * ($vatPercent / 100), 2);
 
-    $total = round($netAfterDiscount + $scAmount + $vatAmount, 2);
+    $consPct = max(0.0, (float) $consumptionTaxPct);
+    $consAmt = round($netAfterDiscount * ($consPct / 100), 2);
+
+    $total = round($netAfterDiscount + $scAmount + $vatAmount + $consAmt, 2);
 
     return [
         'subtotal'              => $subtotal,
@@ -492,6 +841,7 @@ function q4i_restaurant_calculate_totals(array $lines, $discountAmount = 0.0, $s
         'service_charge_amount' => $scAmount,
         'vat_percent'           => $vatPercent,
         'vat_amount'            => $vatAmount,
+        'consumption_tax_amt'   => $consAmt,
         'total'                 => $total,
     ];
 }

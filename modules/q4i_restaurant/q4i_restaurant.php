@@ -35,6 +35,7 @@ register_language_files(Q4I_RESTAURANT_MODULE_NAME, [Q4I_RESTAURANT_MODULE_NAME]
 hooks()->add_action('admin_init', 'q4i_restaurant_permissions');
 hooks()->add_action('admin_init', 'q4i_restaurant_init_menu_items', 12);
 hooks()->add_action('after_payment_added', 'q4i_restaurant_handle_invoice_payment');
+hooks()->add_action('after_cron_run', 'q4i_restaurant_run_daily_finance_cron');
 hooks()->add_action('q4i_onboarding_wizard_step_1_extra', 'q4i_restaurant_render_saas_onboarding_profile');
 hooks()->add_action('q4i_onboarding_wizard_save_step_1', 'q4i_restaurant_save_saas_onboarding_profile');
 
@@ -47,10 +48,15 @@ function q4i_restaurant_permissions()
 {
     $capabilities = [
         'capabilities' => [
-            'view'   => _l('permission_view') . ' (' . _l('permission_global') . ')',
-            'create' => _l('permission_create'),
-            'edit'   => _l('permission_edit'),
-            'delete' => _l('permission_delete'),
+            'view'           => _l('permission_view') . ' (' . _l('permission_global') . ')',
+            'create'         => _l('permission_create'),
+            'edit'           => _l('permission_edit'),
+            'delete'         => _l('permission_delete'),
+            'branch_manager' => _l('q4i_rest_perm_branch_mgr'),
+            'ops_approver'   => _l('q4i_rest_perm_ops'),
+            'md_owner'       => _l('q4i_rest_perm_md'),
+            'storekeeper'    => _l('q4i_rest_perm_storekeeper'),
+            'accountant'     => _l('q4i_rest_perm_accountant'),
         ],
     ];
     register_staff_capabilities(Q4I_RESTAURANT_MODULE_NAME, $capabilities, _l('q4i_restaurant'));
@@ -127,13 +133,37 @@ function q4i_restaurant_init_menu_items()
         'position' => 6,
     ]);
 
+    $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
+        'slug'     => 'q4i-rest-branches',
+        'name'     => _l('q4i_rest_branches'),
+        'icon'     => 'fa fa-code-branch',
+        'href'     => admin_url('q4i_restaurant/branches'),
+        'position' => 7,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
+        'slug'     => 'q4i-rest-petty-cash',
+        'name'     => _l('q4i_rest_petty_cash'),
+        'icon'     => 'fa fa-wallet',
+        'href'     => admin_url('q4i_restaurant/petty_cash'),
+        'position' => 8,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
+        'slug'     => 'q4i-rest-night-audit',
+        'name'     => _l('q4i_rest_night_audit'),
+        'icon'     => 'fa fa-moon',
+        'href'     => admin_url('q4i_restaurant/night_audit'),
+        'position' => 9,
+    ]);
+
     if (is_admin() || staff_can('edit', Q4I_RESTAURANT_MODULE_NAME)) {
         $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
             'slug'     => 'q4i-rest-settings',
             'name'     => _l('q4i_rest_settings'),
             'icon'     => 'fa fa-sliders',
             'href'     => admin_url('q4i_restaurant/settings'),
-            'position' => 7,
+            'position' => 10,
         ]);
     }
 }
@@ -196,5 +226,31 @@ function q4i_restaurant_save_saas_onboarding_profile($post)
     $presetKey = trim((string) ($post['q4i_rest_preset'] ?? ''));
     if ($presetKey !== '') {
         q4i_restaurant_apply_preset($presetKey);
+    }
+}
+
+/**
+ * Daily CRM Cron:
+ * 1. Sends MD's 6:00 AM Morning Brief summary email once per day.
+ * 2. Runs monthly fixed asset depreciation batch once per month when assetcentral + accounting are active.
+ *
+ * @return void
+ */
+function q4i_restaurant_run_daily_finance_cron()
+{
+    $CI = &get_instance();
+    if (!isset($CI->db)) {
+        return;
+    }
+    try {
+        q4i_restaurant_ensure_schema($CI);
+        require_once __DIR__ . '/services/BranchFinanceService.php';
+        $fin = new BranchFinanceService($CI);
+        if ((int) date('G') >= 6) {
+            $fin->dispatchMorningBrief();
+        }
+        $fin->runMonthlyAssetDepreciation(date('Y-m'));
+    } catch (\Throwable $e) {
+        log_message('error', 'Q4I Restaurant Daily Finance Cron Error: ' . $e->getMessage());
     }
 }

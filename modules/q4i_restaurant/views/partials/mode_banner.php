@@ -12,6 +12,23 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             <h4 class="tw-my-0 tw-font-bold" style="color:#0B3A75;">
                 <i class="fa fa-utensils tw-mr-2 text-primary"></i><?= html_escape($title ?? _l('q4i_restaurant')); ?>
             </h4>
+            <?php
+            $bannerCI = &get_instance();
+            $bannerBranches = isset($branches) ? $branches : ($bannerCI->db->table_exists(db_prefix() . 'q4i_rest_branches')
+                ? $bannerCI->db->where('is_active', 1)->order_by('is_hub_strong_room', 'ASC')->order_by('id', 'ASC')->get(db_prefix() . 'q4i_rest_branches')->result()
+                : []);
+            $bannerActiveId = isset($active_branch_id) ? (int) $active_branch_id : q4i_restaurant_resolve_active_branch_id($bannerBranches);
+            ?>
+            <?php if (!empty($bannerBranches)) : ?>
+                <select class="form-control input-sm" style="width:auto;display:inline-block;height:26px;padding:2px 8px;font-size:12px;font-weight:600;"
+                        onchange="window.location='<?= admin_url('q4i_restaurant/switch_branch/'); ?>' + this.value;">
+                    <?php foreach ($bannerBranches as $bOpt) : ?>
+                        <option value="<?= (int) $bOpt->id; ?>" <?= (int) $bOpt->id === $bannerActiveId ? 'selected' : ''; ?>>
+                            Branch: <?= html_escape($bOpt->name); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            <?php endif; ?>
             <span class="label label-info">Venue: <?= html_escape(strtoupper(str_replace('_', ' ', $venueMode))); ?></span>
             <span class="label label-primary">QR: <?= html_escape(strtoupper(str_replace('_', ' ', $qrMode))); ?></span>
             <span class="label label-success"><?= $billingMode === 'invoice_sync' ? 'Invoice Sync' : 'Standalone POS'; ?></span>
@@ -38,6 +55,15 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             </a>
             <a href="<?= admin_url('q4i_restaurant/reports'); ?>" class="btn <?= $activeNav === 'reports' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-chart-pie"></i> Z-Report
+            </a>
+            <a href="<?= admin_url('q4i_restaurant/branches'); ?>" class="btn <?= $activeNav === 'branches' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-code-branch"></i> Branches &amp; P&amp;L
+            </a>
+            <a href="<?= admin_url('q4i_restaurant/petty_cash'); ?>" class="btn <?= $activeNav === 'petty_cash' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-wallet"></i> Petty Cash
+            </a>
+            <a href="<?= admin_url('q4i_restaurant/night_audit'); ?>" class="btn <?= $activeNav === 'night_audit' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-moon"></i> Night Audit
             </a>
             <?php if (is_admin() || staff_can('edit', 'q4i_restaurant')) : ?>
                 <a href="<?= admin_url('q4i_restaurant/settings'); ?>" class="btn <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">

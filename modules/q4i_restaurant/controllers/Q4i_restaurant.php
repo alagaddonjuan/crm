@@ -34,6 +34,8 @@ class Q4i_restaurant extends AdminController
         $data['items']       = $this->rest_model->get_menu_items(['available_only' => true]);
         $data['tables']      = $this->rest_model->get_tables();
         $data['open_orders'] = $this->rest_model->get_orders(['open_only' => true], 40);
+        $data['branches']    = $this->rest_model->branch_finance()->getBranches(true, false);
+        $data['active_branch_id'] = q4i_restaurant_resolve_active_branch_id($data['branches']);
 
         $tableId = (int) $this->input->get('table_id');
         $orderId = (int) $this->input->get('order_id');
@@ -62,6 +64,7 @@ class Q4i_restaurant extends AdminController
             $items = is_string($raw['items'] ?? null) ? json_decode($raw['items'], true) : ($raw['items'] ?? []);
 
             $order = $this->rest_model->create_order([
+                'branch_id'        => (int) ($raw['branch_id'] ?? q4i_restaurant_resolve_active_branch_id()),
                 'source'           => ($raw['order_type'] ?? '') === 'vip_tab' ? 'vip_tab' : 'pos',
                 'order_type'       => $raw['order_type'] ?? 'counter',
                 'table_id'         => (int) ($raw['table_id'] ?? 0),
@@ -517,6 +520,275 @@ class Q4i_restaurant extends AdminController
 
         set_alert($ok ? 'success' : 'danger', $ok ? _l('q4i_rest_preset_applied') : 'Unknown preset.');
         redirect(admin_url('q4i_restaurant/pos'));
+    }
+
+    /* =========================================================================
+     * SLICE R1: UNLIMITED MULTI-BRANCHES, PETTY CASH, NIGHT AUDIT & LOANS
+     * ====================================================================== */
+
+    public function switch_branch($branchId = 0)
+    {
+        $branchId = (int) ($branchId ?: $this->input->get('branch_id'));
+        if ($branchId > 0 && isset($this->session)) {
+            $this->session->set_userdata('q4i_rest_active_branch_id', $branchId);
+        }
+        $ref = $_SERVER['HTTP_REFERER'] ?? admin_url('q4i_restaurant/pos');
+        redirect($ref);
+    }
+
+    public function branches()
+    {
+        if (!is_admin() && staff_cant('branch_manager', Q4I_RESTAURANT_MODULE_NAME)
+            && staff_cant('ops_approver', Q4I_RESTAURANT_MODULE_NAME)
+            && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)
+            && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME)
+            && staff_cant('view', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+
+        $fin        = $this->rest_model->branch_finance();
+        $dateFrom   = trim((string) ($this->input->get('date_from', true) ?: date('Y-m-01')));
+        $dateTo     = trim((string) ($this->input->get('date_to', true) ?: date('Y-m-d')));
+
+        $data['title']             = _l('q4i_rest_branches');
+        $data['settings']          = q4i_restaurant_get_settings();
+        $data['branches']          = $fin->getBranches(false, true);
+        $data['comparison']        = $fin->getGroupBranchComparison($dateFrom, $dateTo);
+        $data['date_from']         = $dateFrom;
+        $data['date_to']           = $dateTo;
+        $data['acc_clients']       = $this->db->table_exists(db_prefix() . 'q4i_acc_clients')
+            ? $this->db->order_by('id', 'ASC')->get(db_prefix() . 'q4i_acc_clients')->result() : [];
+        $data['warehouses']        = $this->db->table_exists(db_prefix() . 'warehouse')
+            ? $this->db->order_by('warehouse_id', 'ASC')->get(db_prefix() . 'warehouse')->result() : [];
+
+        $this->load->view('q4i_restaurant/branches', $data);
+    }
+
+    public function save_branch()
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('edit', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $post = $this->input->post(null, true);
+            $br   = $this->rest_model->branch_finance()->saveBranch($post);
+            set_alert('success', "Branch '{$br->name}' ({$br->branch_code}) saved and Imprest Wallet ready.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/branches'));
+    }
+
+    public function petty_cash()
+    {
+        $fin      = $this->rest_model->branch_finance();
+        $pc       = $this->rest_model->petty_cash();
+        $branches = $fin->getBranches(true, true);
+        $branchId = q4i_restaurant_resolve_active_branch_id($branches);
+
+        $data['title']            = _l('q4i_rest_petty_cash');
+        $data['settings']         = q4i_restaurant_get_settings();
+        $data['branches']         = $branches;
+        $data['active_branch_id'] = $branchId;
+        $data['wallet']           = $branchId > 0 ? $pc->getWallet($branchId) : null;
+        $data['requisitions']     = $pc->getRequisitions(0, '', 80);
+        $data['staff_list']       = $this->db->select('staffid, firstname, lastname')->where('active', 1)->order_by('firstname', 'ASC')->get(db_prefix() . 'staff')->result();
+
+        $this->load->view('q4i_restaurant/petty_cash', $data);
+    }
+
+    public function submit_petty_req()
+    {
+        try {
+            $post     = $this->input->post(null, true);
+            $branchId = (int) ($post['branch_id'] ?? q4i_restaurant_resolve_active_branch_id());
+            $req      = $this->rest_model->petty_cash()->submitRequisition($branchId, $post, get_staff_user_id());
+            $msg      = "Requisition {$req->req_code} submitted (Tier {$req->required_tier} approval required).";
+            if (!empty($req->anomaly_note)) {
+                $msg .= ' ' . $req->anomaly_note;
+            }
+            set_alert(!empty($req->anomaly_note) ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function approve_petty_req($reqId)
+    {
+        try {
+            $tier = 1;
+            if (is_admin() || staff_can('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+                $tier = 3;
+            } elseif (staff_can('ops_approver', Q4I_RESTAURANT_MODULE_NAME)) {
+                $tier = 2;
+            } elseif (staff_cant('branch_manager', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('approve_qr', Q4I_RESTAURANT_MODULE_NAME)) {
+                access_denied(Q4I_RESTAURANT_MODULE_NAME);
+            }
+            $req = $this->rest_model->petty_cash()->approveRequisition((int) $reqId, get_staff_user_id(), $tier);
+            set_alert('success', "Requisition {$req->req_code} approved for disbursement.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function disburse_petty_req($reqId)
+    {
+        try {
+            $req = $this->rest_model->petty_cash()->disburseCash((int) $reqId, get_staff_user_id());
+            set_alert('success', "Cash disbursed for {$req->req_code}. Branch imprest wallet updated.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function settle_petty_evidence($reqId)
+    {
+        try {
+            $post       = $this->input->post(null, true);
+            $actual     = (float) ($post['actual_spent'] ?? 0);
+            $waiverFlag = !empty($post['manager_waiver']) && (is_admin() || staff_can('branch_manager', Q4I_RESTAURANT_MODULE_NAME) || staff_can('ops_approver', Q4I_RESTAURANT_MODULE_NAME) || staff_can('md_owner', Q4I_RESTAURANT_MODULE_NAME));
+            $waiverId   = $waiverFlag ? get_staff_user_id() : 0;
+
+            $savedRel = '';
+            if (!empty($_FILES['evidence_file']['name']) && (int) ($_FILES['evidence_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                $dir = q4i_restaurant_upload_path('petty_cash');
+                $ext = strtolower(pathinfo((string) $_FILES['evidence_file']['name'], PATHINFO_EXTENSION));
+                if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'mp4', 'mov'], true)) {
+                    throw new \RuntimeException('Allowed evidence files: JPG, PNG, PDF, MP4.');
+                }
+                $fname = 'pc-' . (int) $reqId . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+                if (!move_uploaded_file($_FILES['evidence_file']['tmp_name'], $dir . $fname)) {
+                    throw new \RuntimeException('Could not save uploaded receipt/video file.');
+                }
+                $savedRel = str_ireplace(str_replace('\\', '/', FCPATH), '', $dir . $fname);
+            }
+
+            $req = $this->rest_model->petty_cash()->submitActualSpendAndEvidence((int) $reqId, $actual, $savedRel, $waiverId);
+            set_alert('success', "Retirement logged for {$req->req_code}. Change due: NGN " . number_format((float) $req->change_returned, 2));
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function close_petty_req($reqId)
+    {
+        if (!is_admin() && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('branch_manager', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $req = $this->rest_model->petty_cash()->closeRequisitionAndPost((int) $reqId, get_staff_user_id());
+            set_alert('success', "Voucher {$req->req_code} closed & posted to GL (#{$req->gl_journal_id}). Requester unlocked.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function replenish_petty_wallet()
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $post     = $this->input->post(null, true);
+            $branchId = (int) ($post['branch_id'] ?? 0);
+            $topUp    = (float) ($post['topup_amount'] ?? 0);
+            $limit    = isset($post['float_limit']) && $post['float_limit'] !== '' ? (float) $post['float_limit'] : null;
+            $w        = $this->rest_model->petty_cash()->replenishWallet($branchId, $topUp, $limit);
+            set_alert('success', 'Imprest wallet replenished. Current balance: NGN ' . number_format((float) $w->current_balance, 2));
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/petty_cash'));
+    }
+
+    public function night_audit()
+    {
+        $fin      = $this->rest_model->branch_finance();
+        $loansSvc = $this->rest_model->loans();
+        $branches = $fin->getBranches(true, false);
+        $branchId = q4i_restaurant_resolve_active_branch_id($branches);
+        $auditDt  = trim((string) ($this->input->get('audit_date', true) ?: date('Y-m-d')));
+
+        $data['title']            = _l('q4i_rest_night_audit');
+        $data['settings']         = q4i_restaurant_get_settings();
+        $data['branches']         = $branches;
+        $data['active_branch_id'] = $branchId;
+        $data['audit_date']       = $auditDt;
+        $data['expected']         = $branchId > 0 ? $fin->getExpectedShiftTotals($branchId, $auditDt) : [];
+        $data['recent_audits']    = $fin->getRecentNightAudits(0, 30);
+        $data['loans']            = $loansSvc->getLoans(-1, '');
+        $data['loan_summary']     = $loansSvc->getPortfolioSummary(-1);
+        $data['staff_list']       = $this->db->select('staffid, firstname, lastname')->where('active', 1)->order_by('firstname', 'ASC')->get(db_prefix() . 'staff')->result();
+        $data['morning_brief']    = $fin->dispatchMorningBrief(date('Y-m-d', strtotime('-1 day')), false);
+
+        $this->load->view('q4i_restaurant/night_audit', $data);
+    }
+
+    public function close_night_audit()
+    {
+        try {
+            $post     = $this->input->post(null, true);
+            $branchId = (int) ($post['branch_id'] ?? q4i_restaurant_resolve_active_branch_id());
+            $na       = $this->rest_model->branch_finance()->closeNightAudit($branchId, $post, get_staff_user_id());
+            $msg      = "Night Audit closed for {$na->audit_date}. GL Journal #{$na->gl_journal_id}.";
+            if ((float) $na->cash_variance < -0.01) {
+                $msg .= " Cash shortage of NGN " . number_format(abs((float) $na->cash_variance), 2) . " logged to cashier IOU (#{$na->hrp_iou_id}).";
+            }
+            set_alert((float) $na->cash_variance < -0.01 ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/night_audit'));
+    }
+
+    public function create_loan()
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $post     = $this->input->post(null, true);
+            $branchId = (int) ($post['branch_id'] ?? 0);
+            $loan     = $this->rest_model->loans()->createLoan($branchId, $post);
+            set_alert('success', "Facility '{$loan->lender_or_staff}' created. Monthly payment: NGN " . number_format((float) $loan->monthly_payment, 2));
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/night_audit'));
+    }
+
+    public function accrue_loan_month($loanId)
+    {
+        if (!is_admin() && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $loan = $this->rest_model->loans()->postMonthlyAccrual((int) $loanId, 0, get_staff_user_id());
+            set_alert('success', "Accrued installment #{$loan->accrued_months} for '{$loan->lender_or_staff}'. Outstanding: NGN " . number_format((float) $loan->outstanding_principal, 2));
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/night_audit'));
+    }
+
+    public function run_depreciation()
+    {
+        if (!is_admin() && staff_cant('accountant', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $month = trim((string) ($this->input->post('month_code', true) ?: date('Y-m')));
+            $res   = $this->rest_model->branch_finance()->runMonthlyAssetDepreciation($month, get_staff_user_id());
+            set_alert($res['status'] === 'posted' ? 'success' : 'info', "Depreciation ({$month}): {$res['status']} — NGN " . number_format((float) $res['amount'], 2));
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/night_audit'));
     }
 
     private function handle_menu_image_upload()

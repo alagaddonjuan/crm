@@ -18,16 +18,7 @@ class Q4i_restaurant_model extends App_Model
      */
     public function ensure_schema()
     {
-        $p = db_prefix();
-        if (
-            get_option('q4i_restaurant_db_version') === Q4I_RESTAURANT_DB_VERSION &&
-            $this->db->table_exists($p . 'q4i_rest_orders')
-        ) {
-            return;
-        }
-
-        q4i_restaurant_install_schema($this);
-        q4i_restaurant_seed_defaults($this);
+        q4i_restaurant_ensure_schema($this);
     }
 
     /* =========================================================================
@@ -521,13 +512,26 @@ class Q4i_restaurant_model extends App_Model
             }
         }
 
+        $branchId = (int) ($payload['branch_id'] ?? q4i_restaurant_resolve_active_branch_id());
+        if ($branchId <= 0) {
+            $firstBr = $this->db->where('is_active', 1)->order_by('is_hub_strong_room', 'ASC')->order_by('id', 'ASC')->get(db_prefix() . 'q4i_rest_branches')->row();
+            $branchId = $firstBr ? (int) $firstBr->id : 1;
+        }
+        $consPct = isset($payload['consumption_tax_percent']) ? (float) $payload['consumption_tax_percent'] : 0.0;
+        if (!isset($payload['consumption_tax_percent']) && $branchId > 0) {
+            $brRow = $this->db->select('consumption_tax_pct')->where('id', $branchId)->get(db_prefix() . 'q4i_rest_branches')->row();
+            if ($brRow) {
+                $consPct = (float) $brRow->consumption_tax_pct;
+            }
+        }
+
         $discount = max(0.0, (float) ($payload['discount_amount'] ?? 0));
         $scPct    = isset($payload['service_charge_percent'])
             ? (float) $payload['service_charge_percent']
             : ($orderType === 'takeaway' || $orderType === 'counter' ? 0.0 : $settings['service_charge_pct']);
         $vatPct   = isset($payload['vat_percent']) ? (float) $payload['vat_percent'] : $settings['vat_pct'];
 
-        $totals = q4i_restaurant_calculate_totals($lines, $discount, $scPct, $vatPct);
+        $totals = q4i_restaurant_calculate_totals($lines, $discount, $scPct, $vatPct, $consPct);
 
         // Determine initial status based on configurable onboarding modes
         $initialStatus = 'queued';
@@ -562,11 +566,14 @@ class Q4i_restaurant_model extends App_Model
 
         $now = date('Y-m-d H:i:s');
         $orderRow = [
+            'branch_id'              => $branchId,
             'order_number'           => $orderNumber,
             'order_hash'             => bin2hex(random_bytes(16)),
+            'client_order_uuid'      => !empty($payload['client_order_uuid']) ? substr((string) $payload['client_order_uuid'], 0, 64) : null,
             'token_number'           => $nextToken,
             'order_type'             => $orderType,
             'source'                 => $source,
+            'is_b2c_retail'          => !empty($payload['is_b2c_retail']) ? 1 : 0,
             'table_id'               => $tableId,
             'tab_label'              => trim((string) ($payload['tab_label'] ?? '')),
             'min_spend'              => $minSpend,
@@ -584,6 +591,7 @@ class Q4i_restaurant_model extends App_Model
             'service_charge_amount'  => $totals['service_charge_amount'],
             'vat_percent'            => $totals['vat_percent'],
             'vat_amount'             => $totals['vat_amount'],
+            'consumption_tax_amt'    => $totals['consumption_tax_amt'],
             'total'                  => $totals['total'],
             'paid_amount'            => 0.00,
             'notes'                  => trim((string) ($payload['notes'] ?? '')),
@@ -669,11 +677,20 @@ class Q4i_restaurant_model extends App_Model
             ->get($p . 'q4i_rest_order_items')
             ->result_array();
 
+        $consPct = 0.0;
+        if (!empty($order->branch_id)) {
+            $brRow = $this->db->select('consumption_tax_pct')->where('id', (int) $order->branch_id)->get($p . 'q4i_rest_branches')->row();
+            if ($brRow) {
+                $consPct = (float) $brRow->consumption_tax_pct;
+            }
+        }
+
         $totals = q4i_restaurant_calculate_totals(
             $items,
             (float) $order->discount_amount,
             (float) $order->service_charge_percent,
-            (float) $order->vat_percent
+            (float) $order->vat_percent,
+            $consPct
         );
 
         $paidRow = $this->db
@@ -695,6 +712,7 @@ class Q4i_restaurant_model extends App_Model
             'discount_amount'       => $totals['discount_amount'],
             'service_charge_amount' => $totals['service_charge_amount'],
             'vat_amount'            => $totals['vat_amount'],
+            'consumption_tax_amt'   => $totals['consumption_tax_amt'],
             'total'                 => $totals['total'],
             'paid_amount'           => $paidAmount,
             'payment_status'        => $paymentStatus,
@@ -1445,5 +1463,26 @@ class Q4i_restaurant_model extends App_Model
             'top_dishes'          => $topDishes,
             'low_stock_items'     => $lowStockItems,
         ];
+    }
+
+    /**
+     * Lazy service factories for Multi-Branch Finance, Petty Cash, and Loan Amortization.
+     */
+    public function branch_finance()
+    {
+        require_once dirname(__DIR__) . '/services/BranchFinanceService.php';
+        return new BranchFinanceService($this);
+    }
+
+    public function petty_cash()
+    {
+        require_once dirname(__DIR__) . '/services/PettyCashService.php';
+        return new PettyCashService($this);
+    }
+
+    public function loans()
+    {
+        require_once dirname(__DIR__) . '/services/LoanAmortizationService.php';
+        return new LoanAmortizationService($this);
     }
 }
