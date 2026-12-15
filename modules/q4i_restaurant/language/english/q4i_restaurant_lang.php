@@ -12,6 +12,7 @@ $lang['q4i_rest_reports']                     = 'Shift Z-Report';
 $lang['q4i_rest_branches']                    = 'Branches & Finance';
 $lang['q4i_rest_petty_cash']                  = 'Petty Cash Imprest';
 $lang['q4i_rest_night_audit']                 = 'Night Audit & Loans';
+$lang['q4i_rest_supply_chain']                = 'Strong Room & Stock';
 $lang['q4i_rest_settings']                    = 'Operating Mode & Setup';
 $lang['q4i_rest_perm_branch_mgr']             = 'Branch Manager (Tier-1 Cash <= ₦10k, Night Audit, Void PIN)';
 $lang['q4i_rest_perm_ops']                    = 'Operations Head (Tier-2 Cash <= ₦100k, Stock Approvals)';

@@ -876,14 +876,29 @@ class Q4i_restaurant_model extends App_Model
             }
 
             if ($useWarehouseBom) {
+                $orderRow      = $this->db->select('branch_id')->where('id', $orderId)->get($p . 'q4i_rest_orders')->row();
+                $branchWipWhId = 0;
+                if ($orderRow && !empty($orderRow->branch_id) && $this->db->table_exists($p . 'q4i_rest_branches')) {
+                    $brRow = $this->db->select('warehouse_id, wip_warehouse_id')
+                        ->where('id', (int) $orderRow->branch_id)
+                        ->get($p . 'q4i_rest_branches')
+                        ->row();
+                    if ($brRow) {
+                        $branchWipWhId = (int) ($brRow->wip_warehouse_id ?: $brRow->warehouse_id);
+                    }
+                }
+
                 $recipes = $this->db
                     ->where('menu_item_id', (int) $oi->menu_item_id)
                     ->get($p . 'q4i_rest_recipes')
                     ->result();
 
+                $procSvc = $this->procurement();
                 foreach ($recipes as $rec) {
-                    $needed = round((float) $rec->qty_per_portion * (int) $oi->qty, 4);
-                    $this->deduct_warehouse_inventory_row((int) $rec->warehouse_item_id, (int) $rec->warehouse_id, $needed);
+                    $recipeQtyNeeded = round((float) $rec->qty_per_portion * (int) $oi->qty, 4);
+                    $stockToDeduct   = $procSvc->convertRecipeToStockUnits((int) $rec->warehouse_item_id, $recipeQtyNeeded);
+                    $targetWhId      = (int) ($rec->warehouse_id > 0 ? $rec->warehouse_id : $branchWipWhId);
+                    $this->deduct_warehouse_inventory_row((int) $rec->warehouse_item_id, $targetWhId, $stockToDeduct);
 
                     $this->db->insert($p . 'q4i_rest_stock_logs', [
                         'order_id'          => $orderId,
@@ -891,9 +906,9 @@ class Q4i_restaurant_model extends App_Model
                         'menu_item_id'      => (int) $oi->menu_item_id,
                         'deduction_type'    => 'warehouse_bom',
                         'warehouse_item_id' => (int) $rec->warehouse_item_id,
-                        'warehouse_id'      => (int) $rec->warehouse_id,
-                        'qty_deducted'      => $needed,
-                        'notes'             => sprintf('Recipe BOM deducted for %s', $oi->item_name),
+                        'warehouse_id'      => $targetWhId,
+                        'qty_deducted'      => $stockToDeduct,
+                        'notes'             => sprintf('Recipe BOM deducted (%s recipe qty -> %s stock units) for %s', $recipeQtyNeeded, $stockToDeduct, $oi->item_name),
                         'created_at'        => $now,
                     ]);
                 }
@@ -1484,5 +1499,17 @@ class Q4i_restaurant_model extends App_Model
     {
         require_once dirname(__DIR__) . '/services/LoanAmortizationService.php';
         return new LoanAmortizationService($this);
+    }
+
+    public function procurement()
+    {
+        require_once dirname(__DIR__) . '/services/StrongRoomProcurementService.php';
+        return new StrongRoomProcurementService($this);
+    }
+
+    public function transfers()
+    {
+        require_once dirname(__DIR__) . '/services/InterBranchTransferService.php';
+        return new InterBranchTransferService($this);
     }
 }

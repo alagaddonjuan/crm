@@ -65,6 +65,9 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             <a href="<?= admin_url('q4i_restaurant/night_audit'); ?>" class="btn <?= $activeNav === 'night_audit' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-moon"></i> Night Audit
             </a>
+            <a href="<?= admin_url('q4i_restaurant/supply_chain'); ?>" class="btn <?= $activeNav === 'supply_chain' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-boxes-stacked"></i> Strong Room &amp; Stock
+            </a>
             <?php if (is_admin() || staff_can('edit', 'q4i_restaurant')) : ?>
                 <a href="<?= admin_url('q4i_restaurant/settings'); ?>" class="btn <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-sliders"></i> Setup

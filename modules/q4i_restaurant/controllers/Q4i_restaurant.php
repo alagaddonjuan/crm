@@ -791,6 +791,194 @@ class Q4i_restaurant extends AdminController
         redirect(admin_url('q4i_restaurant/night_audit'));
     }
 
+    /* =========================================================================
+     * SLICE R2: STRONG ROOM PROCUREMENT, YIELD/UOM & INTER-BRANCH WAYBILLS
+     * ====================================================================== */
+
+    public function supply_chain()
+    {
+        $fin      = $this->rest_model->branch_finance();
+        $procSvc  = $this->rest_model->procurement();
+        $xferSvc  = $this->rest_model->transfers();
+        $branches = $fin->getBranches(true, true);
+
+        $isStorekeeperBlind = staff_can('storekeeper', Q4I_RESTAURANT_MODULE_NAME)
+            && !is_admin()
+            && !staff_can('md_owner', Q4I_RESTAURANT_MODULE_NAME)
+            && !staff_can('ops_approver', Q4I_RESTAURANT_MODULE_NAME)
+            && !staff_can('accountant', Q4I_RESTAURANT_MODULE_NAME);
+
+        $data['title']             = _l('q4i_rest_supply_chain');
+        $data['settings']          = q4i_restaurant_get_settings();
+        $data['branches']          = $branches;
+        $data['active_branch_id']  = q4i_restaurant_resolve_active_branch_id($branches);
+        $data['warehouse_items']   = $this->rest_model->get_warehouse_commodities();
+        $data['unit_mappings']     = $procSvc->getAllUnitMappings();
+        $data['procurements']      = $procSvc->getProcurements(0, 60);
+        $data['expiring_batches']  = $procSvc->getExpiringBatches(7);
+        $data['transfers']         = $xferSvc->getTransfers(50);
+        $data['hide_cost_blind']   = $isStorekeeperBlind;
+
+        $this->load->view('q4i_restaurant/supply_chain', $data);
+    }
+
+    public function save_uom_rule()
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('ops_approver', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('edit', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $post = $this->input->post(null, true);
+            $this->rest_model->procurement()->saveUnitMapping((int) ($post['commodity_id'] ?? 0), $post);
+            set_alert('success', 'Multi-UOM conversion rule & agreed vendor price saved.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function create_procure()
+    {
+        try {
+            $post  = $this->input->post(null, true);
+            $batch = $this->rest_model->procurement()->createProcurementOrder((int) ($post['branch_id'] ?? 0), $post, get_staff_user_id());
+            $msg   = "Purchase request {$batch->batch_code} logged.";
+            if (!empty($batch->price_alert)) {
+                $msg .= ' ' . $batch->price_alert;
+            }
+            set_alert(!empty($batch->price_alert) ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function approve_procure($procId)
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('ops_approver', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $batch = $this->rest_model->procurement()->approveProcurement((int) $procId, get_staff_user_id());
+            set_alert('success', "Batch {$batch->batch_code} approved for Strong Room blind receiving.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function receive_blind_procure($procId)
+    {
+        try {
+            $post    = $this->input->post(null, true);
+            $counted = (float) ($post['blind_received_qty'] ?? 0);
+            $expiry  = $post['expiry_date'] ?? null;
+            $batch   = $this->rest_model->procurement()->receiveBlindCount((int) $procId, $counted, $expiry, get_staff_user_id());
+            set_alert('success', "Blind receipt confirmed for {$batch->batch_code} (Counted: {$batch->blind_received_qty}).");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function record_kitchen_yield($procId)
+    {
+        try {
+            $post  = $this->input->post(null, true);
+            $batch = $this->rest_model->procurement()->recordKitchenYield(
+                (int) $procId,
+                (float) ($post['raw_weight_kg'] ?? 0),
+                (float) ($post['usable_yield_kg'] ?? 0)
+            );
+            $msg = "Kitchen yield logged for {$batch->batch_code}: {$batch->yield_pct}% usable (Waste: {$batch->waste_loss_kg} kg).";
+            set_alert(!empty($batch->high_shrinkage_alert) ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function create_waybill()
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $xfer = $this->rest_model->transfers()->createTransferRequest(
+                (int) ($post['from_branch_id'] ?? 0),
+                (int) ($post['to_branch_id'] ?? 0),
+                [[
+                    'commodity_id'  => (int) ($post['commodity_id'] ?? 0),
+                    'qty_requested' => (float) ($post['qty_requested'] ?? 0),
+                ]],
+                get_staff_user_id()
+            );
+            set_alert('success', "Inter-branch Waybill {$xfer->waybill_no} created.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function approve_waybill($transferId)
+    {
+        if (!is_admin() && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('ops_approver', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $xfer = $this->rest_model->transfers()->approveTransfer((int) $transferId, get_staff_user_id());
+            set_alert('success', "Waybill {$xfer->waybill_no} approved for dispatch.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function issue_waybill($transferId)
+    {
+        try {
+            $xfer = $this->rest_model->transfers()->issueTransfer((int) $transferId, get_staff_user_id());
+            set_alert('success', "Waybill {$xfer->waybill_no} issued — stock deducted from {$xfer->from_code} and in transit.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function receive_waybill($transferId)
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $recMap = [];
+            if (!empty($post['received_qty']) && is_array($post['received_qty'])) {
+                foreach ($post['received_qty'] as $xiId => $val) {
+                    $recMap[(int) $xiId] = (float) $val;
+                }
+            }
+            $xfer = $this->rest_model->transfers()->receiveTransfer((int) $transferId, $recMap, get_staff_user_id());
+            $msg  = "Waybill {$xfer->waybill_no} settled ({$xfer->status}). GL Journal #{$xfer->gl_journal_id}.";
+            set_alert($xfer->status === 'disputed' ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    public function issue_to_wip()
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $this->rest_model->transfers()->issueToKitchenWip(
+                (int) ($post['branch_id'] ?? 0),
+                (int) ($post['commodity_id'] ?? 0),
+                (float) ($post['qty'] ?? 0),
+                get_staff_user_id()
+            );
+            set_alert('success', 'Daily ingredients issued from Branch Main Store to Kitchen WIP.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
     private function handle_menu_image_upload()
     {
         if (empty($_FILES['image']['name']) || (int) ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
