@@ -5,9 +5,9 @@
     <div class="row justify-content-center text-center">
       <div class="col-md-9 col-xl-7 col-xxl-6">
         <div class="section-header">
-          <span class="section-sub-title">Trusted Across Sectors</span>
+          <span class="section-sub-title">Trusted By Our Customers</span>
           <h2 class="section-title text-anime">
-            Built For Real Service &amp; Operations Teams
+            Organizations &amp; Teams Running On Q4I CRM
           </h2>
         </div>
       </div>
@@ -17,13 +17,32 @@
     <div class="row row-padding-top">
       <div class="swiper testimonial__slider">
         <div class="swiper-wrapper">
-          <?php foreach ($testimonials as $item) : ?>
+          <?php foreach ($testimonials as $item) :
+            $brandLogoPath = trim((string) ($item['brand_logo'] ?? ''));
+            $hasBrandLogo  = $brandLogoPath !== ''
+              && is_file(FCPATH . 'modules/' . PERFEX_SAAS_MODULE_NAME . '/assets/landing/' . ltrim($brandLogoPath, '/'));
+          ?>
             <div class="swiper-slide">
               <div class="testimonial__item" data-bg-src="<?= perfex_saas_q4i_landing_asset('images/testimonial/testimonial-card-bg.png'); ?>">
                 <div class="item-content">
                   <div class="item-header">
                     <div class="brand">
-                      <?php if (!empty($item['sector'])) : ?>
+                      <?php if (!empty($item['company'])) : ?>
+                        <div class="q4i-testimonial-logo-badge">
+                          <?php if ($hasBrandLogo) : ?>
+                            <img
+                              src="<?= perfex_saas_q4i_landing_asset($brandLogoPath); ?>"
+                              alt="<?= html_escape($item['company']); ?> logo"
+                              class="q4i-testimonial-logo-img"
+                            />
+                          <?php else : ?>
+                            <span class="q4i-testimonial-wordmark" style="--q4i-cust-accent: <?= html_escape($item['accent'] ?? '#4642FC'); ?>;">
+                              <span class="q4i-testimonial-monogram"><?= html_escape($item['monogram'] ?? strtoupper(substr((string) $item['company'], 0, 2))); ?></span>
+                              <span class="q4i-testimonial-wordmark-text"><?= html_escape($item['company']); ?></span>
+                            </span>
+                          <?php endif; ?>
+                        </div>
+                      <?php elseif (!empty($item['sector'])) : ?>
                         <span class="q4i-testimonial-sector-pill">
                           <?php if (!empty($item['sector_icon'])) : ?>
                             <i class="<?= html_escape($item['sector_icon']); ?>"></i>

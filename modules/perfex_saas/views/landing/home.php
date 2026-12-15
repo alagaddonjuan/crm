@@ -115,7 +115,6 @@ $registerTo = $register_url ?? perfex_saas_q4i_landing_register_url();
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_features_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_industries_grid'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_analytics_section'); ?>
-<?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_customers_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_testimonials_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_faq_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_pricing_section'); ?>

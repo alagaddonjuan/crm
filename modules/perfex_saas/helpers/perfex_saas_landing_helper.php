@@ -243,43 +243,9 @@ function perfex_saas_q4i_landing_features()
 }
 
 /**
- * Return real Q4I CRM customer accounts for logo showcase sections.
- * Add uploaded logo filenames under assets/landing/images/customers/ when provided.
- *
- * @return array
- */
-function perfex_saas_q4i_landing_customers()
-{
-    return [
-        [
-            'slug'     => 'modern-lottery',
-            'name'     => 'Modern Lottery',
-            'logo'     => 'images/customers/modern-lottery.png',
-            'monogram' => 'ML',
-            'accent'   => '#0EA960',
-            'tag'      => 'Enterprise CRM Client',
-        ],
-        [
-            'slug'     => 'johnson-gibbs',
-            'name'     => 'Johnson Gibbs',
-            'logo'     => '',
-            'monogram' => 'JG',
-            'accent'   => '#1D4ED8',
-            'tag'      => 'Enterprise CRM Client',
-        ],
-        [
-            'slug'     => 'cygeis',
-            'name'     => 'Cygeis',
-            'logo'     => '',
-            'monogram' => 'CG',
-            'accent'   => '#4642FC',
-            'tag'      => 'Enterprise CRM Client',
-        ],
-    ];
-}
-
-/**
- * Return authentic African multi-industry customer testimonials.
+ * Return CRM customer cards & vertical showcase slides for the testimonial carousel.
+ * Slides 1-3 highlight real Q4I CRM customers (Modern Lottery, Johnson Gibbs, Cygeis);
+ * Slides 4-6 showcase core industry suites so Swiper 11 loop mode always has >= 4 slides.
  *
  * @return array
  */
@@ -287,56 +253,68 @@ function perfex_saas_q4i_landing_testimonials()
 {
     return [
         [
-            'sector'      => 'Hospitality & QSR',
-            'sector_icon' => 'fa-regular fa-utensils',
-            'quote'       => '"Moving our restaurant floor and cloud kitchen delivery onto Q4I cut order handoff errors and boosted daily table turnover within weeks."',
-            'author'      => 'Tunde Balogun',
-            'role'        => 'Managing Partner, Lagos Bistro Group',
-            'brand'       => 'images/testimonial/brand-1.png',
+            'company'     => 'Modern Lottery',
+            'brand_logo'  => 'images/customers/modern-lottery.png',
+            'monogram'    => 'ML',
+            'accent'      => '#0EA960',
+            'sector'      => 'Enterprise CRM Customer',
+            'sector_icon' => 'fa-regular fa-building',
+            'quote'       => 'Powering centralized customer operations, partner communications, and team workflow tracking inside one unified Q4I CRM portal.',
+            'author'      => 'Modern Lottery',
+            'role'        => 'Enterprise CRM Customer',
+            'brand'       => 'images/customers/modern-lottery.png',
             'avatar'      => 'images/testimonial/user-1.png',
         ],
         [
-            'sector'      => 'Healthcare & EMR',
-            'sector_icon' => 'fa-regular fa-heart-pulse',
-            'quote'       => '"We track outpatient queues, pharmacy prescriptions, and HMO split billing inside one portal instead of juggling three separate spreadsheets."',
-            'author'      => 'Dr. Amaka Okafor',
-            'role'        => 'Medical Director, CareBridge Clinics',
+            'company'     => 'Johnson Gibbs',
+            'brand_logo'  => '',
+            'monogram'    => 'JG',
+            'accent'      => '#1D4ED8',
+            'sector'      => 'Enterprise CRM Customer',
+            'sector_icon' => 'fa-regular fa-building',
+            'quote'       => 'Streamlining client engagement, matter tracking, invoicing, and multi-team collaboration inside a dedicated Q4I CRM workspace.',
+            'author'      => 'Johnson Gibbs',
+            'role'        => 'Enterprise CRM Customer',
             'brand'       => 'images/testimonial/brand-2.png',
             'avatar'      => 'images/testimonial/user-2.png',
         ],
         [
-            'sector'      => 'Web & Tech Agencies',
-            'sector_icon' => 'fa-regular fa-code',
-            'quote'       => '"Our web agency uses Q4I\'s domain expiry radar, AES-256 vault, and client UAT portal every single day with zero credential leaks."',
-            'author'      => 'Chidi Nwachukwu',
-            'role'        => 'Principal, NovaStack Digital',
+            'company'     => 'Cygeis',
+            'brand_logo'  => '',
+            'monogram'    => 'CG',
+            'accent'      => '#4642FC',
+            'sector'      => 'Enterprise CRM Customer',
+            'sector_icon' => 'fa-regular fa-building',
+            'quote'       => 'Unifying client account management, automated billing workflows, and service delivery oversight on Q4I CRM.',
+            'author'      => 'Cygeis',
+            'role'        => 'Enterprise CRM Customer',
             'brand'       => 'images/testimonial/brand-3.png',
             'avatar'      => 'images/testimonial/user-3.png',
         ],
         [
-            'sector'      => 'Accounting & Audit',
-            'sector_icon' => 'fa-regular fa-calculator',
-            'quote'       => '"FIRS statutory tax checklists and client PBC document uploads keep our audit team ahead of every monthly VAT and CIT deadline."',
-            'author'      => 'Femi Adeyemi',
-            'role'        => 'Audit Partner, Sterling & Co. Advisory',
+            'sector'      => 'Hospitality & QSR',
+            'sector_icon' => 'fa-regular fa-utensils',
+            'quote'       => 'Run multi-branch offline PWA POS, kitchen display screens (KDS), Strong Room yield tracking, petty cash controls, and 1-click night audit GL.',
+            'author'      => 'Q4I Restaurant ERP',
+            'role'        => 'Built-In Hospitality & Multi-Branch Suite',
             'brand'       => 'images/testimonial/brand-4.png',
             'avatar'      => 'images/testimonial/user-4.png',
         ],
         [
-            'sector'      => 'Beauty & Wellness',
-            'sector_icon' => 'fa-regular fa-sparkles',
-            'quote'       => '"Prepaid deposit bookings paid straight through Paystack completely eliminated weekend salon no-shows across all three chairs."',
-            'author'      => 'Zainab Musa',
-            'role'        => 'Founder, Silk & Glow Beauty Bar',
+            'sector'      => 'Accounting, Tax & Audit',
+            'sector_icon' => 'fa-regular fa-calculator',
+            'quote'       => 'Manage multi-client IFRS general ledgers, AI receipt OCR, 3-way bank reconciliation, 2026 NTA tax computation, and client PBC document vaults.',
+            'author'      => 'Q4I Accounting Suite',
+            'role'        => 'Built-In IFRS GL & Audit Practice Engine',
             'brand'       => 'images/testimonial/brand-5.png',
             'avatar'      => 'images/testimonial/user-5.png',
         ],
         [
-            'sector'      => 'Faith & Ministries',
-            'sector_icon' => 'fa-regular fa-church',
-            'quote'       => '"First-timer assimilation workflows, cell group follow-up, and Safe-Kids PIN check-in gave our ministry team clarity every Sunday."',
-            'author'      => 'Pastor David Eze',
-            'role'        => 'Executive Pastor, GracePoint Assembly',
+            'sector'      => 'Healthcare, Salons & Agencies',
+            'sector_icon' => 'fa-regular fa-layer-group',
+            'quote'       => 'Coordinate outpatient EMR queues, Paystack/Flutterwave/RexPay deposits, domain expiry radar, and AI copilots from one isolated cloud tenant.',
+            'author'      => 'Q4I Vertical Suites',
+            'role'        => 'Clinics, Salons, Agencies & Ministries',
             'brand'       => 'images/testimonial/brand-6.png',
             'avatar'      => 'images/testimonial/user-6.png',
         ],

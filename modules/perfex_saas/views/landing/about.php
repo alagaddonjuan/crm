@@ -52,6 +52,5 @@
 </section>
 
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_features_section'); ?>
-<?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_customers_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_testimonials_section'); ?>
 <?php $this->load->view(PERFEX_SAAS_MODULE_NAME . '/landing/partials/_cta_section'); ?>
