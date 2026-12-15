@@ -23,7 +23,16 @@
                 <div class="item-content">
                   <div class="item-header">
                     <div class="brand">
-                      <img src="<?= perfex_saas_q4i_landing_asset($item['brand']); ?>" alt="<?= html_escape($item['role']); ?>" />
+                      <?php if (!empty($item['sector'])) : ?>
+                        <span class="q4i-testimonial-sector-pill">
+                          <?php if (!empty($item['sector_icon'])) : ?>
+                            <i class="<?= html_escape($item['sector_icon']); ?>"></i>
+                          <?php endif; ?>
+                          <?= html_escape($item['sector']); ?>
+                        </span>
+                      <?php else : ?>
+                        <img src="<?= perfex_saas_q4i_landing_asset($item['brand']); ?>" alt="<?= html_escape($item['role']); ?>" />
+                      <?php endif; ?>
                     </div>
                     <h5 class="text"><?= html_escape($item['quote']); ?></h5>
                   </div>
