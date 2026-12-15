@@ -35,6 +35,6 @@ class SpreadsheetSupport
             }
         }
 
-        return class_exists('\\PhpOffice\\PhpSpreadsheet\\IOFactory', false);
+        return class_exists('\\PhpOffice\\PhpSpreadsheet\\IOFactory', true);
     }
 }

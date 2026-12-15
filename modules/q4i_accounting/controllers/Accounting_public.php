@@ -61,6 +61,63 @@ class Accounting_public extends ClientsController
     }
 
     /**
+     * Client-side Transaction Clarification Thread reply & receipt/checklist upload (/tax/portal_note).
+     *
+     * @return void
+     */
+    public function portal_note()
+    {
+        if (!$this->input->post()) {
+            show_404();
+        }
+        $token = trim((string) $this->input->post('portal_token', true));
+        $cl    = $this->acc_model->get_client_by_portal_token($token);
+        if (!$cl) {
+            show_404();
+        }
+
+        $savedFile = '';
+        if (!empty($_FILES['note_file']['name'])) {
+            $destDir = q4i_accounting_upload_path('ocr');
+            $ext     = strtolower(pathinfo($_FILES['note_file']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['pdf', 'xlsx', 'xls', 'csv', 'png', 'jpg', 'jpeg', 'webp'], true)) {
+                $fileName = 'portal_' . (int) $cl->id . '_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+                $absPath  = $destDir . $fileName;
+                if (@move_uploaded_file($_FILES['note_file']['tmp_name'], $absPath)) {
+                    $savedFile = $fileName;
+                    if (in_array($ext, ['pdf', 'png', 'jpg', 'jpeg', 'webp'], true)) {
+                        try {
+                            $this->acc_model->ocr()->enqueueDocument((int) $cl->id, $absPath, '', 'portal');
+                        } catch (\Throwable $e) {
+                        }
+                    }
+                }
+            }
+        }
+
+        $noteId = (int) $this->input->post('resolve_note_id');
+        try {
+            $this->acc_model->add_portal_note([
+                'acc_client_id'      => (int) $cl->id,
+                'period_label'       => trim((string) $this->input->post('period_label', true)) ?: date('M Y'),
+                'item_type'          => trim((string) $this->input->post('item_type', true)) ?: 'clarification',
+                'title'              => trim((string) $this->input->post('title', true)) ?: 'Client Clarification Reply',
+                'linked_bank_txn_id' => (int) $this->input->post('linked_bank_txn_id'),
+                'author_type'        => 'client',
+                'author_name'        => $cl->contact_name ?: $cl->entity_name,
+                'message'            => trim((string) $this->input->post('message', true)) ?: ($savedFile ? 'Uploaded supporting document.' : ''),
+                'attachment_file'    => $savedFile,
+            ]);
+            if ($noteId > 0) {
+                $this->acc_model->resolve_portal_note($noteId);
+            }
+        } catch (\Throwable $e) {
+        }
+
+        redirect(site_url('tax/portal/' . $cl->portal_token . '?uploaded=1'));
+    }
+
+    /**
      * Master-context HMAC-verified AI Credit Pack checkout endpoint for SaaS tenants (/tax/ai_topup).
      *
      * @return void

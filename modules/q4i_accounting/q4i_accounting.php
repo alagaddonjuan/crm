@@ -138,6 +138,14 @@ function q4i_accounting_init_menu_items()
     }
 
     $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-advisory',
+        'name'     => _l('q4i_acc_advisory'),
+        'icon'     => 'fa fa-chart-line',
+        'href'     => admin_url('q4i_accounting/advisory'),
+        'position' => 8,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
         'slug'     => 'q4i-acc-governance',
         'name'     => _l('q4i_acc_governance'),
         'icon'     => 'fa fa-shield-halved',
@@ -219,6 +227,7 @@ function q4i_accounting_run_background_pipelines()
         $CI->load->model(Q4I_ACCOUNTING_MODULE_NAME . '/q4i_accounting_model');
         $CI->q4i_accounting_model->excel()->processCronQueue();
         $CI->q4i_accounting_model->ocr()->ingestFromMailbox(0, 15);
+        $CI->q4i_accounting_model->tax_engine()->scanExpiringVaultDocs(30);
     } catch (\Throwable $e) {
         log_message('error', 'Q4I Accounting Cron Pipeline Error: ' . $e->getMessage());
     }

@@ -113,11 +113,19 @@ $tb         = $summary['trial_balance'] ?? ['rows' => [], 'total_debit' => 0, 't
                                     <li><a href="#tab_coa" data-toggle="tab"><i class="fa fa-sitemap"></i> Chart of Accounts (<?= count($accounts); ?>)</a></li>
                                     <li><a href="#tab_periods" data-toggle="tab"><i class="fa fa-lock"></i> Period Locks (<?= count($periods); ?>)</a></li>
                                 </ul>
-                                <?php if ($canCreate && !empty($accounts)) : ?>
-                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#q4iNewJournalModal">
-                                        <i class="fa fa-plus-circle"></i> New Double-Entry Journal
-                                    </button>
-                                <?php endif; ?>
+                                <div class="tw-flex tw-gap-2">
+                                    <a href="<?= admin_url('q4i_accounting/export_xlsx?client_id=' . (int) $active_client_id . '&date_from=' . urlencode($date_from) . '&date_to=' . urlencode($date_to)); ?>" class="btn btn-success btn-sm">
+                                        <i class="fa fa-file-excel"></i> Live .xlsx Pack
+                                    </a>
+                                    <a href="<?= admin_url('q4i_accounting/export_binder?client_id=' . (int) $active_client_id . '&date_from=' . urlencode($date_from) . '&date_to=' . urlencode($date_to)); ?>" class="btn btn-info btn-sm">
+                                        <i class="fa fa-file-zipper"></i> Audit Binder (.zip)
+                                    </a>
+                                    <?php if ($canCreate && !empty($accounts)) : ?>
+                                        <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#q4iNewJournalModal">
+                                            <i class="fa fa-plus-circle"></i> New Double-Entry Journal
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
                             </div>
 
                             <div class="tab-content tw-mt-3">

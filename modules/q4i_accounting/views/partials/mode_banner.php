@@ -32,9 +32,12 @@
             </a>
             <?php if ($settings['enable_tax_calc']) : ?>
                 <a href="<?= admin_url('q4i_accounting/computations'); ?>" class="btn btn-xs <?= $activeNav === 'computations' ? 'btn-primary' : 'btn-default'; ?>">
-                    <i class="fa fa-file-invoice-dollar"></i> Tax Calc
+                    <i class="fa fa-file-invoice-dollar"></i> 2026 Tax &amp; TCC
                 </a>
             <?php endif; ?>
+            <a href="<?= admin_url('q4i_accounting/advisory'); ?>" class="btn btn-xs <?= $activeNav === 'advisory' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-chart-line"></i> Credit &amp; Advisory
+            </a>
             <?php if ($settings['enable_audit_workpapers']) : ?>
                 <a href="<?= admin_url('q4i_accounting/engagements'); ?>" class="btn btn-xs <?= $activeNav === 'engagements' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-folder-open"></i> Audit &amp; PBC

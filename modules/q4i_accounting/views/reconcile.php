@@ -112,6 +112,9 @@ $cnt = static function ($k) use ($qSum) { return (int) ($qSum[$k]->cnt ?? 0); };
                                                         <button type="button" class="btn btn-xs btn-primary" onclick="q4iOpenAdjModal(<?= (int) $tx->id; ?>, '<?= html_escape(addslashes(substr($tx->narration, 0, 70))); ?>', <?= (int) $tx->suggested_account_id; ?>);">
                                                             Direct Adjustment
                                                         </button>
+                                                        <button type="button" class="btn btn-xs btn-default" onclick="q4iOpenAskClientModal(<?= (int) $tx->id; ?>, '<?= html_escape(addslashes($tx->txn_date . ': ' . substr($tx->narration, 0, 70))); ?>');">
+                                                            <i class="fa fa-comment-dots"></i> Ask Client
+                                                        </button>
                                                     <?php endif; ?>
                                                 </td>
                                             </tr>
@@ -163,6 +166,32 @@ $cnt = static function ($k) use ($qSum) { return (int) ($qSum[$k]->cnt ?? 0); };
     </div>
 </div>
 
+<!-- Ask Client Clarification Modal -->
+<div class="modal fade" id="q4iAskClientModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <?= form_open(admin_url('q4i_accounting/ask_client_portal')); ?>
+                <input type="hidden" name="acc_client_id" value="<?= (int) $active_client_id; ?>">
+                <input type="hidden" name="linked_bank_txn_id" id="q4i_ask_txn_id" value="0">
+                <input type="hidden" name="item_type" value="clarification">
+                <input type="hidden" name="return_to" value="reconcile">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    <h4 class="modal-title tw-font-bold">Flag Transaction for Client Clarification</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group"><label>Transaction</label><input type="text" name="title" id="q4i_ask_title" class="form-control" required></div>
+                    <div class="form-group"><label>Question for Client *</label><textarea name="message" class="form-control" rows="3" required placeholder="Please clarify what this payment/transfer was for and attach the supporting invoice or receipt."></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send to Client Portal &rarr;</button>
+                </div>
+            <?= form_close(); ?>
+        </div>
+    </div>
+</div>
+
 <script>
 function q4iOpenAdjModal(txnId, narr, suggestedAcctId) {
     document.getElementById('q4i_adj_txn_id').value = txnId;
@@ -170,6 +199,11 @@ function q4iOpenAdjModal(txnId, narr, suggestedAcctId) {
     var sel = document.getElementById('q4i_adj_acct');
     if (suggestedAcctId > 0) sel.value = suggestedAcctId;
     $('#q4iRecAdjModal').modal('show');
+}
+function q4iOpenAskClientModal(txnId, title) {
+    document.getElementById('q4i_ask_txn_id').value = txnId;
+    document.getElementById('q4i_ask_title').value = title;
+    $('#q4iAskClientModal').modal('show');
 }
 </script>
 <?php init_tail(); ?>

@@ -97,11 +97,77 @@ class Q4i_accounting extends AdminController
 
     public function computations()
     {
-        $data['title']        = _l('q4i_acc_computations');
-        $data['settings']     = q4i_accounting_get_settings();
-        $data['computations'] = $this->acc_model->get_computations();
-        $data['clients']      = $this->acc_model->get_acc_clients();
+        $clients        = $this->acc_model->get_acc_clients();
+        $activeClientId = q4i_accounting_resolve_active_client_id($clients);
+        $taxSvc         = $this->acc_model->tax_engine();
+        $pullGl         = (int) $this->input->get('pull_gl') === 1;
+        $glBaseline     = ($pullGl && $activeClientId > 0)
+            ? $taxSvc->extractBaselineFromGl($activeClientId)
+            : ['turnover' => 45000000, 'assessable_profit' => 9500000, 'fixed_assets_value' => 18000000, 'vatable_sales' => 45000000, 'input_vat' => 1200000, 'wht_credit_notes' => 0];
+
+        $payePreview = null;
+        if ($this->input->get('paye_gross') !== null) {
+            $payePreview = $taxSvc->computePaye2026(
+                (float) $this->input->get('paye_gross'),
+                (float) $this->input->get('paye_rent'),
+                (float) ($this->input->get('paye_pension') !== '' ? $this->input->get('paye_pension') : 8.0),
+                (float) ($this->input->get('paye_nhf') !== '' ? $this->input->get('paye_nhf') : 2.5)
+            );
+        }
+
+        $data['title']            = _l('q4i_acc_computations');
+        $data['settings']         = q4i_accounting_get_settings();
+        $data['computations']     = $this->acc_model->get_computations();
+        $data['clients']          = $clients;
+        $data['active_client_id'] = $activeClientId;
+        $data['gl_baseline']      = $glBaseline;
+        $data['tax_rules']        = $taxSvc->getRuleSet('NTA_2026');
+        $data['tcc_vault']        = $taxSvc->getVaultDocuments($activeClientId);
+        $data['paye_preview']     = $payePreview;
         $this->load->view('q4i_accounting/computations', $data);
+    }
+
+    public function upload_tcc_vault()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        if (empty($_FILES['vault_file']['name'])) {
+            set_alert('warning', 'Please attach the TIN/TCC certificate or WHT credit note.');
+            redirect(admin_url('q4i_accounting/computations?client_id=' . $clientId . '#tab_vault'));
+        }
+        $ext = strtolower(pathinfo((string) $_FILES['vault_file']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['pdf', 'png', 'jpg', 'jpeg'], true)) {
+            set_alert('danger', 'Allowed certificate formats: PDF, PNG, JPG.');
+            redirect(admin_url('q4i_accounting/computations?client_id=' . $clientId . '#tab_vault'));
+        }
+        $dir      = q4i_accounting_upload_path('vault');
+        $fileName = 'tcc_' . $clientId . '_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+        if (@move_uploaded_file($_FILES['vault_file']['tmp_name'], $dir . $fileName)) {
+            try {
+                $this->acc_model->tax_engine()->addVaultDocument($clientId, $post, $fileName);
+                set_alert('success', 'Tax certificate uploaded to TCC Vault.');
+            } catch (\Throwable $e) {
+                set_alert('danger', $e->getMessage());
+            }
+        }
+        redirect(admin_url('q4i_accounting/computations?client_id=' . $clientId . '#tab_vault'));
+    }
+
+    public function save_tax_rules()
+    {
+        if (!is_admin() && staff_cant('partner_approve', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        try {
+            $this->acc_model->tax_engine()->updateRuleSet($this->input->post(null, true), 'NTA_2026');
+            set_alert('success', '2026 NTA statutory thresholds and rates updated.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/computations#tab_rules'));
     }
 
     public function save_computation()
@@ -872,5 +938,148 @@ class Q4i_accounting extends AdminController
             set_alert('danger', $e->getMessage());
         }
         redirect(admin_url('q4i_accounting/reconcile?client_id=' . $clientId . '&queue=red_unmatched'));
+    }
+
+    /* =========================================================================
+     * SLICE 3: CREDIT APPRAISALS, FEASIBILITY MODELER, EXPORTS & PORTAL THREADS
+     * ====================================================================== */
+
+    public function advisory()
+    {
+        $clients        = $this->acc_model->get_acc_clients();
+        $activeClientId = q4i_accounting_resolve_active_client_id($clients);
+        $advSvc         = $this->acc_model->advisory();
+        $models         = $activeClientId > 0 ? $advSvc->getModels($activeClientId) : [];
+
+        $data['title']            = _l('q4i_acc_advisory');
+        $data['settings']         = q4i_accounting_get_settings();
+        $data['clients']          = $clients;
+        $data['active_client_id'] = $activeClientId;
+        $data['credit_packs']     = array_values(array_filter($models, static function ($m) { return $m->model_type === 'credit_pack'; }));
+        $data['feasibilities']    = array_values(array_filter($models, static function ($m) { return $m->model_type === 'feasibility'; }));
+        $data['portal_notes']     = $activeClientId > 0 ? $this->acc_model->get_portal_notes($activeClientId) : [];
+        $data['gl_summary']       = $activeClientId > 0 ? $this->acc_model->ledger()->getFinancialSummary($activeClientId) : null;
+        $this->load->view('q4i_accounting/advisory', $data);
+    }
+
+    public function save_credit_pack()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        try {
+            $m = $this->acc_model->advisory()->generateCreditPack($clientId, $post);
+            set_alert('success', 'Lender Credit Appraisal Pack "' . $m->title . '" compiled from comparative financials.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/advisory?client_id=' . $clientId . '#tab_credit'));
+    }
+
+    public function save_feasibility()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        try {
+            $m = $this->acc_model->advisory()->generateFeasibilityModel($clientId, $post);
+            set_alert('success', 'Feasibility Model saved (NPV: ' . q4i_accounting_money($m->npv) . ' • IRR: ' . number_format((float) $m->irr_pct, 2) . '%).');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/advisory?client_id=' . $clientId . '#tab_feasibility'));
+    }
+
+    public function export_xlsx()
+    {
+        $clientId = (int) $this->input->get('client_id');
+        $dateFrom = trim((string) $this->input->get('date_from', true));
+        $dateTo   = trim((string) $this->input->get('date_to', true));
+        if ($clientId <= 0) {
+            set_alert('warning', 'Select a client entity first.');
+            redirect(admin_url('q4i_accounting/ledger'));
+        }
+        try {
+            $path = $this->acc_model->exporter()->exportLiveFormulaPackXlsx($clientId, $dateFrom, $dateTo);
+            $this->streamAndCleanupFile($path, basename($path), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+            redirect(admin_url('q4i_accounting/ledger?client_id=' . $clientId));
+        }
+    }
+
+    public function export_binder()
+    {
+        $clientId = (int) $this->input->get('client_id');
+        $dateFrom = trim((string) $this->input->get('date_from', true));
+        $dateTo   = trim((string) $this->input->get('date_to', true));
+        if ($clientId <= 0) {
+            set_alert('warning', 'Select a client entity first.');
+            redirect(admin_url('q4i_accounting/ledger'));
+        }
+        try {
+            $path = $this->acc_model->exporter()->exportAuditWorkingPaperBinderZip($clientId, $dateFrom, $dateTo);
+            $this->streamAndCleanupFile($path, basename($path), 'application/zip');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+            redirect(admin_url('q4i_accounting/ledger?client_id=' . $clientId));
+        }
+    }
+
+    public function ask_client_portal()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        try {
+            $this->acc_model->add_portal_note([
+                'acc_client_id'      => $clientId,
+                'period_label'       => $post['period_label'] ?? date('M Y'),
+                'item_type'          => $post['item_type'] ?? 'clarification',
+                'title'              => $post['title'] ?? 'Transaction Clarification Required',
+                'linked_bank_txn_id' => (int) ($post['linked_bank_txn_id'] ?? 0),
+                'author_type'        => 'staff',
+                'author_name'        => function_exists('get_staff_full_name') ? get_staff_full_name() : 'Accountant',
+                'message'            => $post['message'] ?? '',
+            ]);
+            set_alert('success', 'Posted clarification request to Client Collaboration Portal.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        $ret = trim((string) ($post['return_to'] ?? 'advisory'));
+        redirect(admin_url('q4i_accounting/' . $ret . '?client_id=' . $clientId . '#tab_portal'));
+    }
+
+    public function resolve_portal_note($noteId)
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        $this->acc_model->resolve_portal_note((int) $noteId);
+        set_alert('success', 'Portal item marked Resolved.');
+        redirect(admin_url('q4i_accounting/advisory?client_id=' . $clientId . '#tab_portal'));
+    }
+
+    protected function streamAndCleanupFile($absPath, $downloadName, $mime)
+    {
+        if (!file_exists($absPath)) {
+            throw new \RuntimeException('Export file was not generated.');
+        }
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: attachment; filename="' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $downloadName) . '"');
+        header('Content-Length: ' . filesize($absPath));
+        readfile($absPath);
+        @unlink($absPath);
+        exit;
     }
 }

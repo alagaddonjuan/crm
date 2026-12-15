@@ -91,6 +91,9 @@ class Q4i_accounting_model extends App_Model
         }
 
         $cl->computations = $this->db->where('acc_client_id', (int) $cl->id)->order_by('id', 'DESC')->limit(10)->get($p . 'q4i_acc_tax_computations')->result();
+        $cl->tcc_vault    = $this->tax_engine()->getVaultDocuments((int) $cl->id);
+        $cl->portal_checklists = $this->get_portal_notes((int) $cl->id, 'checklist_item');
+        $cl->portal_threads    = $this->get_portal_notes((int) $cl->id, 'clarification');
 
         return $cl;
     }
@@ -211,37 +214,62 @@ class Q4i_accounting_model extends App_Model
             throw new \InvalidArgumentException('Client entity is required for tax worksheet.');
         }
 
-        $calc = q4i_accounting_compute_vat_cit(
-            (float) ($data['turnover'] ?? 0),
-            (float) ($data['assessable_profit'] ?? 0),
-            (float) ($data['vatable_sales'] ?? 0),
-            (float) ($data['input_vat'] ?? 0),
-            isset($data['vat_rate']) && $data['vat_rate'] !== '' ? (float) $data['vat_rate'] : 7.5,
-            $data['cit_override_pct'] ?? null,
-            isset($data['edt_rate']) && $data['edt_rate'] !== '' ? (float) $data['edt_rate'] : 3.0
-        );
+        $regime = trim((string) ($data['tax_regime'] ?? 'NTA_2026')) ?: 'NTA_2026';
+        $p      = db_prefix();
+
+        if ($regime === 'FINANCE_ACT_LEGACY') {
+            $calc = q4i_accounting_compute_vat_cit(
+                (float) ($data['turnover'] ?? 0),
+                (float) ($data['assessable_profit'] ?? 0),
+                (float) ($data['vatable_sales'] ?? 0),
+                (float) ($data['input_vat'] ?? 0),
+                isset($data['vat_rate']) && $data['vat_rate'] !== '' ? (float) $data['vat_rate'] : 7.5,
+                $data['cit_override_pct'] ?? null,
+                isset($data['edt_rate']) && $data['edt_rate'] !== '' ? (float) $data['edt_rate'] : 3.0
+            );
+            $fixedAssets = (float) ($data['fixed_assets_value'] ?? 0);
+            $devLevy     = 0.0;
+            $payePay     = 0.0;
+            $whtPay      = 0.0;
+            $recJson     = null;
+        } else {
+            $calc        = $this->tax_engine()->computeNta2026($data);
+            $fixedAssets = $calc['fixed_assets_value'];
+            $devLevy     = $calc['dev_levy_payable'];
+            $payePay     = $calc['paye_payable'];
+            $whtPay      = $calc['wht_net_payable'];
+            $recJson     = json_encode($calc['input_vat_recovery']);
+        }
 
         $code = 'WKS-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
-        $this->db->insert(db_prefix() . 'q4i_acc_tax_computations', [
-            'worksheet_code'      => $code,
-            'acc_client_id'       => $accClientId,
-            'period_label'        => trim((string) ($data['period_label'] ?? 'FY ' . date('Y'))),
-            'turnover'            => $calc['turnover'],
-            'assessable_profit'   => $calc['assessable_profit'],
-            'company_tier'        => $calc['company_tier'],
-            'cit_rate_pct'        => $calc['cit_rate_pct'],
-            'cit_payable'         => $calc['cit_payable'],
-            'edt_payable'         => $calc['edt_payable'],
-            'output_vat'          => $calc['output_vat'],
-            'input_vat'           => $calc['input_vat'],
-            'net_vat_payable'     => $calc['net_vat_payable'],
-            'total_tax_liability' => $calc['total_tax_liability'],
-            'notes'               => trim((string) ($data['notes'] ?? '')),
-            'created_at'          => date('Y-m-d H:i:s'),
+        $this->db->insert($p . 'q4i_acc_tax_computations', [
+            'worksheet_code'          => $code,
+            'acc_client_id'           => $accClientId,
+            'period_label'            => trim((string) ($data['period_label'] ?? 'FY ' . date('Y'))),
+            'tax_regime'              => $regime,
+            'turnover'                => $calc['turnover'],
+            'assessable_profit'       => $calc['assessable_profit'],
+            'fixed_assets_value'      => $fixedAssets,
+            'company_tier'            => $calc['company_tier'],
+            'cit_rate_pct'            => $calc['cit_rate_pct'],
+            'cit_payable'             => $calc['cit_payable'],
+            'edt_payable'             => $calc['edt_payable'],
+            'dev_levy_payable'        => $devLevy,
+            'paye_payable'            => $payePay,
+            'wht_net_payable'         => $whtPay,
+            'input_vat_recovery_json' => $recJson,
+            'output_vat'              => $calc['output_vat'],
+            'input_vat'               => $calc['input_vat'],
+            'net_vat_payable'         => $calc['net_vat_payable'],
+            'total_tax_liability'     => $calc['total_tax_liability'],
+            'notes'                   => trim((string) ($data['notes'] ?? '')),
+            'created_at'              => date('Y-m-d H:i:s'),
         ]);
 
-        $id = (int) $this->db->insert_id();
-        return $this->db->where('id', $id)->get(db_prefix() . 'q4i_acc_tax_computations')->row();
+        $id  = (int) $this->db->insert_id();
+        $row = $this->db->where('id', $id)->get($p . 'q4i_acc_tax_computations')->row();
+        $this->audit()->record($accClientId, 'q4i_acc_tax_computations', $id, 'save_tax_' . $regime, null, $row);
+        return $row;
     }
 
     /* =========================================================================
@@ -527,6 +555,77 @@ class Q4i_accounting_model extends App_Model
     {
         require_once dirname(__DIR__) . '/services/ReconciliationService.php';
         return new ReconciliationService($this->db);
+    }
+
+    /**
+     * @return \NtaTaxEngine
+     */
+    public function tax_engine()
+    {
+        require_once dirname(__DIR__) . '/services/NtaTaxEngine.php';
+        return new NtaTaxEngine($this->db);
+    }
+
+    /**
+     * @return \AdvisoryModelerService
+     */
+    public function advisory()
+    {
+        require_once dirname(__DIR__) . '/services/AdvisoryModelerService.php';
+        return new AdvisoryModelerService($this->db);
+    }
+
+    /**
+     * @return \AuditBinderExporter
+     */
+    public function exporter()
+    {
+        require_once dirname(__DIR__) . '/services/AuditBinderExporter.php';
+        return new AuditBinderExporter($this->db);
+    }
+
+    public function get_portal_notes($accClientId, $itemType = '')
+    {
+        $p = db_prefix();
+        $this->db->select('pn.*, bt.txn_date AS bank_txn_date, bt.narration AS bank_narration, bt.money_in AS bank_in, bt.money_out AS bank_out');
+        $this->db->from($p . 'q4i_acc_portal_notes AS pn');
+        $this->db->join($p . 'q4i_acc_bank_txns AS bt', 'bt.id = pn.linked_bank_txn_id', 'left');
+        $this->db->where('pn.acc_client_id', (int) $accClientId);
+        if ($itemType !== '') {
+            $this->db->where('pn.item_type', $itemType);
+        }
+        return $this->db->order_by('pn.is_resolved', 'ASC')->order_by('pn.id', 'DESC')->limit(100)->get()->result();
+    }
+
+    public function add_portal_note(array $data)
+    {
+        $p           = db_prefix();
+        $accClientId = (int) ($data['acc_client_id'] ?? 0);
+        $msg         = trim((string) ($data['message'] ?? ''));
+        if ($accClientId <= 0 || $msg === '') {
+            throw new \InvalidArgumentException('Client entity and message are required.');
+        }
+        $this->db->insert($p . 'q4i_acc_portal_notes', [
+            'acc_client_id'      => $accClientId,
+            'period_label'       => substr(trim((string) ($data['period_label'] ?? date('M Y'))), 0, 30),
+            'item_type'          => in_array(($data['item_type'] ?? ''), ['checklist_item', 'clarification'], true) ? $data['item_type'] : 'clarification',
+            'title'              => substr(trim((string) ($data['title'] ?? '')), 0, 180) ?: null,
+            'linked_bank_txn_id' => (int) ($data['linked_bank_txn_id'] ?? 0),
+            'linked_ocr_doc_id'  => (int) ($data['linked_ocr_doc_id'] ?? 0),
+            'author_type'        => ($data['author_type'] ?? 'staff') === 'client' ? 'client' : 'staff',
+            'author_name'        => substr(trim((string) ($data['author_name'] ?? 'Practice Team')), 0, 140),
+            'message'            => $msg,
+            'attachment_file'    => trim((string) ($data['attachment_file'] ?? '')) ?: null,
+            'is_resolved'        => 0,
+            'created_at'         => date('Y-m-d H:i:s'),
+        ]);
+        $id = (int) $this->db->insert_id();
+        return $this->db->where('id', $id)->get($p . 'q4i_acc_portal_notes')->row();
+    }
+
+    public function resolve_portal_note($noteId)
+    {
+        $this->db->where('id', (int) $noteId)->update(db_prefix() . 'q4i_acc_portal_notes', ['is_resolved' => 1]);
     }
 
     public function get_cama_tasks($accClientId = 0, $status = '')
