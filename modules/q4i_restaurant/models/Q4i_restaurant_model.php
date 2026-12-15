@@ -489,6 +489,17 @@ class Q4i_restaurant_model extends App_Model
      */
     public function create_order(array $payload)
     {
+        $clientUuid = trim((string) ($payload['client_order_uuid'] ?? ''));
+        if ($clientUuid !== '' && $this->db->field_exists('client_order_uuid', db_prefix() . 'q4i_rest_orders')) {
+            $dup = $this->db->select('id')
+                ->where('client_order_uuid', substr($clientUuid, 0, 64))
+                ->get(db_prefix() . 'q4i_rest_orders')
+                ->row();
+            if ($dup) {
+                return $this->get_order((int) $dup->id);
+            }
+        }
+
         $settings = q4i_restaurant_get_settings();
         $lines = $this->normalize_cart_items((array) ($payload['items'] ?? []));
 
@@ -1511,5 +1522,11 @@ class Q4i_restaurant_model extends App_Model
     {
         require_once dirname(__DIR__) . '/services/InterBranchTransferService.php';
         return new InterBranchTransferService($this);
+    }
+
+    public function hr_fleet()
+    {
+        require_once dirname(__DIR__) . '/services/AttendanceFleetHrService.php';
+        return new AttendanceFleetHrService($this);
     }
 }

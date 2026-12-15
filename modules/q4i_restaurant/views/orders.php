@@ -77,6 +77,11 @@
                                                 <a href="<?= admin_url('q4i_restaurant/receipt/' . (int) $o->id); ?>" target="_blank" class="btn btn-default btn-xs">
                                                     <i class="fa fa-print"></i>
                                                 </a>
+                                                <?php if ($o->status !== 'cancelled') : ?>
+                                                    <button type="button" class="btn btn-danger btn-xs" onclick="q4iOpenVoidModal(<?= (int) $o->id; ?>, '<?= html_escape($o->order_number); ?>')" title="Void w/ Manager PIN">
+                                                        <i class="fa fa-ban"></i>
+                                                    </button>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -126,8 +131,40 @@
     </div>
 </div>
 
+<div class="modal fade" id="q4iVoidPinModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <?= form_open(admin_url('q4i_restaurant/void_order')); ?>
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-lock text-danger"></i> Void Order <span id="q4iVoidOrderLabel"></span></h4>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="order_id" id="q4iVoidOrderId">
+                <div class="form-group">
+                    <label>Manager Void PIN *</label>
+                    <input type="password" name="void_pin" class="form-control" required autocomplete="off" placeholder="Enter PIN">
+                </div>
+                <div class="form-group">
+                    <label>Mandatory Reason *</label>
+                    <input type="text" name="void_reason" class="form-control" required placeholder="e.g. Wrong kitchen ticket">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-danger btn-block">Authorize &amp; Void Order</button>
+            </div>
+            <?= form_close(); ?>
+        </div>
+    </div>
+</div>
+
 <?php init_tail(); ?>
 <script>
+function q4iOpenVoidModal(id, orderNo) {
+    $('#q4iVoidOrderId').val(id);
+    $('#q4iVoidOrderLabel').text(orderNo);
+    $('#q4iVoidPinModal').modal('show');
+}
 function q4iOrderSettle(id, bal) {
     $('#q4iOpOrderId').val(id);
     $('#q4iOpAmount').val(Number(bal).toFixed(2));

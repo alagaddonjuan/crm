@@ -134,6 +134,11 @@
                                     <label>Receipt Footer Message</label>
                                     <input type="text" name="q4i_rest_receipt_footer" class="form-control" value="<?= html_escape($settings['receipt_footer']); ?>">
                                 </div>
+                                <div class="form-group">
+                                    <label>Manager Void PIN (4–8 digits, required to cancel POS orders)</label>
+                                    <input type="password" name="q4i_rest_void_pin" class="form-control" autocomplete="new-password"
+                                           placeholder="<?= get_option('q4i_rest_void_pin') !== '' ? '•••• (PIN Configured — leave blank to keep)' : 'Enter new Manager Void PIN (e.g. 4829)'; ?>">
+                                </div>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Restaurant Rules</button>

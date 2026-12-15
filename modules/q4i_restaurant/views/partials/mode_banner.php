@@ -33,6 +33,7 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             <span class="label label-primary">QR: <?= html_escape(strtoupper(str_replace('_', ' ', $qrMode))); ?></span>
             <span class="label label-success"><?= $billingMode === 'invoice_sync' ? 'Invoice Sync' : 'Standalone POS'; ?></span>
             <span class="label label-default"><?= $stockMode === 'warehouse_bom' ? 'Warehouse BOM' : 'Portion Stock'; ?></span>
+            <span id="q4i-pwa-status-badge" class="label label-success">POS ONLINE (PWA)</span>
         </div>
 
         <div class="btn-group btn-group-sm" role="group">
@@ -67,6 +68,9 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
             </a>
             <a href="<?= admin_url('q4i_restaurant/supply_chain'); ?>" class="btn <?= $activeNav === 'supply_chain' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-boxes-stacked"></i> Strong Room &amp; Stock
+            </a>
+            <a href="<?= admin_url('q4i_restaurant/operations_hr'); ?>" class="btn <?= $activeNav === 'operations_hr' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-user-shield"></i> Clock-In, Fleet &amp; HR
             </a>
             <?php if (is_admin() || staff_can('edit', 'q4i_restaurant')) : ?>
                 <a href="<?= admin_url('q4i_restaurant/settings'); ?>" class="btn <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">

@@ -64,8 +64,9 @@ class Q4i_restaurant extends AdminController
             $items = is_string($raw['items'] ?? null) ? json_decode($raw['items'], true) : ($raw['items'] ?? []);
 
             $order = $this->rest_model->create_order([
-                'branch_id'        => (int) ($raw['branch_id'] ?? q4i_restaurant_resolve_active_branch_id()),
-                'source'           => ($raw['order_type'] ?? '') === 'vip_tab' ? 'vip_tab' : 'pos',
+                'branch_id'         => (int) ($raw['branch_id'] ?? q4i_restaurant_resolve_active_branch_id()),
+                'client_order_uuid' => $raw['client_order_uuid'] ?? '',
+                'source'            => ($raw['order_type'] ?? '') === 'vip_tab' ? 'vip_tab' : 'pos',
                 'order_type'       => $raw['order_type'] ?? 'counter',
                 'table_id'         => (int) ($raw['table_id'] ?? 0),
                 'tab_label'        => $raw['tab_label'] ?? '',
@@ -486,6 +487,9 @@ class Q4i_restaurant extends AdminController
             foreach ($allowedKeys as $key) {
                 $val = isset($post[$key]) ? trim((string) $post[$key]) : '0';
                 update_option($key, $val);
+            }
+            if (!empty($post['q4i_rest_void_pin'])) {
+                update_option('q4i_rest_void_pin', trim((string) $post['q4i_rest_void_pin']));
             }
             update_option('q4i_rest_active_preset', 'custom');
             update_option('q4i_rest_onboarding_done', '1');
@@ -977,6 +981,159 @@ class Q4i_restaurant extends AdminController
             set_alert('danger', $e->getMessage());
         }
         redirect(admin_url('q4i_restaurant/supply_chain'));
+    }
+
+    /* =========================================================================
+     * SLICE R3: PWA MANIFEST, VOID PIN, ANTI-BUDDY CLOCK-IN, FLEET COD & HR
+     * ====================================================================== */
+
+    public function manifest()
+    {
+        $company = get_option('companyname') ?: 'Q4I Restaurant POS';
+        $manifest = [
+            'name'             => $company . ' — POS Terminal',
+            'short_name'       => 'Q4I POS',
+            'start_url'        => admin_url('q4i_restaurant/pos'),
+            'display'          => 'standalone',
+            'background_color' => '#ffffff',
+            'theme_color'      => '#0B3A75',
+        ];
+        $this->output
+            ->set_content_type('application/manifest+json')
+            ->set_output(json_encode($manifest));
+    }
+
+    public function void_order()
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $ord  = $this->rest_model->hr_fleet()->voidOrderWithPin(
+                (int) ($post['order_id'] ?? 0),
+                (string) ($post['void_pin'] ?? ''),
+                (string) ($post['void_reason'] ?? ''),
+                get_staff_user_id()
+            );
+            set_alert('success', "Order {$ord->order_number} voided with Manager PIN approval.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/orders'));
+    }
+
+    public function operations_hr()
+    {
+        $fin      = $this->rest_model->branch_finance();
+        $hrFleet  = $this->rest_model->hr_fleet();
+        $branches = $fin->getBranches(true, false);
+        $branchId = q4i_restaurant_resolve_active_branch_id($branches);
+        $staffId  = get_staff_user_id();
+
+        $data['title']            = _l('q4i_rest_operations_hr');
+        $data['settings']         = q4i_restaurant_get_settings();
+        $data['branches']         = $branches;
+        $data['active_branch_id'] = $branchId;
+        $data['clocks']           = $hrFleet->getRecentClocks(0, 30);
+        $data['vehicles']         = $hrFleet->getVehicles(0);
+        $data['dispatches']       = $hrFleet->getDispatches(50);
+        $data['pending_cod']      = $hrFleet->getPendingRiderCod($staffId);
+        $data['hr_records']       = $hrFleet->getHrRecords(0, 50);
+        $data['open_orders']      = $this->rest_model->get_orders(['open_only' => true], 50);
+        $data['staff_list']       = $this->db->select('staffid, firstname, lastname')->where('active', 1)->order_by('firstname', 'ASC')->get(db_prefix() . 'staff')->result();
+
+        $this->load->view('q4i_restaurant/operations_hr', $data);
+    }
+
+    public function clock_in()
+    {
+        try {
+            $post     = $this->input->post(null, true);
+            $branchId = (int) ($post['branch_id'] ?? q4i_restaurant_resolve_active_branch_id());
+            $post['ip_address'] = $this->input->ip_address();
+            $this->rest_model->hr_fleet()->clockIn(get_staff_user_id(), $branchId, $post);
+            set_alert('success', 'Shift Clock-In verified (Camera & Location logged).');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function clock_out()
+    {
+        try {
+            $res = $this->rest_model->hr_fleet()->clockOut(get_staff_user_id(), q4i_restaurant_resolve_active_branch_id());
+            set_alert('success', "Shift Clock-Out recorded cleanly ({$res['total_hours']} hrs).");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function save_vehicle()
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $v    = $this->rest_model->hr_fleet()->saveVehicle($post);
+            set_alert('success', "Vehicle '{$v->plate_or_code}' saved to fleet.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function dispatch_order()
+    {
+        try {
+            $post = $this->input->post(null, true);
+            $this->rest_model->hr_fleet()->dispatchOrder((int) ($post['order_id'] ?? 0), $post);
+            set_alert('success', 'Order assigned to rider for dispatch.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function settle_rider_cod($dispatchId)
+    {
+        try {
+            $remitted = (float) $this->input->post('cod_remitted');
+            $trip     = $this->rest_model->hr_fleet()->settleRiderCod((int) $dispatchId, $remitted, get_staff_user_id());
+            $msg      = "Rider COD settled ({$trip->cod_status}).";
+            set_alert($trip->cod_status === 'shortage' ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function issue_hr_record()
+    {
+        if (!is_admin() && staff_cant('branch_manager', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('ops_approver', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        try {
+            $post = $this->input->post(null, true);
+            $rec  = $this->rest_model->hr_fleet()->issueHrRecord((int) ($post['staff_id'] ?? 0), (int) ($post['branch_id'] ?? 0), $post);
+            $msg  = 'HR Query / Strike recorded.';
+            if (!empty($rec->escalation_alert)) {
+                $msg .= ' ALERT: Employee reached 3+ cumulative Strike Points!';
+            }
+            set_alert(!empty($rec->escalation_alert) ? 'warning' : 'success', $msg);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
+    }
+
+    public function reply_hr_record($recordId)
+    {
+        try {
+            $reply = (string) $this->input->post('staff_reply', true);
+            $this->rest_model->hr_fleet()->submitStaffReply((int) $recordId, get_staff_user_id(), $reply);
+            set_alert('success', 'Your explanation reply has been logged.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/operations_hr'));
     }
 
     private function handle_menu_image_upload()

@@ -199,6 +199,12 @@ $defaultType  = $preselect_table_id > 0 ? 'dine_in' : ($isCounter ? 'counter' : 
                         </div>
 
                         <!-- Action Buttons -->
+                        <div class="tw-mt-2 tw-flex tw-justify-between tw-items-center small text-muted">
+                            <span>Offline Queue: <strong id="q4i-pwa-queue-count">0</strong> ticket(s)</span>
+                            <button type="button" class="btn btn-xs btn-default" onclick="window.Q4iOfflinePOS && Q4iOfflinePOS.syncPendingOrders(admin_url + 'q4i_restaurant/create_order', (n) => { alert_float('success', n + ' offline order(s) synced!'); setTimeout(() => window.location.reload(), 500); })">
+                                <i class="fa fa-rotate"></i> Sync Offline Orders
+                            </button>
+                        </div>
                         <div class="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
                             <?php if ($active_order) : ?>
                                 <button type="button" class="btn btn-primary btn-block" onclick="q4iSubmitAddRound(<?= (int) $active_order->id; ?>)">
@@ -512,7 +518,9 @@ function q4iConfirmSettlement() {
 
 function q4iSubmitPosOrder(settleNow) {
     if (q4iCart.length === 0) { alert_float('warning', 'Please add at least one item.'); return; }
+    const uuid = window.Q4iOfflinePOS ? Q4iOfflinePOS.generateUuid() : ('q4i-' + Date.now());
     const payload = {
+        client_order_uuid: uuid,
         order_type: $('#q4i-order-type').val() || 'counter',
         table_id: $('#q4i-table-id').val() || 0,
         tab_label: $('#q4i-order-type').val() === 'vip_tab' ? ($('#q4i-cust-name').val() || 'VIP Tab') : '',
@@ -527,6 +535,25 @@ function q4iSubmitPosOrder(settleNow) {
         split_label: $('#q4iSettleSplitLabel').val() || 'Full Bill',
         close_on_paid: $('#q4iCloseOnPaid').is(':checked') ? 1 : 0
     };
+
+    const queueLocally = function() {
+        if (!window.Q4iOfflinePOS) {
+            alert_float('danger', 'Network unreachable and offline queue unavailable.');
+            return;
+        }
+        Q4iOfflinePOS.enqueueOrder(payload).then(() => {
+            Q4iOfflinePOS.updateStatusBadge();
+            alert_float('warning', 'Network offline — order saved safely to IndexedDB (' + uuid + ') and will auto-sync when online.');
+            q4iCart = [];
+            q4iRenderCart();
+        });
+    };
+
+    if (!navigator.onLine) {
+        queueLocally();
+        return;
+    }
+
     $.post(admin_url + 'q4i_restaurant/create_order', payload).done(function(res) {
         if (res.ok) {
             alert_float('success', res.message);
@@ -538,7 +565,11 @@ function q4iSubmitPosOrder(settleNow) {
             alert_float('danger', res.message || 'Could not create order');
         }
     }).fail(function(xhr) {
-        alert_float('danger', (xhr.responseJSON && xhr.responseJSON.message) || 'Request failed');
+        if (xhr.status === 0) {
+            queueLocally();
+        } else {
+            alert_float('danger', (xhr.responseJSON && xhr.responseJSON.message) || 'Request failed');
+        }
     });
 }
 
@@ -556,4 +587,9 @@ function q4iSubmitAddRound(orderId) {
     });
 }
 q4iToggleOrderFields();
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('<?= module_dir_url('q4i_restaurant', 'sw.js'); ?>').catch(() => {});
+}
 </script>
+<link rel="manifest" href="<?= admin_url('q4i_restaurant/manifest'); ?>">
+<script src="<?= module_dir_url('q4i_restaurant', 'assets/js/pos_offline_pwa.js'); ?>"></script>
