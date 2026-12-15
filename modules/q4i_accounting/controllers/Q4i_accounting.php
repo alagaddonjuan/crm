@@ -497,4 +497,380 @@ class Q4i_accounting extends AdminController
             redirect(admin_url('q4i_accounting/ai_credits'));
         }
     }
+
+    /* =========================================================================
+     * SLICE 2: SMART EXCEL / BANK MAPPER, OCR PIPELINE & 3-WAY BANK RECONCILIATION
+     * ====================================================================== */
+
+    public function ingestion()
+    {
+        $clients        = $this->acc_model->get_acc_clients();
+        $activeClientId = q4i_accounting_resolve_active_client_id($clients);
+        $excelSvc       = $this->acc_model->excel();
+        $accounts       = $activeClientId > 0 ? $this->acc_model->ledger()->getClientCoa($activeClientId) : [];
+        $bankAccounts   = array_values(array_filter($accounts, static function ($a) {
+            return (int) $a->is_bank_account === 1 || ($a->sub_type ?? '') === 'cash_bank';
+        }));
+
+        $stagedRel  = trim((string) $this->session->userdata('q4i_staged_import_path'));
+        $stagedName = trim((string) $this->session->userdata('q4i_staged_import_name'));
+        $preview    = null;
+        if ($stagedRel !== '') {
+            $abs = rtrim(str_replace('\\', '/', FCPATH), '/') . '/' . ltrim($stagedRel, '/');
+            if (file_exists($abs)) {
+                try {
+                    $preview = $excelSvc->inspectSpreadsheet($abs);
+                } catch (\Throwable $e) {
+                    $preview = null;
+                }
+            }
+        }
+
+        $data['title']            = _l('q4i_acc_ingestion');
+        $data['settings']         = q4i_accounting_get_settings();
+        $data['clients']          = $clients;
+        $data['active_client_id'] = $activeClientId;
+        $data['accounts']         = $accounts;
+        $data['bank_accounts']    = $bankAccounts;
+        $data['profiles']         = $activeClientId > 0 ? $excelSvc->getMappingProfiles($activeClientId) : [];
+        $data['imports']          = $activeClientId > 0 ? $excelSvc->getImports($activeClientId) : [];
+        $data['rules']            = $activeClientId > 0 ? $excelSvc->getActiveRules($activeClientId) : [];
+        $data['staged_rel']       = $stagedRel;
+        $data['staged_name']      = $stagedName;
+        $data['preview']          = $preview;
+        $this->load->view('q4i_accounting/ingestion', $data);
+    }
+
+    public function preview_excel()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->post('acc_client_id');
+        if (empty($_FILES['statement_file']['name'])) {
+            set_alert('warning', 'Choose an Excel (.xlsx/.xls) or CSV statement file.');
+            redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+        }
+
+        $origName = (string) $_FILES['statement_file']['name'];
+        $ext      = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['xlsx', 'xls', 'csv'], true)) {
+            set_alert('danger', 'Unsupported file format. Please upload .xlsx, .xls, or .csv.');
+            redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+        }
+
+        $destDir  = q4i_accounting_upload_path('imports');
+        $fileName = 'stmt_' . $clientId . '_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+        $absPath  = $destDir . $fileName;
+        if (!@move_uploaded_file($_FILES['statement_file']['tmp_name'], $absPath)) {
+            set_alert('danger', 'Failed to store uploaded spreadsheet.');
+            redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+        }
+
+        $relPath = str_ireplace(str_replace('\\', '/', FCPATH), '', str_replace('\\', '/', $absPath));
+        $this->session->set_userdata('q4i_staged_import_path', $relPath);
+        $this->session->set_userdata('q4i_staged_import_name', $origName);
+
+        // If user already chose an existing mapping profile on Step 1 upload, import right away
+        $existingProfileId = (int) $this->input->post('existing_profile_id');
+        $bankAccountId     = (int) $this->input->post('bank_account_id');
+        if ($existingProfileId > 0 && $bankAccountId > 0) {
+            try {
+                $imp = $this->acc_model->excel()->queueImport($clientId, $bankAccountId, $existingProfileId, $absPath, $origName);
+                $this->session->unset_userdata('q4i_staged_import_path');
+                $this->session->unset_userdata('q4i_staged_import_name');
+                set_alert('success', "Imported {$imp->processed_rows} rows ({$imp->duplicate_rows} duplicates skipped). Status: " . strtoupper($imp->job_status));
+            } catch (\Throwable $e) {
+                set_alert('danger', $e->getMessage());
+            }
+        } else {
+            set_alert('info', 'File loaded below. Confirm your column mapping and click Save Profile & Import.');
+        }
+        redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+    }
+
+    public function run_excel_import()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post          = $this->input->post(null, true);
+        $clientId      = (int) ($post['acc_client_id'] ?? 0);
+        $bankAccountId = (int) ($post['bank_account_id'] ?? 0);
+        $relPath       = trim((string) ($post['staged_rel'] ?? $this->session->userdata('q4i_staged_import_path')));
+        $origName      = trim((string) ($post['staged_name'] ?? $this->session->userdata('q4i_staged_import_name'))) ?: basename($relPath);
+        $absPath       = rtrim(str_replace('\\', '/', FCPATH), '/') . '/' . ltrim($relPath, '/');
+
+        try {
+            $excelSvc = $this->acc_model->excel();
+            $profileId = (int) ($post['profile_id'] ?? 0);
+            if ($profileId <= 0) {
+                $prof = $excelSvc->saveMappingProfile($clientId, $post);
+                $profileId = (int) $prof->id;
+            }
+            $imp = $excelSvc->queueImport($clientId, $bankAccountId, $profileId, $absPath, $origName);
+            $this->session->unset_userdata('q4i_staged_import_path');
+            $this->session->unset_userdata('q4i_staged_import_name');
+            set_alert('success', "Import Job #{$imp->id}: {$imp->processed_rows}/{$imp->total_rows} rows processed, {$imp->duplicate_rows} duplicates blocked.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+    }
+
+    public function process_import_now($importId)
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        try {
+            $imp = $this->acc_model->excel()->processImportChunk((int) $importId, 2500);
+            if ($imp) {
+                set_alert('success', "Processed chunk: {$imp->processed_rows}/{$imp->total_rows} (" . strtoupper($imp->job_status) . ').');
+            }
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+    }
+
+    public function save_rec_rule()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        try {
+            $this->acc_model->excel()->saveRule(
+                $clientId,
+                $post['pattern'] ?? '',
+                (int) ($post['target_account_id'] ?? 0),
+                $post['direction'] ?? 'both',
+                $post['tax_code'] ?? ''
+            );
+            set_alert('success', 'Auto-categorization rule saved cleanly.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ingestion?client_id=' . $clientId));
+    }
+
+    public function ocr()
+    {
+        $clients        = $this->acc_model->get_acc_clients();
+        $activeClientId = q4i_accounting_resolve_active_client_id($clients);
+        $ocrSvc         = $this->acc_model->ocr();
+        $docs           = $activeClientId > 0 ? $ocrSvc->getDocuments($activeClientId) : [];
+        $reqDocId       = (int) $this->input->get('doc_id');
+        $activeDoc      = null;
+
+        foreach ($docs as $d) {
+            if ($reqDocId > 0 && (int) $d->id === $reqDocId) {
+                $activeDoc = $d;
+                break;
+            }
+            if ($activeDoc === null && $d->ocr_status !== 'posted') {
+                $activeDoc = $d;
+            }
+        }
+        if ($activeDoc === null && !empty($docs)) {
+            $activeDoc = $docs[0];
+        }
+
+        $data['title']            = _l('q4i_acc_ocr');
+        $data['settings']         = q4i_accounting_get_settings();
+        $data['clients']          = $clients;
+        $data['active_client_id'] = $activeClientId;
+        $data['docs']             = $docs;
+        $data['active_doc']       = $activeDoc;
+        $data['accounts']         = $activeClientId > 0 ? $this->acc_model->ledger()->getClientCoa($activeClientId) : [];
+        $data['wallet']           = $this->acc_model->ai_wallet()->getWallet();
+        $this->load->view('q4i_accounting/ocr', $data);
+    }
+
+    public function upload_ocr_docs()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->post('acc_client_id');
+        $channel  = trim((string) $this->input->post('source_channel', true)) ?: 'upload';
+        $autoAi   = !empty($this->input->post('run_ai_immediately'));
+
+        if (empty($_FILES['ocr_files']['name'][0])) {
+            set_alert('warning', 'Select one or more receipt images or PDFs.');
+            redirect(admin_url('q4i_accounting/ocr?client_id=' . $clientId));
+        }
+
+        $ocrDir   = q4i_accounting_upload_path('ocr');
+        $ocrSvc   = $this->acc_model->ocr();
+        $count    = 0;
+        $firstId  = 0;
+        $aiErrors = [];
+
+        foreach ((array) $_FILES['ocr_files']['name'] as $idx => $origName) {
+            $tmp = $_FILES['ocr_files']['tmp_name'][$idx] ?? '';
+            $ext = strtolower(pathinfo((string) $origName, PATHINFO_EXTENSION));
+            if ($tmp === '' || !in_array($ext, ['pdf', 'png', 'jpg', 'jpeg', 'webp'], true)) {
+                continue;
+            }
+            $fileName = 'ocr_' . $clientId . '_' . time() . '_' . substr(bin2hex(random_bytes(3)), 0, 6) . '.' . $ext;
+            $absPath  = $ocrDir . $fileName;
+            if (@move_uploaded_file($tmp, $absPath)) {
+                $doc = $ocrSvc->enqueueDocument($clientId, $absPath, '', $channel);
+                $count++;
+                if ($firstId === 0) {
+                    $firstId = (int) $doc->id;
+                }
+                if ($autoAi && $doc->ocr_status === 'queued') {
+                    try {
+                        $ocrSvc->extractWithAi((int) $doc->id);
+                    } catch (\Throwable $e) {
+                        $aiErrors[] = $e->getMessage();
+                    }
+                }
+            }
+        }
+
+        if (!empty($aiErrors)) {
+            set_alert('warning', "Uploaded {$count} document(s). AI note: " . $aiErrors[0]);
+        } else {
+            set_alert('success', "Queued {$count} receipt/invoice document(s) cleanly.");
+        }
+        redirect(admin_url('q4i_accounting/ocr?client_id=' . $clientId . ($firstId > 0 ? '&doc_id=' . $firstId : '')));
+    }
+
+    public function scan_mailbox_ocr()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        try {
+            $cnt = $this->acc_model->ocr()->ingestFromMailbox($clientId, 25);
+            set_alert('success', "Scanned CRM Mailbox: {$cnt} new forwarded receipt/invoice attachment(s) queued.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ocr?client_id=' . $clientId));
+    }
+
+    public function run_ocr_extract($docId)
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        try {
+            $doc = $this->acc_model->ocr()->extractWithAi((int) $docId);
+            $clientId = (int) $doc->acc_client_id;
+            set_alert('success', 'AI extracted fields from ' . ($doc->vendor_name ?: 'document') . '. Review & post below.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ocr?client_id=' . $clientId . '&doc_id=' . (int) $docId));
+    }
+
+    public function post_ocr_voucher()
+    {
+        if (staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $docId    = (int) ($post['doc_id'] ?? 0);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        $canPost  = is_admin() || staff_can('partner_approve', Q4I_ACCOUNTING_MODULE_NAME) || staff_can('edit', Q4I_ACCOUNTING_MODULE_NAME);
+        if (!$canPost) {
+            $post['review_stage'] = 'maker_submitted';
+        }
+        try {
+            $res = $this->acc_model->ocr()->verifyAndPostVoucher($docId, $post);
+            set_alert('success', 'Voucher posted as Journal ' . $res['journal']->journal_no . ' with permanent source link.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/ocr?client_id=' . $clientId . '&doc_id=' . $docId));
+    }
+
+    public function reconcile()
+    {
+        $clients        = $this->acc_model->get_acc_clients();
+        $activeClientId = q4i_accounting_resolve_active_client_id($clients);
+        $queueFilter    = trim((string) $this->input->get('queue', true)) ?: 'amber_suggested';
+        $bankAcctId     = (int) $this->input->get('bank_account_id');
+        $recSvc         = $this->acc_model->reconcile();
+        $accounts       = $activeClientId > 0 ? $this->acc_model->ledger()->getClientCoa($activeClientId) : [];
+
+        $data['title']            = _l('q4i_acc_reconcile');
+        $data['settings']         = q4i_accounting_get_settings();
+        $data['clients']          = $clients;
+        $data['active_client_id'] = $activeClientId;
+        $data['queue_filter']     = $queueFilter;
+        $data['bank_account_id']  = $bankAcctId;
+        $data['accounts']         = $accounts;
+        $data['queue_summary']    = $activeClientId > 0 ? $recSvc->getQueueSummary($activeClientId) : [];
+        $data['txns']             = $activeClientId > 0 ? $recSvc->getQueueTransactions($activeClientId, $queueFilter, $bankAcctId) : [];
+        $this->load->view('q4i_accounting/reconcile', $data);
+    }
+
+    public function run_match()
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        try {
+            $res = $this->acc_model->reconcile()->runThreeWayMatch($clientId);
+            set_alert('success', "3-Way Matching complete: {$res['green']} Green Auto, {$res['amber']} Amber Suggested, {$res['red']} Red Unmatched.");
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/reconcile?client_id=' . $clientId));
+    }
+
+    public function bulk_confirm_green()
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('check_review', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->post('acc_client_id');
+        $ids      = (array) $this->input->post('txn_ids');
+        $confirmed = $this->acc_model->reconcile()->bulkConfirmGreen($clientId, $ids);
+        set_alert('success', "Bulk confirmed {$confirmed} Green matched bank transaction(s).");
+        redirect(admin_url('q4i_accounting/reconcile?client_id=' . $clientId . '&queue=confirmed'));
+    }
+
+    public function confirm_rec_match($txnId)
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('check_review', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $clientId = (int) $this->input->get('client_id');
+        $this->acc_model->reconcile()->confirmMatch((int) $txnId);
+        set_alert('success', 'Bank transaction marked Confirmed & Reconciled.');
+        redirect(admin_url('q4i_accounting/reconcile?client_id=' . $clientId . '&queue=confirmed'));
+    }
+
+    public function post_rec_adjustment()
+    {
+        if (staff_cant('edit', Q4I_ACCOUNTING_MODULE_NAME) && staff_cant('create', Q4I_ACCOUNTING_MODULE_NAME)) {
+            access_denied(Q4I_ACCOUNTING_MODULE_NAME);
+        }
+        $post     = $this->input->post(null, true);
+        $clientId = (int) ($post['acc_client_id'] ?? 0);
+        try {
+            $j = $this->acc_model->reconcile()->postAdjustmentFromTxn(
+                (int) ($post['txn_id'] ?? 0),
+                (int) ($post['target_account_id'] ?? 0),
+                $post['cost_center_code'] ?? 'HQ',
+                $post['learn_keyword'] ?? ''
+            );
+            set_alert('success', 'Posted reconciliation adjustment journal ' . $j->journal_no . '.');
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_accounting/reconcile?client_id=' . $clientId . '&queue=red_unmatched'));
+    }
 }

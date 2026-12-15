@@ -35,6 +35,7 @@ register_language_files(Q4I_ACCOUNTING_MODULE_NAME, [Q4I_ACCOUNTING_MODULE_NAME]
 hooks()->add_action('admin_init', 'q4i_accounting_permissions');
 hooks()->add_action('admin_init', 'q4i_accounting_init_menu_items', 15);
 hooks()->add_action('after_payment_added', 'q4i_accounting_handle_invoice_payment');
+hooks()->add_action('after_cron_run', 'q4i_accounting_run_background_pipelines');
 hooks()->add_action('q4i_onboarding_wizard_step_1_extra', 'q4i_accounting_render_saas_onboarding_profile');
 hooks()->add_action('q4i_onboarding_wizard_save_step_1', 'q4i_accounting_save_saas_onboarding_profile');
 
@@ -77,11 +78,35 @@ function q4i_accounting_init_menu_items()
     ]);
 
     $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-ingestion',
+        'name'     => _l('q4i_acc_ingestion'),
+        'icon'     => 'fa fa-file-excel',
+        'href'     => admin_url('q4i_accounting/ingestion'),
+        'position' => 2,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-ocr',
+        'name'     => _l('q4i_acc_ocr'),
+        'icon'     => 'fa fa-camera',
+        'href'     => admin_url('q4i_accounting/ocr'),
+        'position' => 3,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
+        'slug'     => 'q4i-acc-reconcile',
+        'name'     => _l('q4i_acc_reconcile'),
+        'icon'     => 'fa fa-code-compare',
+        'href'     => admin_url('q4i_accounting/reconcile'),
+        'position' => 4,
+    ]);
+
+    $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
         'slug'     => 'q4i-acc-filings',
         'name'     => _l('q4i_acc_filings'),
         'icon'     => 'fa fa-calendar-check',
         'href'     => admin_url('q4i_accounting/filings'),
-        'position' => 2,
+        'position' => 5,
     ]);
 
     $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
@@ -89,7 +114,7 @@ function q4i_accounting_init_menu_items()
         'name'     => _l('q4i_acc_clients'),
         'icon'     => 'fa fa-building',
         'href'     => admin_url('q4i_accounting/clients'),
-        'position' => 3,
+        'position' => 6,
     ]);
 
     if ($settings['enable_tax_calc']) {
@@ -98,7 +123,7 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_computations'),
             'icon'     => 'fa fa-file-invoice-dollar',
             'href'     => admin_url('q4i_accounting/computations'),
-            'position' => 4,
+            'position' => 7,
         ]);
     }
 
@@ -108,7 +133,7 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_engagements'),
             'icon'     => 'fa fa-folder-open',
             'href'     => admin_url('q4i_accounting/engagements'),
-            'position' => 5,
+            'position' => 8,
         ]);
     }
 
@@ -117,7 +142,7 @@ function q4i_accounting_init_menu_items()
         'name'     => _l('q4i_acc_governance'),
         'icon'     => 'fa fa-shield-halved',
         'href'     => admin_url('q4i_accounting/governance'),
-        'position' => 6,
+        'position' => 9,
     ]);
 
     if (is_admin() || staff_can('edit', Q4I_ACCOUNTING_MODULE_NAME)) {
@@ -126,7 +151,7 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_ai_credits'),
             'icon'     => 'fa fa-coins',
             'href'     => admin_url('q4i_accounting/ai_credits'),
-            'position' => 7,
+            'position' => 10,
         ]);
 
         $CI->app_menu->add_sidebar_children_item('q4i-accounting-menu', [
@@ -134,7 +159,7 @@ function q4i_accounting_init_menu_items()
             'name'     => _l('q4i_acc_settings'),
             'icon'     => 'fa fa-sliders',
             'href'     => admin_url('q4i_accounting/settings'),
-            'position' => 8,
+            'position' => 11,
         ]);
     }
 }
@@ -180,5 +205,21 @@ function q4i_accounting_save_saas_onboarding_profile($post)
     $presetKey = trim((string) ($post['q4i_acc_preset'] ?? ''));
     if ($presetKey !== '') {
         q4i_accounting_apply_preset($presetKey);
+    }
+}
+
+function q4i_accounting_run_background_pipelines()
+{
+    $CI = &get_instance();
+    if (!isset($CI->db)) {
+        return;
+    }
+    try {
+        q4i_accounting_ensure_schema($CI);
+        $CI->load->model(Q4I_ACCOUNTING_MODULE_NAME . '/q4i_accounting_model');
+        $CI->q4i_accounting_model->excel()->processCronQueue();
+        $CI->q4i_accounting_model->ocr()->ingestFromMailbox(0, 15);
+    } catch (\Throwable $e) {
+        log_message('error', 'Q4I Accounting Cron Pipeline Error: ' . $e->getMessage());
     }
 }

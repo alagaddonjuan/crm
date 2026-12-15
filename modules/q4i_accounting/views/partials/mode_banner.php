@@ -11,34 +11,43 @@
             <?php if ($settings['enable_audit_workpapers']) : ?><span class="label label-default">Audit PBC ON</span><?php endif; ?>
         </div>
 
-        <div class="btn-group btn-group-sm" role="group">
-            <a href="<?= admin_url('q4i_accounting/ledger'); ?>" class="btn <?= $activeNav === 'ledger' ? 'btn-primary' : 'btn-default'; ?>">
+        <div class="tw-flex tw-flex-wrap tw-gap-1">
+            <a href="<?= admin_url('q4i_accounting/ledger'); ?>" class="btn btn-xs <?= $activeNav === 'ledger' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-book"></i> GL &amp; COA
             </a>
-            <a href="<?= admin_url('q4i_accounting/filings'); ?>" class="btn <?= $activeNav === 'filings' ? 'btn-primary' : 'btn-default'; ?>">
+            <a href="<?= admin_url('q4i_accounting/ingestion'); ?>" class="btn btn-xs <?= $activeNav === 'ingestion' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-file-excel"></i> Excel Mapper
+            </a>
+            <a href="<?= admin_url('q4i_accounting/ocr'); ?>" class="btn btn-xs <?= $activeNav === 'ocr' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-camera"></i> Receipt OCR
+            </a>
+            <a href="<?= admin_url('q4i_accounting/reconcile'); ?>" class="btn btn-xs <?= $activeNav === 'reconcile' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-code-compare"></i> Bank Rec
+            </a>
+            <a href="<?= admin_url('q4i_accounting/filings'); ?>" class="btn btn-xs <?= $activeNav === 'filings' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-calendar-check"></i> Tax Radar
             </a>
-            <a href="<?= admin_url('q4i_accounting/clients'); ?>" class="btn <?= $activeNav === 'clients' ? 'btn-primary' : 'btn-default'; ?>">
+            <a href="<?= admin_url('q4i_accounting/clients'); ?>" class="btn btn-xs <?= $activeNav === 'clients' ? 'btn-primary' : 'btn-default'; ?>">
                 <i class="fa fa-building"></i> Entities
             </a>
             <?php if ($settings['enable_tax_calc']) : ?>
-                <a href="<?= admin_url('q4i_accounting/computations'); ?>" class="btn <?= $activeNav === 'computations' ? 'btn-primary' : 'btn-default'; ?>">
+                <a href="<?= admin_url('q4i_accounting/computations'); ?>" class="btn btn-xs <?= $activeNav === 'computations' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-file-invoice-dollar"></i> Tax Calc
                 </a>
             <?php endif; ?>
             <?php if ($settings['enable_audit_workpapers']) : ?>
-                <a href="<?= admin_url('q4i_accounting/engagements'); ?>" class="btn <?= $activeNav === 'engagements' ? 'btn-primary' : 'btn-default'; ?>">
+                <a href="<?= admin_url('q4i_accounting/engagements'); ?>" class="btn btn-xs <?= $activeNav === 'engagements' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-folder-open"></i> Audit &amp; PBC
                 </a>
             <?php endif; ?>
-            <a href="<?= admin_url('q4i_accounting/governance'); ?>" class="btn <?= $activeNav === 'governance' ? 'btn-primary' : 'btn-default'; ?>">
-                <i class="fa fa-shield-halved"></i> CAMA &amp; Audit Log
+            <a href="<?= admin_url('q4i_accounting/governance'); ?>" class="btn btn-xs <?= $activeNav === 'governance' ? 'btn-primary' : 'btn-default'; ?>">
+                <i class="fa fa-shield-halved"></i> CAMA &amp; Audit
             </a>
             <?php if (is_admin() || staff_can('edit', 'q4i_accounting')) : ?>
-                <a href="<?= admin_url('q4i_accounting/ai_credits'); ?>" class="btn <?= $activeNav === 'ai_credits' ? 'btn-primary' : 'btn-default'; ?>">
+                <a href="<?= admin_url('q4i_accounting/ai_credits'); ?>" class="btn btn-xs <?= $activeNav === 'ai_credits' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-coins"></i> AI Tokens
                 </a>
-                <a href="<?= admin_url('q4i_accounting/settings'); ?>" class="btn <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">
+                <a href="<?= admin_url('q4i_accounting/settings'); ?>" class="btn btn-xs <?= $activeNav === 'settings' ? 'btn-primary' : 'btn-default'; ?>">
                     <i class="fa fa-sliders"></i> Setup
                 </a>
             <?php endif; ?>

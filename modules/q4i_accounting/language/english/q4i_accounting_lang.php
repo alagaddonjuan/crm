@@ -2,6 +2,9 @@
 
 $lang['q4i_accounting']            = 'Accounting, Tax & Audit';
 $lang['q4i_acc_ledger']            = 'General Ledger & COA';
+$lang['q4i_acc_ingestion']         = 'Bank & Excel Mapper';
+$lang['q4i_acc_ocr']               = 'Receipt & Invoice OCR';
+$lang['q4i_acc_reconcile']         = 'Bank Rec Queue';
 $lang['q4i_acc_filings']           = 'Tax & Compliance Radar';
 $lang['q4i_acc_clients']           = 'Client Entities & TINs';
 $lang['q4i_acc_computations']      = 'VAT & CIT Worksheets';

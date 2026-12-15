@@ -502,6 +502,33 @@ class Q4i_accounting_model extends App_Model
         return new AiWalletService($this);
     }
 
+    /**
+     * @return \ExcelIngestionService
+     */
+    public function excel()
+    {
+        require_once dirname(__DIR__) . '/services/ExcelIngestionService.php';
+        return new ExcelIngestionService($this->db);
+    }
+
+    /**
+     * @return \OcrPipelineService
+     */
+    public function ocr()
+    {
+        require_once dirname(__DIR__) . '/services/OcrPipelineService.php';
+        return new OcrPipelineService($this);
+    }
+
+    /**
+     * @return \ReconciliationService
+     */
+    public function reconcile()
+    {
+        require_once dirname(__DIR__) . '/services/ReconciliationService.php';
+        return new ReconciliationService($this->db);
+    }
+
     public function get_cama_tasks($accClientId = 0, $status = '')
     {
         $p = db_prefix();
