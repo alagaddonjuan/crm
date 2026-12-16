@@ -14,7 +14,8 @@ function perfex_saas_q4i_landing_guide_sections()
     return [
         [
             'id'      => 'getting-started',
-            'badge'   => 'Chapter 1',
+            'badge'       => 'Chapter 1',
+            'short_title' => 'Workspaces & Domains',
             'icon'    => 'fa-regular fa-rocket',
             'title'   => 'Getting Started, Workspaces & Domains',
             'summary' => 'Launch your workspace, sign in to Staff vs. Client portals, invite team members with role permissions, and map custom domains.',
@@ -67,7 +68,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'core-crm',
-            'badge'   => 'Chapter 2',
+            'badge'       => 'Chapter 2',
+            'short_title' => 'Core CRM & Support',
             'icon'    => 'fa-regular fa-users',
             'title'   => 'Core CRM: Leads, Clients, Sales, Projects & Support',
             'summary' => 'Daily operating methods for capturing leads, converting proposals and estimates into paid invoices, managing projects/tasks, and running customer support.',
@@ -123,7 +125,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'billing-payments',
-            'badge'   => 'Chapter 3',
+            'badge'       => 'Chapter 3',
+            'short_title' => 'Billing & E-Invoicing',
             'icon'    => 'fa-regular fa-credit-card',
             'title'   => 'Payment Gateways, Expenses & Electronic Invoicing',
             'summary' => 'Accept NGN & multi-currency online payments via Paystack, Flutterwave, RexPay, and Stripe while tracking business expenses.',
@@ -154,7 +157,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'comms-office',
-            'badge'   => 'Chapter 4',
+            'badge'       => 'Chapter 4',
+            'short_title' => 'Email, WhatsApp & Sheets',
             'icon'    => 'fa-regular fa-comments',
             'title'   => 'Email CRM, WhatsApp, Team Chat, Cloud Sheets & QR Tools',
             'summary' => 'Run staff inbox/SMTP email with AI drafting, live WhatsApp conversations, internal team messaging, spreadsheets, assets, and dynamic QR/API tools.',
@@ -197,7 +201,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'social-publishing',
-            'badge'   => 'Chapter 5',
+            'badge'       => 'Chapter 5',
+            'short_title' => 'Social & AI Video',
             'icon'    => 'fa-regular fa-share-nodes',
             'title'   => 'Social Media Publisher, AI Video & Analytics',
             'summary' => 'Connect Facebook, Instagram, Threads, TikTok, X, YouTube & LinkedIn to publish posts/carousels/videos, track growth KPIs, and generate AI campaigns.',
@@ -229,7 +234,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'hr-inventory',
-            'badge'   => 'Chapter 6',
+            'badge'       => 'Chapter 6',
+            'short_title' => 'HR, Payroll & Stock',
             'icon'    => 'fa-regular fa-boxes-stacked',
             'title'   => 'HR, Attendance, Payroll & Warehouse Inventory',
             'summary' => 'Onboard employees, record attendance/leave, run monthly payroll with deductions, and manage stock batches across warehouses.',
@@ -260,7 +266,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'accounting-suite',
-            'badge'   => 'Chapter 7',
+            'badge'       => 'Chapter 7',
+            'short_title' => 'Accounting, Tax & Audit',
             'icon'    => 'fa-regular fa-calculator',
             'title'   => 'Accounting, Tax & Audit Practice Suite (q4i_accounting)',
             'summary' => 'End-to-end guide for multi-client IFRS general ledgers, Excel statement mapping, AI receipt OCR, 3-way bank reconciliation, 2026 NTA tax computation, audit workpapers & client PBC portals.',
@@ -324,7 +331,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'restaurant-erp',
-            'badge'   => 'Chapter 8',
+            'badge'       => 'Chapter 8',
+            'short_title' => 'Restaurant & POS ERP',
             'icon'    => 'fa-regular fa-utensils',
             'title'   => 'Restaurant & Multi-Branch Hospitality ERP (q4i_restaurant)',
             'summary' => 'Complete operations manual covering Offline PWA POS, Tables & Public QR Dining, KDS, Multi-Branch Strong Room & Yield, Petty Cash Imprest, Night Audit GL, Rider COD & Executive AI.',
@@ -400,7 +408,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'vertical-suites',
-            'badge'   => 'Chapter 9',
+            'badge'       => 'Chapter 9',
+            'short_title' => '8 Industry Suites',
             'icon'    => 'fa-regular fa-layer-group',
             'title'   => 'Using All 8 Additional Industry Suites',
             'summary' => 'Quick-start workflows for Lounge, Hotel PMS, Clinic EMR, Physiotherapy, Salon & Beauty, Dev Agency, Creator Studio, and Church Administration.',
@@ -461,7 +470,8 @@ function perfex_saas_q4i_landing_guide_sections()
         ],
         [
             'id'      => 'troubleshooting',
-            'badge'   => 'Chapter 10',
+            'badge'       => 'Chapter 10',
+            'short_title' => 'Troubleshooting',
             'icon'    => 'fa-regular fa-screwdriver-wrench',
             'title'   => 'Self-Service Troubleshooting & Daily Checks',
             'summary' => 'Fix common issues yourself in minutes—missing menus, emails not arriving, OAuth callbacks, custom domains, offline POS sync, and server cron.',
