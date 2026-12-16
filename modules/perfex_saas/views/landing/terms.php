@@ -6,9 +6,9 @@
       <div class="col-lg-8 col-md-12 order-2 order-lg-1">
         <div class="condition-content">
           <span class="q4i-legal-meta">Effective Date: December 2026</span>
-          <h3 class="terms-title">User Terms of Service — <?= html_escape($brand['legal_name']); ?></h3>
+          <h3 class="terms-title"><?= html_escape($brand['brand_name']); ?> &mdash; Terms of Service</h3>
           <p class="terms-desc">
-            These User Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the <?= html_escape($brand['brand_name']); ?> multi-tenant cloud software-as-a-service platform and related modules operated by <?= html_escape($brand['legal_name']); ?> (&ldquo;Q4I&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;). By creating a workspace or accessing the Services, you agree to these Terms on behalf of yourself and the organization you represent (&ldquo;Customer&rdquo; or &ldquo;you&rdquo;).
+            These Terms of Service (&ldquo;Terms&rdquo;) govern public commercial access to and use of the <strong><?= html_escape($brand['brand_name']); ?></strong> multi-tenant cloud software-as-a-service platform (<a href="<?= site_url('/'); ?>" style="color: #7397e9;"><?= html_escape(rtrim(site_url('/'), '/')); ?></a>) provided to external businesses, organizations, and creators worldwide by <?= html_escape($brand['legal_name']); ?> (&ldquo;Q4I&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;). By creating an account or administering a workspace, you agree to these Terms on behalf of yourself and your organization (&ldquo;Customer&rdquo; or &ldquo;you&rdquo;).
           </p>
         </div>
 
@@ -53,9 +53,12 @@
         </div>
 
         <div id="condition-5" class="condition-content">
-          <h3 class="terms-title">5. Third-Party Gateways &amp; Integrations</h3>
+          <h3 class="terms-title">5. Third-Party Gateways, TikTok &amp; Social API Integrations</h3>
           <p class="terms-desc">
-            Certain features connect with external providers such as Paystack, Flutterwave, RexPay, Stripe, WhatsApp APIs, domain DNS, or SMTP relays. Q4I provides technical integration capabilities only and is not responsible for downtime, settlement holds, or policy actions enforced by independent third-party providers.
+            <?= html_escape($brand['brand_name']); ?> enables external customer workspaces to connect their own accounts with external providers including Paystack, Flutterwave, RexPay, Stripe, TikTok (Login Kit &amp; Content Posting API), Facebook, Instagram, Threads, X, YouTube, LinkedIn, WhatsApp APIs, and SMTP relays. Users who authorize a TikTok account via <?= html_escape($brand['brand_name']); ?> retain sole responsibility for all published videos, captions, and media and agree to comply with TikTok&rsquo;s Terms of Service and Community Guidelines.
+          </p>
+          <p class="terms-inner-desc terms-desc">
+            Q4I provides technical software integration tools to subscribing Customers only and is not responsible for uptime, API quota limits, moderation decisions, or settlement policies enforced by independent third-party providers.
           </p>
         </div>
 
@@ -107,7 +110,7 @@
             <li><a href="#condition-2">2. Subscriptions, Trials &amp; Payments</a></li>
             <li><a href="#condition-3">3. Data Ownership &amp; Isolation</a></li>
             <li><a href="#condition-4">4. Acceptable Use</a></li>
-            <li><a href="#condition-5">5. Third-Party Gateways</a></li>
+            <li><a href="#condition-5">5. Gateways, TikTok &amp; Social APIs</a></li>
             <li><a href="#condition-6">6. Cancellation &amp; Refunds</a></li>
             <li><a href="#condition-7">7. Limitation of Liability</a></li>
             <li><a href="#condition-8">8. Amendments &amp; Governing Law</a></li>

@@ -22,7 +22,7 @@ function perfex_saas_q4i_landing_asset($path = '')
 function perfex_saas_q4i_landing_brand()
 {
     $companyName = trim((string) get_option('companyname'));
-    if ($companyName === '' || stripos($companyName, 'perfex') !== false) {
+    if ($companyName === '' || stripos($companyName, 'perfex') !== false || stripos($companyName, 'q4i') !== false) {
         $companyName = 'Q4I CRM';
     }
 
@@ -723,16 +723,16 @@ function perfex_saas_q4i_landing_seo($pageKey, array $brand, array $context = []
             'robots'      => $indexRobots,
         ],
         'terms' => [
-            'title'       => 'Terms & Conditions | ' . $legalName,
-            'description' => 'Terms of Service governing subscriptions, workspace hosting, billing, and acceptable use on the ' . $brandName . ' platform operated by ' . $legalName . '.',
-            'keywords'    => 'Q4I CRM terms of service, Q4I Limited terms and conditions',
-            'canonical'   => site_url('terms-and-conditions'),
+            'title'       => 'Terms of Service — ' . $brandName . ' | ' . $legalName,
+            'description' => 'Terms of Service governing public subscriptions, workspace hosting, billing, connected social accounts (including TikTok), and acceptable use on ' . $brandName . ' operated by ' . $legalName . '.',
+            'keywords'    => 'Q4I CRM terms of service, Q4I Limited terms and conditions, TikTok integration terms',
+            'canonical'   => site_url('terms-of-service'),
             'robots'      => 'index, follow',
         ],
         'privacy' => [
-            'title'       => 'Privacy Policy & Data Protection | ' . $legalName,
-            'description' => 'Learn how ' . $legalName . ' collects, isolates, protects, and processes workspace data across ' . $brandName . ' tenant environments.',
-            'keywords'    => 'Q4I CRM privacy policy, NDPR data protection CRM, SaaS tenant isolation privacy',
+            'title'       => 'Privacy Policy — ' . $brandName . ' | ' . $legalName,
+            'description' => 'Learn how ' . $brandName . ' (operated by ' . $legalName . ') collects, isolates, protects, and processes workspace data and customer-authorized TikTok and social API integrations.',
+            'keywords'    => 'Q4I CRM privacy policy, NDPR data protection CRM, SaaS tenant isolation privacy, TikTok OAuth privacy',
             'canonical'   => site_url('privacy-policy'),
             'robots'      => 'index, follow',
         ],

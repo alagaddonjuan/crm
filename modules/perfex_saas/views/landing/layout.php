@@ -165,7 +165,7 @@ $navLinks = [
               <a class="saaslyn__nav-link" href="<?= site_url('about'); ?>">About Us</a>
             </li>
             <li class="saaslyn__nav-item">
-              <a class="saaslyn__nav-link" href="<?= site_url('terms-and-conditions'); ?>">Terms &amp; Conditions</a>
+              <a class="saaslyn__nav-link" href="<?= site_url('terms-of-service'); ?>">Terms of Service</a>
             </li>
             <li class="saaslyn__nav-item">
               <a class="saaslyn__nav-link" href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a>
@@ -333,7 +333,7 @@ $navLinks = [
                             <li><a href="<?= site_url('features'); ?>">Features</a></li>
                             <li><a href="<?= site_url('pricing'); ?>">Pricing Plans</a></li>
                             <li><a href="<?= html_escape($login_url); ?>">Client Login</a></li>
-                            <li><a href="<?= site_url('terms-and-conditions'); ?>">Terms &amp; Conditions</a></li>
+                            <li><a href="<?= site_url('terms-of-service'); ?>">Terms of Service</a></li>
                             <li><a href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a></li>
                           </ul>
                         </div>

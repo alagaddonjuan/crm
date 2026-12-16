@@ -71,14 +71,14 @@ $registerTo = $register_url ?? perfex_saas_q4i_landing_register_url();
           </div>
           <div class="banner-one__content">
             <h1 class="banner-title text-anime">
-              Run Every Client, Team &amp;
+              Q4I CRM &mdash; Run Every
               <br />
-              <span>Industry In One CRM</span>
+              <span>Team, Social &amp; Industry Workflow</span>
             </h1>
             <div class="q4i-hero-badges">
+              <span class="q4i-hero-pill">Public Multi-Tenant SaaS</span>
               <span class="q4i-hero-pill">10 Industry Suites Included</span>
-              <span class="q4i-hero-pill">Offline POS, IFRS Accounting &amp; AI</span>
-              <span class="q4i-hero-pill">Paystack, Flutterwave &amp; RexPay Ready</span>
+              <span class="q4i-hero-pill">Social Publishing, Offline POS &amp; IFRS AI</span>
               <span class="q4i-hero-pill">14-Day Free Trial</span>
             </div>
             <div class="button-group mt-4">

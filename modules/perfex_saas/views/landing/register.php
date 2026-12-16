@@ -294,13 +294,13 @@ $valErrors        = validation_errors();
                     <div class="check-group">
                       <input type="checkbox" name="accept_terms_and_conditions" id="accept_terms_and_conditions" value="1" <?= set_checkbox('accept_terms_and_conditions', '1'); ?> required />
                       <label for="accept_terms_and_conditions">
-                        I agree to the <a href="<?= site_url('terms-and-conditions'); ?>">Terms</a> and <a href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a>
+                        I agree to the <a href="<?= site_url('terms-of-service'); ?>">Terms of Service</a> and <a href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a>
                       </label>
                     </div>
                   <?php else : ?>
                     <p class="mb-3" style="font-size: 14px; color: rgba(255,255,255,0.68);">
-                      By signing up, you agree to Q4I Limited&rsquo;s
-                      <a href="<?= site_url('terms-and-conditions'); ?>">Terms &amp; Conditions</a>
+                      By signing up for <?= html_escape($brand['brand_name'] ?? 'Q4I CRM'); ?>, you agree to Q4I Limited&rsquo;s
+                      <a href="<?= site_url('terms-of-service'); ?>">Terms of Service</a>
                       and
                       <a href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a>.
                     </p>

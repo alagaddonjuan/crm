@@ -6,12 +6,12 @@
       <div class="col-lg-8 col-md-12 order-2 order-lg-1">
         <div id="condition-1" class="condition-content">
           <span class="q4i-legal-meta">Last Updated: December 2026</span>
-          <h3 class="terms-title">1. Your Privacy at <?= html_escape($brand['legal_name']); ?></h3>
+          <h3 class="terms-title">1. Privacy Policy for <?= html_escape($brand['brand_name']); ?> (<?= html_escape($brand['legal_name']); ?>)</h3>
           <p class="terms-desc">
-            <?= html_escape($brand['legal_name']); ?> (&ldquo;Q4I&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is committed to safeguarding personal and business data collected through <?= html_escape($brand['brand_name']); ?> in accordance with the Nigeria Data Protection Act (NDPA) and international privacy standards.
+            This Privacy Policy applies to <strong><?= html_escape($brand['brand_name']); ?></strong> (accessible at <a href="<?= site_url('/'); ?>" style="color: #7397e9;"><?= html_escape(rtrim(site_url('/'), '/')); ?></a>), a commercial multi-tenant SaaS application publicly available to third-party businesses, agencies, hospitality teams, and creators, operated by <?= html_escape($brand['legal_name']); ?> (&ldquo;Q4I&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). We safeguard personal and business data in accordance with the Nigeria Data Protection Act (NDPA) and international privacy standards.
           </p>
           <p class="terms-inner-desc terms-desc">
-            This Privacy Policy explains what information we collect when you visit our website, create a client account, or administer a cloud workspace, how that data is protected, and how you exercise your privacy rights.
+            This Privacy Policy explains what information <?= html_escape($brand['brand_name']); ?> collects when external organizations visit our website, sign up for a workspace, or connect third-party social integrations (including TikTok), how that data is protected, and how you revoke access or delete data.
           </p>
         </div>
 
@@ -56,12 +56,15 @@
         </div>
 
         <div id="condition-6" class="condition-content">
-          <h3 class="terms-title">6. Sub-Processors &amp; Lawful Disclosure</h3>
+          <h3 class="terms-title">6. Connected Social Accounts, TikTok API Data &amp; Sub-Processors</h3>
           <p class="terms-desc">
-            We share limited data strictly with trusted infrastructure sub-processors required to operate the platform (cloud hosting, transactional SMTP delivery, and payment gateways Customer selects) under confidentiality obligations. We never sell or rent customer lists to third parties.
+            <?= html_escape($brand['brand_name']); ?> allows subscribing third-party customer businesses and creators to connect their own social media accounts (such as TikTok via Login Kit and Content Posting API, Facebook, Instagram, Threads, X, YouTube, and LinkedIn) solely to publish user-initiated posts/videos and display engagement analytics inside their own isolated workspace.
           </p>
           <p class="terms-inner-desc terms-desc">
-            We may disclose account records if legally compelled by a valid Nigerian or competent statutory authority, court order, or law enforcement request, or when necessary to protect platform integrity and legal rights.
+            When a user authorizes TikTok on <?= html_escape($brand['brand_name']); ?>, we access only the explicitly approved OAuth scopes (such as basic profile identity, video engagement statistics, or content draft/publish actions triggered by that user). OAuth tokens are encrypted per tenant, never shared across workspaces or sold to third-party advertisers, and may be revoked at any time inside <?= html_escape($brand['brand_name']); ?> Social Settings or directly from the user&rsquo;s TikTok App Security Settings.
+          </p>
+          <p class="terms-inner-desc terms-desc">
+            Beyond user-authorized integrations, we share limited data strictly with trusted infrastructure sub-processors required to operate the platform (cloud hosting, transactional SMTP delivery, and payment gateways Customer selects) under confidentiality obligations. We may disclose records only if legally compelled by a valid statutory authority or court order.
           </p>
         </div>
 
@@ -96,12 +99,12 @@
         <div class="table-content text-start">
           <h3 class="terms-title">Table of Contents</h3>
           <ul class="custom-ul">
-            <li><a href="#condition-1">1. Your Privacy at Q4I</a></li>
+            <li><a href="#condition-1">1. Privacy Policy for <?= html_escape($brand['brand_name']); ?></a></li>
             <li><a href="#condition-2">2. Information We Collect</a></li>
             <li><a href="#condition-3">3. How We Use Information</a></li>
             <li><a href="#condition-4">4. Isolation &amp; Payment Security</a></li>
             <li><a href="#condition-5">5. Cookies &amp; Session Tokens</a></li>
-            <li><a href="#condition-6">6. Sub-Processors &amp; Disclosure</a></li>
+            <li><a href="#condition-6">6. TikTok, Social API &amp; Disclosure</a></li>
             <li><a href="#condition-7">7. Retention &amp; NDPA Rights</a></li>
             <li><a href="#condition-8">8. Policy Updates</a></li>
             <li><a href="#condition-9">9. Privacy Contact</a></li>

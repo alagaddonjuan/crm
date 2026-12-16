@@ -154,29 +154,31 @@ class Landing extends ClientsController
     }
 
     /**
-     * Q4 International Ltd Terms & Conditions.
+     * Q4I CRM Terms of Service (operated by Q4I Limited).
      *
      * @return void
      */
     public function terms()
     {
+        $brand = perfex_saas_q4i_landing_brand();
         $this->render_landing('terms', [
-            'page_title'       => 'Terms & Conditions',
-            'breadcrumb_title' => 'Terms & Conditions',
+            'page_title'       => $brand['brand_name'] . ' Terms of Service',
+            'breadcrumb_title' => $brand['brand_name'] . ' Terms of Service',
             'active_nav'       => 'terms',
         ]);
     }
 
     /**
-     * Q4 International Ltd Privacy Policy.
+     * Q4I CRM Privacy Policy (operated by Q4I Limited).
      *
      * @return void
      */
     public function privacy()
     {
+        $brand = perfex_saas_q4i_landing_brand();
         $this->render_landing('privacy', [
-            'page_title'       => 'Privacy Policy',
-            'breadcrumb_title' => 'Privacy Policy',
+            'page_title'       => $brand['brand_name'] . ' Privacy Policy',
+            'breadcrumb_title' => $brand['brand_name'] . ' Privacy Policy',
             'active_nav'       => 'privacy',
         ]);
     }
@@ -198,7 +200,7 @@ class Landing extends ClientsController
             ['loc' => site_url('faq'),                   'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => site_url('contact'),               'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => site_url('authentication/register'), 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['loc' => site_url('terms-and-conditions'),  'changefreq' => 'yearly',  'priority' => '0.4'],
+            ['loc' => site_url('terms-of-service'),      'changefreq' => 'yearly',  'priority' => '0.4'],
             ['loc' => site_url('privacy-policy'),        'changefreq' => 'yearly',  'priority' => '0.4'],
         ];
 

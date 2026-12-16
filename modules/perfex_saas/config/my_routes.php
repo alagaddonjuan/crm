@@ -65,6 +65,7 @@ if (!perfex_saas_is_tenant()) {
         $route['terms']                  = 'perfex_saas/landing/terms';
         $route['terms-condition']        = 'perfex_saas/landing/terms';
         $route['terms-and-conditions']   = 'perfex_saas/landing/terms';
+        $route['terms-of-service']       = 'perfex_saas/landing/terms';
         $route['privacy']                = 'perfex_saas/landing/privacy';
         $route['privacy-policy']         = 'perfex_saas/landing/privacy';
         $route['sitemap\.xml']           = 'perfex_saas/landing/sitemap';
