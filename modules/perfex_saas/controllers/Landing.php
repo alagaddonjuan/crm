@@ -118,6 +118,22 @@ class Landing extends ClientsController
     }
 
     /**
+     * Comprehensive CRM Help Center & Self-Service User Guide.
+     *
+     * @return void
+     */
+    public function guide()
+    {
+        $this->load->helper(PERFEX_SAAS_MODULE_NAME . '/perfex_saas_guide');
+        $this->render_landing('guide', [
+            'page_title'       => 'CRM User Guide & Documentation',
+            'breadcrumb_title' => 'Q4I CRM Help & User Guide',
+            'active_nav'       => 'guide',
+            'guide_sections'   => perfex_saas_q4i_landing_guide_sections(),
+        ]);
+    }
+
+    /**
      * Contact & inquiry form (GET display + CSRF-protected POST lead capture).
      *
      * @return void
@@ -198,6 +214,7 @@ class Landing extends ClientsController
             ['loc' => site_url('pricing'),               'changefreq' => 'daily',   'priority' => '0.9'],
             ['loc' => site_url('about'),                 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => site_url('faq'),                   'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => site_url('guide'),                 'changefreq' => 'weekly',  'priority' => '0.9'],
             ['loc' => site_url('contact'),               'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => site_url('authentication/register'), 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['loc' => site_url('terms-of-service'),      'changefreq' => 'yearly',  'priority' => '0.4'],

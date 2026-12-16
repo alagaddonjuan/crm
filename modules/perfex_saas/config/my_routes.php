@@ -61,6 +61,8 @@ if (!perfex_saas_is_tenant()) {
         $route['industries']             = 'perfex_saas/landing/industries';
         $route['pricing']                = 'perfex_saas/landing/pricing';
         $route['faq']                    = 'perfex_saas/landing/faq';
+        $route['guide']                  = 'perfex_saas/landing/guide';
+        $route['help']                   = 'perfex_saas/landing/guide';
         $route['contact']                = 'perfex_saas/landing/contact';
         $route['terms']                  = 'perfex_saas/landing/terms';
         $route['terms-condition']        = 'perfex_saas/landing/terms';

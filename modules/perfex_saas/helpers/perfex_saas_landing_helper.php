@@ -715,6 +715,13 @@ function perfex_saas_q4i_landing_seo($pageKey, array $brand, array $context = []
             'canonical'   => site_url('faq'),
             'robots'      => $indexRobots,
         ],
+        'guide' => [
+            'title'       => 'CRM User Guide & Complete Documentation — Every Module & Workflow | ' . $brandName,
+            'description' => 'Comprehensive step-by-step documentation for ' . $brandName . ': setup, Paystack/Flutterwave/RexPay billing, Mailbox & WhatsApp, Social Publishing, HR Payroll, IFRS Accounting & 2026 NTA Tax, Multi-Branch Restaurant Offline POS, and self-service troubleshooting.',
+            'keywords'    => 'Q4I CRM user guide, Q4I CRM documentation, IFRS accounting tutorial, restaurant POS manual, Paystack CRM setup, TikTok OAuth CRM guide',
+            'canonical'   => site_url('guide'),
+            'robots'      => $indexRobots,
+        ],
         'contact' => [
             'title'       => 'Contact Sales & Onboarding (Nigeria & US Offices) | ' . $brandName,
             'description' => 'Reach ' . $legalName . ' in Lagos (Lekki 1 & Obanikoro) or Catonsville MD USA for enterprise CRM onboarding, industry suite demos, or support.',

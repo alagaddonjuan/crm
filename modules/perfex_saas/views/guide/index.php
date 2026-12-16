@@ -30,6 +30,9 @@ $tab = in_array($active_tab ?? 'checklist', ['checklist', 'settings', 'roles', '
                                     <i class="fa fa-list"></i> <?= _l('perfex_saas_packages'); ?>
                                 </a>
                                 <?php endif; ?>
+                                <a href="<?= function_exists('perfex_saas_default_base_url') ? perfex_saas_default_base_url('guide') : site_url('guide'); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm">
+                                    <i class="fa fa-circle-question"></i> <?= _l('perfex_saas_q4i_public_guide_btn'); ?>
+                                </a>
                                 <a href="<?= site_url('/'); ?>" target="_blank" class="btn btn-success btn-sm">
                                     <i class="fa fa-external-link"></i> <?= _l('perfex_saas_q4i_seo_view_landing'); ?>
                                 </a>

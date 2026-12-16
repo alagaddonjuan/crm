@@ -238,6 +238,21 @@ function perfex_saas_module_init_menu_items()
             $CI->app_menu->add_setup_menu_item($menu, ['name' => '', 'href' => '', 'disabled' => true, 'collapse' => true, 'children' => []]);
         }
     }
+
+    // Link directly to the comprehensive public Help & User Guide from every CRM admin & tenant sidebar
+    $guideUrl = function_exists('perfex_saas_default_base_url')
+        ? perfex_saas_default_base_url('guide')
+        : site_url('guide');
+    $CI->app_menu->add_sidebar_menu_item('q4i-user-guide', [
+        'name'            => _l('perfex_saas_q4i_public_guide_menu'),
+        'icon'            => 'fa fa-circle-question',
+        'href'            => $guideUrl,
+        'position'        => 98,
+        'href_attributes' => [
+            'target' => '_blank',
+            'rel'    => 'noopener noreferrer',
+        ],
+    ]);
 }
 
 /**

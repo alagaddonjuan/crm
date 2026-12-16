@@ -823,3 +823,5 @@ $lang['perfex_saas_q4i_seo_google_verif_label'] = 'Google Search Console Verific
 $lang['perfex_saas_q4i_seo_google_verif_hint'] = 'Paste only the content="..." token from Google Search Console HTML tag verification.';
 $lang['perfex_saas_q4i_seo_bing_verif_label'] = 'Bing Webmaster Verification Code';
 $lang['perfex_saas_q4i_seo_bing_verif_hint'] = 'Optional msvalidate.01 token for Bing & Microsoft Search.';
+$lang['perfex_saas_q4i_public_guide_menu'] = 'CRM User Guide';
+$lang['perfex_saas_q4i_public_guide_btn'] = 'Full CRM User Guide';

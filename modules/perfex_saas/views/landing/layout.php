@@ -16,6 +16,7 @@ $navLinks = [
     ['key' => 'features',   'label' => 'Features',   'url' => site_url('features')],
     ['key' => 'industries', 'label' => 'Industries', 'url' => site_url('industries')],
     ['key' => 'pricing',    'label' => 'Pricing',    'url' => site_url('pricing')],
+    ['key' => 'guide',      'label' => 'Guide',      'url' => site_url('guide')],
     ['key' => 'faq',        'label' => 'FAQ',        'url' => site_url('faq')],
     ['key' => 'contact',    'label' => 'Contact',    'url' => site_url('contact')],
 ];
@@ -70,7 +71,7 @@ $navLinks = [
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" />
     <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/plugins.css'); ?>?v=3" />
     <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/style.css'); ?>?v=4" />
-    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=8" />
+    <link rel="stylesheet" href="<?= perfex_saas_q4i_landing_asset('css/q4i-landing.css'); ?>?v=9" />
     <?php hooks()->do_action('q4i_landing_head'); ?>
   </head>
 
@@ -332,6 +333,7 @@ $navLinks = [
                           <ul>
                             <li><a href="<?= site_url('features'); ?>">Features</a></li>
                             <li><a href="<?= site_url('pricing'); ?>">Pricing Plans</a></li>
+                            <li><a href="<?= site_url('guide'); ?>">Help &amp; User Guide</a></li>
                             <li><a href="<?= html_escape($login_url); ?>">Client Login</a></li>
                             <li><a href="<?= site_url('terms-of-service'); ?>">Terms of Service</a></li>
                             <li><a href="<?= site_url('privacy-policy'); ?>">Privacy Policy</a></li>
