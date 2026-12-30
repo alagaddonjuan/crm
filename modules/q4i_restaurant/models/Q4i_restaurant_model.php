@@ -1535,4 +1535,10 @@ class Q4i_restaurant_model extends App_Model
         require_once dirname(__DIR__) . '/services/FeedbackAiNrsService.php';
         return new FeedbackAiNrsService($this);
     }
+
+    public function demo_702()
+    {
+        require_once dirname(__DIR__) . '/services/Demo702SeederService.php';
+        return new Demo702SeederService($this);
+    }
 }

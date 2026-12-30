@@ -1209,6 +1209,88 @@ class Q4i_restaurant extends AdminController
         redirect(admin_url('q4i_restaurant/executive'));
     }
 
+    /* =========================================================================
+     * 702 RESTAURANT & LOUNGE DEMO HUB, 1-CLICK SEEDER & GUIDED TOUR BAR
+     * ====================================================================== */
+
+    public function demo_hub()
+    {
+        $demoSvc = $this->rest_model->demo_702();
+        $payload = $demoSvc->getShowcasePayload();
+
+        $data['title']            = _l('q4i_rest_demo_hub');
+        $data['settings']         = q4i_restaurant_get_settings();
+        $data['is_seeded']        = $demoSvc->is702DemoSeeded();
+        $data['tour_steps']       = $demoSvc->getDemoTourSteps();
+        $data['public_demo_url']  = site_url('demo/702');
+        $data['public_dine_url']  = $payload['brand']['live_qr_url'] ?? site_url('dine');
+        $data['public_vip_url']   = $payload['brand']['live_vip_url'] ?? site_url('dine');
+        $data['tour_active']      = isset($this->session) && (int) $this->session->userdata('q4i_702_tour_active') === 1;
+        $data['can_manage_seed']  = is_admin() || staff_can('edit', Q4I_RESTAURANT_MODULE_NAME) || staff_can('md_owner', Q4I_RESTAURANT_MODULE_NAME);
+
+        $this->load->view('q4i_restaurant/demo_hub', $data);
+    }
+
+    public function seed_702_demo()
+    {
+        if (!is_admin() && staff_cant('edit', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        if (strtoupper($this->input->method()) !== 'POST') {
+            redirect(admin_url('q4i_restaurant/demo_hub'));
+            return;
+        }
+        try {
+            $res = $this->rest_model->demo_702()->seed702DemoData(get_staff_user_id());
+            set_alert('success', $res['summary']);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/demo_hub'));
+    }
+
+    public function reset_702_demo()
+    {
+        if (!is_admin() && staff_cant('edit', Q4I_RESTAURANT_MODULE_NAME) && staff_cant('md_owner', Q4I_RESTAURANT_MODULE_NAME)) {
+            access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        if (strtoupper($this->input->method()) !== 'POST') {
+            redirect(admin_url('q4i_restaurant/demo_hub'));
+            return;
+        }
+        try {
+            $res = $this->rest_model->demo_702()->clear702DemoData();
+            set_alert('info', $res['summary']);
+        } catch (\Throwable $e) {
+            set_alert('danger', $e->getMessage());
+        }
+        redirect(admin_url('q4i_restaurant/demo_hub'));
+    }
+
+    public function toggle_702_tour($state = 1)
+    {
+        $on = ((int) $state === 1);
+        if (isset($this->session)) {
+            $this->session->set_userdata('q4i_702_tour_active', $on ? 1 : 0);
+        }
+
+        $next = trim((string) $this->input->get('next', true));
+        if ($on) {
+            $allowed = [];
+            foreach ($this->rest_model->demo_702()->getDemoTourSteps() as $st) {
+                $allowed[$st['key']] = $st['url'];
+            }
+            if ($next !== '' && isset($allowed[$next])) {
+                redirect($allowed[$next]);
+                return;
+            }
+            redirect(admin_url('q4i_restaurant/executive'));
+            return;
+        }
+
+        redirect(admin_url('q4i_restaurant/demo_hub'));
+    }
+
     private function handle_menu_image_upload()
     {
         if (empty($_FILES['image']['name']) || (int) ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {

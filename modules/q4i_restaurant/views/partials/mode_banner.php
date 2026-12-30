@@ -80,9 +80,14 @@ $stockMode   = $settings['stock_mode'] ?? 'dish_portion';
                     <i class="fa fa-sliders"></i> Setup
                 </a>
             <?php endif; ?>
+            <a href="<?= admin_url('q4i_restaurant/demo_hub'); ?>" class="btn <?= $activeNav === 'demo_hub' ? 'btn-warning' : 'btn-default'; ?>">
+                <i class="fa fa-display"></i> 702 Demo
+            </a>
         </div>
     </div>
 </div>
+
+<?php include(__DIR__ . '/demo_702_tour_bar.php'); ?>
 
 <?php if (empty($settings['onboarding_done']) && (is_admin() || staff_can('edit', 'q4i_restaurant'))) : ?>
 <div class="col-md-12 tw-mb-4" id="q4i-rest-onboarding-banner">

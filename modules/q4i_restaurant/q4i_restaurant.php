@@ -190,6 +190,14 @@ function q4i_restaurant_init_menu_items()
             'position' => 13,
         ]);
     }
+
+    $CI->app_menu->add_sidebar_children_item('q4i-restaurant-menu', [
+        'slug'     => 'q4i-rest-demo-hub',
+        'name'     => _l('q4i_rest_demo_hub'),
+        'icon'     => 'fa fa-display',
+        'href'     => admin_url('q4i_restaurant/demo_hub'),
+        'position' => 14,
+    ]);
 }
 
 /**

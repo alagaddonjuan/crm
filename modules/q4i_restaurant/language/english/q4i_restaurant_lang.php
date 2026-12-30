@@ -16,6 +16,7 @@ $lang['q4i_rest_supply_chain']                = 'Strong Room & Stock';
 $lang['q4i_rest_operations_hr']               = 'Clock-In, Fleet & HR';
 $lang['q4i_rest_executive']                   = 'Executive & AI Hub';
 $lang['q4i_rest_settings']                    = 'Operating Mode & Setup';
+$lang['q4i_rest_demo_hub']                    = '702 Demo Hub';
 $lang['q4i_rest_perm_branch_mgr']             = 'Branch Manager (Tier-1 Cash <= ₦10k, Night Audit, Void PIN)';
 $lang['q4i_rest_perm_ops']                    = 'Operations Head (Tier-2 Cash <= ₦100k, Stock Approvals)';
 $lang['q4i_rest_perm_md']                     = 'MD / Owner (All Branches, Tier-3 Capex, Full P&L)';
