@@ -2,6 +2,8 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 
+defined('Q4I_RESTAURANT_MODULE_NAME') or define('Q4I_RESTAURANT_MODULE_NAME', 'q4i_restaurant');
+
 class Menu extends ClientsController
 {
     public function __construct()
@@ -9,6 +11,7 @@ class Menu extends ClientsController
         parent::__construct();
         $this->load->helper('q4i_restaurant/q4i_restaurant');
         $this->load->model('q4i_restaurant/q4i_restaurant_model', 'rest_model');
+        q4i_restaurant_ensure_schema($this);
     }
 
     /**

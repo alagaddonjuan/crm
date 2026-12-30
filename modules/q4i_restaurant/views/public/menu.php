@@ -1,3 +1,16 @@
+<?php
+function _q4i_menu_icon($name, $size = 13) {
+    $s = (int) $size;
+    $p = [
+        'chef_hat' => '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/>',
+        'flame'    => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        'cocktail' => '<path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/>',
+        'cloche'   => '<path d="M2 17h20"/><path d="M4 17a8 8 0 0 1 16 0"/><circle cx="12" cy="7" r="1.5"/>',
+    ];
+    $d = $p[$name] ?? $p['cloche'];
+    return '<svg width="' . $s . '" height="' . $s . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">' . $d . '</svg>';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,11 +50,21 @@
         }
         .hero-inner { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
         .hero-crest {
-            width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+            width: 56px; height: 56px; border-radius: 15px; flex-shrink: 0;
             background: rgba(255,255,255,0.06); border: 1.5px solid var(--gold);
-            display: flex; align-items: center; justify-content: center;
-            font-family: "Playfair Display", Georgia, serif; font-size: 20px; font-weight: 700; color: var(--gold-light);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: "Playfair Display", Georgia, serif; font-size: 16px; font-weight: 700; color: var(--gold-light);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
         }
+        .station-chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+            letter-spacing: 0.35px; text-transform: uppercase; margin-bottom: 5px;
+            background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0;
+        }
+        .station-chip.st-grill { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+        .station-chip.st-bar { background: #FAF5FF; color: #7E22CE; border-color: #E9D5FF; }
+        .station-chip.st-kitchen { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
         .hero h1 { font-family: "Playfair Display", Georgia, serif; margin: 0 0 3px; font-size: 25px; letter-spacing: 0.2px; }
         .hero-sub { font-size: 13px; color: rgba(226, 232, 240, 0.82); }
         .badge {
@@ -117,7 +140,10 @@
 <body>
     <div class="hero">
         <div class="hero-inner">
-            <div class="hero-crest"><?= html_escape(strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $company_name), 0, 3)) ?: 'Q4I'); ?></div>
+            <div class="hero-crest">
+                <?= _q4i_menu_icon('chef_hat', 20); ?>
+                <span style="line-height:1;margin-top:2px;"><?= html_escape(strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string) $company_name), 0, 3)) ?: 'Q4I'); ?></span>
+            </div>
             <div>
                 <h1><?= html_escape($company_name); ?></h1>
                 <div class="hero-sub">
@@ -163,6 +189,15 @@
                         <img src="<?= html_escape($item->image_url); ?>" alt="">
                     <?php endif; ?>
                     <div style="flex:1;min-width:0;">
+                        <?php
+                        $stKey  = strtolower(trim((string) ($item->station ?? 'kitchen')));
+                        $stIcon = $stKey === 'grill' ? 'flame' : ($stKey === 'bar' ? 'cocktail' : ($stKey === 'kitchen' ? 'chef_hat' : 'cloche'));
+                        $stCls  = in_array($stKey, ['grill', 'bar', 'kitchen'], true) ? 'st-' . $stKey : '';
+                        ?>
+                        <span class="station-chip <?= $stCls; ?>">
+                            <?= _q4i_menu_icon($stIcon, 12); ?>
+                            <?= html_escape(strtoupper($stKey === 'grill' ? 'Grill & Suya' : ($stKey === 'bar' ? 'VIP Bar' : ($stKey === 'kitchen' ? 'Main Kitchen' : $stKey)))); ?>
+                        </span>
                         <div class="title"><?= html_escape($item->name); ?></div>
                         <?php if ($item->description) : ?>
                             <div class="desc"><?= html_escape($item->description); ?></div>

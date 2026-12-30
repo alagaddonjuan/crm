@@ -41,6 +41,29 @@ $jsonData = json_encode([
 function _d702_n($val, $decimals = 0) {
     return '₦' . number_format((float) $val, $decimals);
 }
+
+function _d702_icon($name, $size = 16, $extra = '') {
+    $s = (int) $size;
+    $p = [
+        'chef_hat' => '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/>',
+        'cloche'   => '<path d="M2 17h20"/><path d="M4 17a8 8 0 0 1 16 0"/><circle cx="12" cy="7" r="1.5"/>',
+        'flame'    => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        'cocktail' => '<path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/>',
+        'utensils' => '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+        'pot'      => '<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
+        'cleaver'  => '<path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>',
+        'bell'     => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+        'wallet'   => '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+        'moon'     => '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        'scooter'  => '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+        'branch'   => '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+        'shield'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        'check'    => '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        'spark'    => '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+    ];
+    $d = $p[$name] ?? $p['cloche'];
+    return '<svg width="' . $s . '" height="' . $s . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;' . $extra . '">' . $d . '</svg>';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -300,6 +323,38 @@ function _d702_n($val, $decimals = 0) {
         }
         .mod-header h2 { font-family: var(--font-serif); margin: 6px 0 4px; font-size: 24px; color: var(--navy); letter-spacing: -0.2px; }
         .mod-header p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 790px; }
+        .mod-head-wrap { display: flex; align-items: flex-start; gap: 14px; }
+        .mod-icon-badge {
+            width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+            background: linear-gradient(145deg, #070B14, #162644);
+            border: 1.5px solid var(--gold); color: var(--gold-light);
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 18px -8px rgba(7, 11, 20, 0.42);
+            margin-top: 2px;
+        }
+        .hero-watermark {
+            position: absolute; right: 24px; bottom: -26px; opacity: 0.08;
+            color: var(--gold-light); pointer-events: none;
+        }
+        .kitchen-strip {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+        }
+        .k-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(212,175,55,0.28);
+            color: rgba(248, 250, 252, 0.9);
+        }
+        .k-chip svg { color: var(--gold-light); }
+        .pos-cat-btn { display: inline-flex; align-items: center; gap: 5px; }
+        .table-icon-badge {
+            width: 30px; height: 30px; border-radius: 9px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(15, 27, 51, 0.06); color: var(--navy); flex-shrink: 0;
+        }
+        .vip-tier .table-icon-badge { background: rgba(212, 175, 55, 0.16); color: var(--gold-light); border: 1px solid rgba(212, 175, 55, 0.4); }
+        .nav-num { width: 26px; height: 26px; }
+        .card h3 > span { display: inline-flex; align-items: center; gap: 7px; }
 
         .card {
             background: var(--card); border: 1px solid var(--border);
@@ -571,7 +626,8 @@ function _d702_n($val, $decimals = 0) {
     <div class="topbar-inner">
         <div class="brand-wrap">
             <div class="crest">
-                <span class="crest-num">702</span>
+                <?= _d702_icon('chef_hat', 15, 'color:#F3D37A;margin-bottom:1px;'); ?>
+                <span class="crest-num" style="font-size:14px;">702</span>
                 <span class="crest-sub">LAGOS</span>
             </div>
             <div>
@@ -619,25 +675,25 @@ function _d702_n($val, $decimals = 0) {
         <nav class="nav-list" id="sidebar-nav">
             <?php
             $chapters = [
-                1  => ['name' => 'Executive & AI Advisor',   'slice' => 'Slice R4',  'roles' => 'all md'],
-                2  => ['name' => 'Branches & P&L',           'slice' => 'Slice R1',  'roles' => 'all md mgr'],
-                3  => ['name' => 'POS & Offline PWA',        'slice' => 'Core + R3', 'roles' => 'all mgr floor'],
-                4  => ['name' => 'Floor Map & QR Menu',      'slice' => 'Core + R4', 'roles' => 'all mgr floor guest'],
-                5  => ['name' => 'Multi-Station KDS',        'slice' => 'Core',      'roles' => 'all floor'],
-                6  => ['name' => 'Menu & Recipe BOM',        'slice' => 'Core + R2', 'roles' => 'all md mgr floor'],
-                7  => ['name' => 'Petty Cash Imprest',       'slice' => 'Slice R1',  'roles' => 'all md mgr'],
-                8  => ['name' => 'Strong Room & Yield',      'slice' => 'Slice R2',  'roles' => 'all md mgr store'],
-                9  => ['name' => 'Night Audit & Loans',      'slice' => 'Slice R1',  'roles' => 'all md mgr'],
-                10 => ['name' => 'Clock-In, Fleet & HR',     'slice' => 'Slice R3',  'roles' => 'all md mgr floor'],
-                11 => ['name' => 'RBAC & Operating Modes',   'slice' => 'Core',      'roles' => 'all md mgr store'],
-                12 => ['name' => '702 Sign-Off Checklist',   'slice' => 'Review',    'roles' => 'all md mgr floor store guest'],
+                1  => ['name' => 'Executive & AI Advisor',   'slice' => '01 · Slice R4',  'roles' => 'all md',                       'icon' => 'spark'],
+                2  => ['name' => 'Branches & P&L',           'slice' => '02 · Slice R1',  'roles' => 'all md mgr',                   'icon' => 'branch'],
+                3  => ['name' => 'POS & Offline PWA',        'slice' => '03 · Core + R3', 'roles' => 'all mgr floor',                'icon' => 'utensils'],
+                4  => ['name' => 'Floor Map & QR Menu',      'slice' => '04 · Core + R4', 'roles' => 'all mgr floor guest',          'icon' => 'cloche'],
+                5  => ['name' => 'Multi-Station KDS',        'slice' => '05 · Core',      'roles' => 'all floor',                    'icon' => 'flame'],
+                6  => ['name' => 'Menu & Recipe BOM',        'slice' => '06 · Core + R2', 'roles' => 'all md mgr floor',             'icon' => 'pot'],
+                7  => ['name' => 'Petty Cash Imprest',       'slice' => '07 · Slice R1',  'roles' => 'all md mgr',                   'icon' => 'wallet'],
+                8  => ['name' => 'Strong Room & Yield',      'slice' => '08 · Slice R2',  'roles' => 'all md mgr store',             'icon' => 'cleaver'],
+                9  => ['name' => 'Night Audit & Loans',      'slice' => '09 · Slice R1',  'roles' => 'all md mgr',                   'icon' => 'moon'],
+                10 => ['name' => 'Clock-In, Fleet & HR',     'slice' => '10 · Slice R3',  'roles' => 'all md mgr floor',             'icon' => 'scooter'],
+                11 => ['name' => 'RBAC & Operating Modes',   'slice' => '11 · Core',      'roles' => 'all md mgr store',             'icon' => 'shield'],
+                12 => ['name' => '702 Sign-Off Checklist',   'slice' => '12 · Review',    'roles' => 'all md mgr floor store guest', 'icon' => 'check'],
             ];
             foreach ($chapters as $num => $ch) :
             ?>
                 <button type="button" class="nav-item <?= $num === 1 ? 'active visited' : ''; ?>"
                         data-step="<?= $num; ?>" data-roles="<?= html_escape($ch['roles']); ?>"
                         onclick="goStep(<?= $num; ?>)">
-                    <span class="nav-num"><?= sprintf('%02d', $num); ?></span>
+                    <span class="nav-num"><?= _d702_icon($ch['icon'], 14); ?></span>
                     <span class="nav-meta">
                         <span class="nav-name"><?= html_escape($ch['name']); ?></span>
                         <span class="nav-slice"><?= html_escape($ch['slice']); ?></span>
@@ -653,10 +709,17 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 1: EXECUTIVE & AI ADVISOR ================= -->
         <section class="module-view active" id="mod-1">
             <div class="hero-banner">
-                <div>
-                    <div class="hero-eyebrow"><span class="live-dot"></span><?= html_escape($brand['location']); ?></div>
+                <div class="hero-watermark"><?= _d702_icon('cloche', 165); ?></div>
+                <div style="position:relative;z-index:1;">
+                    <div class="hero-eyebrow"><span class="live-dot"></span><?= _d702_icon('chef_hat', 13); ?> <?= html_escape($brand['location']); ?></div>
                     <h2>Welcome, 702 Hospitality Leadership</h2>
                     <p>Explore every workflow engineered for your multi-branch restaurant, VIP lounge, and central Strong Room — with zero-trust cash controls, blind receiving, offline-ready POS, and an AI Operations Copilot.</p>
+                    <div class="kitchen-strip">
+                        <span class="k-chip"><?= _d702_icon('chef_hat', 13); ?> Main Kitchen</span>
+                        <span class="k-chip"><?= _d702_icon('flame', 13); ?> Grill &amp; Suya Pit</span>
+                        <span class="k-chip"><?= _d702_icon('cocktail', 13); ?> VIP Bar &amp; Lounge</span>
+                        <span class="k-chip"><?= _d702_icon('cleaver', 13); ?> Strong Room &amp; Yield</span>
+                    </div>
                     <div class="form-row" style="margin-top:16px;">
                         <button type="button" class="btn btn-gold btn-sm" onclick="goStep(3)">Try Live POS Sandbox →</button>
                         <button type="button" class="btn btn-ghost btn-sm" onclick="goStep(8)">Test Blind Storekeeper Mode</button>
@@ -793,10 +856,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 2: MULTI-BRANCH P&L ================= -->
         <section class="module-view" id="mod-2">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 02 · Slice R1</span>
-                    <h2>Unlimited Multi-Branch Cost Centers &amp; Comparative P&amp;L</h2>
-                    <p>Scale seamlessly beyond 2 outlets — add Strong Room hubs, lounges, or cloud kitchens dynamically. Every outlet tracks its own P&amp;L, consumption tax, imprest wallet, GPS geofence, and approved Wi-Fi IP.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('branch', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 02 · Slice R1</span>
+                        <h2>Unlimited Multi-Branch Cost Centers &amp; Comparative P&amp;L</h2>
+                        <p>Scale seamlessly beyond 2 outlets — add Strong Room hubs, lounges, or cloud kitchens dynamically. Every outlet tracks its own P&amp;L, consumption tax, imprest wallet, GPS geofence, and approved Wi-Fi IP.</p>
+                    </div>
                 </div>
             </div>
 
@@ -852,10 +918,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 3: POS & OFFLINE PWA ================= -->
         <section class="module-view" id="mod-3">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 03 · Core + Slice R3</span>
-                    <h2>Touchscreen POS Terminal, Split Bill, Void PIN &amp; Offline PWA</h2>
-                    <p>Tap 702 dishes to build a live ticket, switch channels, split the bill 2–4 ways, test Manager Void PIN (<code class="mono">1234</code>), or drop the internet to watch Offline PWA queueing &amp; auto-sync.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('utensils', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 03 · Core + Slice R3</span>
+                        <h2>Touchscreen POS Terminal, Split Bill, Void PIN &amp; Offline PWA</h2>
+                        <p>Tap 702 dishes to build a live ticket, switch channels, split the bill 2–4 ways, test Manager Void PIN (<code class="mono">1234</code>), or drop the internet to watch Offline PWA queueing &amp; auto-sync.</p>
+                    </div>
                 </div>
                 <div class="form-row">
                     <span id="pwa-badge" class="pill pill-green"><span class="live-dot"></span>POS ONLINE (PWA)</span>
@@ -872,11 +941,11 @@ function _d702_n($val, $decimals = 0) {
                 <div class="card">
                     <h3><span>702 Menu Catalog</span><span class="pill pill-amber">NGN (₦) · Touch Ready</span></h3>
                     <div class="pos-cats" id="pos-cats">
-                        <button type="button" class="pos-cat-btn active" onclick="filterPosCat('all', this)">All Items</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Signature Mains', this)">Signature Mains</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Grill & Suya', this)">Grill &amp; Suya</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('VIP Bar', this)">VIP Bar</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Starters', this)">Starters</button>
+                        <button type="button" class="pos-cat-btn active" onclick="filterPosCat('all', this)"><?= _d702_icon('utensils', 13); ?> All Items</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Signature Mains', this)"><?= _d702_icon('chef_hat', 13); ?> Signature Mains</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Grill & Suya', this)"><?= _d702_icon('flame', 13); ?> Grill &amp; Suya</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('VIP Bar', this)"><?= _d702_icon('cocktail', 13); ?> VIP Bar</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosCat('Starters', this)"><?= _d702_icon('cloche', 13); ?> Starters</button>
                     </div>
                     <div class="pos-grid" id="pos-tiles"></div>
                 </div>
@@ -927,10 +996,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 4: FLOOR MAP & QR ================= -->
         <section class="module-view" id="mod-4">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 04 · Core + Slice R4</span>
-                    <h2>Architectural Floor Map, VIP Min-Spend &amp; Public QR Menu</h2>
-                    <p>Monitor live occupied tables, open tabs, and VIP Cabana minimum-spend progress in real time. Guests scan the table QR code directly with zero app download.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('cloche', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 04 · Core + Slice R4</span>
+                        <h2>Architectural Floor Map, VIP Min-Spend &amp; Public QR Menu</h2>
+                        <p>Monitor live occupied tables, open tabs, and VIP Cabana minimum-spend progress in real time. Guests scan the table QR code directly with zero app download.</p>
+                    </div>
                 </div>
                 <a href="<?= html_escape($public_qr_url); ?>" target="_blank" class="btn btn-gold">Open Live /dine QR Menu →</a>
             </div>
@@ -956,8 +1028,11 @@ function _d702_n($val, $decimals = 0) {
                 ?>
                     <div class="table-card <?= html_escape($t['status']); ?> <?= $isVip ? 'vip-tier' : ''; ?>"
                          onclick="selectDemoTable('<?= html_escape($t['code']); ?>', '<?= html_escape($t['name']); ?>', '<?= html_escape($t['status']); ?>', <?= (int) $t['current_spend']; ?>, '<?= html_escape($t['order_no'] ?: ''); ?>', '<?= html_escape($t['token']); ?>')">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <strong class="mono"><?= html_escape($t['code']); ?></strong>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="table-icon-badge"><?= _d702_icon($isVip ? 'cocktail' : 'utensils', 15); ?></span>
+                                <strong class="mono"><?= html_escape($t['code']); ?></strong>
+                            </div>
                             <span class="pill <?= $isVip ? 'pill-gold' : ($t['status'] === 'occupied' ? 'pill-amber' : ($t['status'] === 'available' ? 'pill-green' : 'pill-blue')); ?>"><?= strtoupper(html_escape($t['status'])); ?></span>
                         </div>
                         <div class="serif" style="font-size:18px;font-weight:700;margin:6px 0 2px;"><?= html_escape($t['name']); ?></div>
@@ -981,10 +1056,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 5: MULTI-STATION KDS ================= -->
         <section class="module-view" id="mod-5">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 05 · Core</span>
-                    <h2>Multi-Station Kitchen Display System (KDS)</h2>
-                    <p>High-contrast wall-tablet display splitting orders automatically across Main Kitchen, Grill &amp; Suya, and VIP Bar stations. Click any button to advance ticket statuses.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('flame', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 05 · Core</span>
+                        <h2>Multi-Station Kitchen Display System (KDS)</h2>
+                        <p>High-contrast wall-tablet display splitting orders automatically across Main Kitchen, Grill &amp; Suya, and VIP Bar stations. Click any button to advance ticket statuses.</p>
+                    </div>
                 </div>
                 <div class="form-row">
                     <button type="button" class="btn btn-sm btn-navy kds-filt" onclick="filterKds('all', this)">All Stations</button>
@@ -995,7 +1073,7 @@ function _d702_n($val, $decimals = 0) {
             </div>
             <div class="kds-board">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;color:#fff;">
-                    <div style="font-size:12px;font-weight:700;letter-spacing:0.8px;color:var(--gold-light);"><span class="live-dot"></span>LIVE STATION MONITOR — 702 KITCHEN &amp; LOUNGE</div>
+                    <div style="font-size:12px;font-weight:700;letter-spacing:0.8px;color:var(--gold-light);display:inline-flex;align-items:center;gap:6px;"><span class="live-dot"></span><?= _d702_icon('bell', 14); ?> <?= _d702_icon('flame', 14); ?> LIVE STATION MONITOR — 702 KITCHEN &amp; LOUNGE</div>
                     <span class="pill pill-dark mono">AUTO-REFRESH: 12s</span>
                 </div>
                 <div class="grid-3" id="kds-grid" style="margin-bottom:0;"></div>
@@ -1005,15 +1083,18 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 6: MENU & MULTI-UOM BOM ================= -->
         <section class="module-view" id="mod-6">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 06 · Core + Slice R2</span>
-                    <h2>Menu Engineering &amp; Multi-UOM Bulk-to-Grams BOM Calculator</h2>
-                    <p>True landed gross margins across all 8 signature 702 dishes, plus an interactive recipe converter turning bulk 50kg bags &amp; 25L kegs into exact per-portion gram deductions.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('pot', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 06 · Core + Slice R2</span>
+                        <h2>Menu Engineering &amp; Multi-UOM Bulk-to-Grams BOM Calculator</h2>
+                        <p>True landed gross margins across all 8 signature 702 dishes, plus an interactive recipe converter turning bulk 50kg bags &amp; 25L kegs into exact per-portion gram deductions.</p>
+                    </div>
                 </div>
             </div>
 
             <div class="card">
-                <h3><span>Interactive Bulk-to-Recipe Cost &amp; Deduction Calculator</span><span class="pill pill-green">Zero Rounding Drift</span></h3>
+                <h3><span><?= _d702_icon('pot', 17, 'color:#B88F1D;'); ?> Interactive Bulk-to-Recipe Cost &amp; Deduction Calculator</span><span class="pill pill-green">Zero Rounding Drift</span></h3>
                 <div class="grid-3" style="margin-bottom:12px;">
                     <div>
                         <label style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);">Ingredient Bulk Rule</label>
@@ -1063,10 +1144,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 7: PETTY CASH IMPREST ================= -->
         <section class="module-view" id="mod-7">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 07 · Slice R1</span>
-                    <h2>Zero-Trust Petty Cash Imprest Control</h2>
-                    <p>Eliminates silent cash leakage with per-branch ₦200k imprest float wallets, 3-tier approvals, open-voucher requester locks, mandatory receipt retirement, and cross-branch diesel price anomaly alerts.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('wallet', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 07 · Slice R1</span>
+                        <h2>Zero-Trust Petty Cash Imprest Control</h2>
+                        <p>Eliminates silent cash leakage with per-branch ₦200k imprest float wallets, 3-tier approvals, open-voucher requester locks, mandatory receipt retirement, and cross-branch diesel price anomaly alerts.</p>
+                    </div>
                 </div>
             </div>
 
@@ -1095,10 +1179,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 8: STRONG ROOM & BLIND RECEIVING ================= -->
         <section class="module-view" id="mod-8">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 08 · Slice R2</span>
-                    <h2>Central Strong Room, Blind-Count Receiving &amp; Butcher Yield</h2>
-                    <p>Switch between <strong>MD / Owner View</strong> and <strong>Storekeeper (Blind) View</strong> to watch ordered quantities &amp; unit costs become redacted so staff must count physically.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('cleaver', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 08 · Slice R2</span>
+                        <h2>Central Strong Room, Blind-Count Receiving &amp; Butcher Yield</h2>
+                        <p>Switch between <strong>MD / Owner View</strong> and <strong>Storekeeper (Blind) View</strong> to watch ordered quantities &amp; unit costs become redacted so staff must count physically.</p>
+                    </div>
                 </div>
                 <div class="form-row">
                     <button type="button" class="btn btn-sm btn-navy" id="blind-off-btn" onclick="setBlindMode(false)">MD / Owner View</button>
@@ -1130,7 +1217,7 @@ function _d702_n($val, $decimals = 0) {
 
             <div class="grid-2">
                 <div class="card">
-                    <h3><span>Kitchen Butcher Yield &amp; Shrinkage</span><span class="pill pill-green">74.0% Usable</span></h3>
+                    <h3><span><?= _d702_icon('cleaver', 17, 'color:#B88F1D;'); ?> Kitchen Butcher Yield &amp; Shrinkage</span><span class="pill pill-green">74.0% Usable</span></h3>
                     <p class="card-sub">Tracks trimming loss automatically (<code class="mono">BAT-702-BEEF-01</code>) so leadership sees true landed cost per usable kg.</p>
                     <div class="yield-bar">
                         <div class="yield-usable" style="width:74%;">18.5 kg Usable (74%)</div>
@@ -1166,10 +1253,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 9: NIGHT AUDIT & LOANS ================= -->
         <section class="module-view" id="mod-9">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 09 · Slice R1</span>
-                    <h2>Blind Night Audit (“Cash-Up”), Shortage IOU, Morning Brief &amp; Loans</h2>
-                    <p>One-click shift close reconciles physical cash &amp; POS slips, posts balanced IFRS journals, auto-converts shortages to cashier payroll IOUs, and dispatches the 6:00 AM MD Morning Brief.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('moon', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 09 · Slice R1</span>
+                        <h2>Blind Night Audit (“Cash-Up”), Shortage IOU, Morning Brief &amp; Loans</h2>
+                        <p>One-click shift close reconciles physical cash &amp; POS slips, posts balanced IFRS journals, auto-converts shortages to cashier payroll IOUs, and dispatches the 6:00 AM MD Morning Brief.</p>
+                    </div>
                 </div>
             </div>
 
@@ -1234,10 +1324,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 10: CLOCK-IN, FLEET COD & HR ================= -->
         <section class="module-view" id="mod-10">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 10 · Slice R3</span>
-                    <h2>Anti-Buddy Clock-In, Fleet COD Gate &amp; HR 3-Strike Discipline</h2>
-                    <p>Camera selfie + GPS geofence + branch Wi-Fi verification stops buddy-punching. Test the live <strong>Rider Clock-Out COD Gate</strong> below — Ibrahim is blocked until ₦48,500 is remitted.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('scooter', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 10 · Slice R3</span>
+                        <h2>Anti-Buddy Clock-In, Fleet COD Gate &amp; HR 3-Strike Discipline</h2>
+                        <p>Camera selfie + GPS geofence + branch Wi-Fi verification stops buddy-punching. Test the live <strong>Rider Clock-Out COD Gate</strong> below — Ibrahim is blocked until ₦48,500 is remitted.</p>
+                    </div>
                 </div>
             </div>
 
@@ -1319,10 +1412,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 11: RBAC & PRESETS ================= -->
         <section class="module-view" id="mod-11">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-blue">Module 11 · Core</span>
-                    <h2>5-Role RBAC Permissions &amp; 3 One-Click Operating Modes</h2>
-                    <p>Strict segregation of duties protects cash and stock from fraud while letting 702 switch seamlessly between Quick Counter, Full Dine-In, and Restaurant + VIP Lounge modes without losing data.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('shield', 21); ?></span>
+                    <div>
+                        <span class="pill pill-blue">Module 11 · Core</span>
+                        <h2>5-Role RBAC Permissions &amp; 3 One-Click Operating Modes</h2>
+                        <p>Strict segregation of duties protects cash and stock from fraud while letting 702 switch seamlessly between Quick Counter, Full Dine-In, and Restaurant + VIP Lounge modes without losing data.</p>
+                    </div>
                 </div>
             </div>
 
@@ -1363,10 +1459,13 @@ function _d702_n($val, $decimals = 0) {
         <!-- ================= MODULE 12: 702 SIGN-OFF CHECKLIST ================= -->
         <section class="module-view" id="mod-12">
             <div class="mod-header">
-                <div>
-                    <span class="pill pill-green">Module 12 · Client Sign-Off</span>
-                    <h2>702 Restaurant &amp; Lounge — Review &amp; Sign-Off Checklist</h2>
-                    <p>Verify each built capability during your walkthrough with 702. Progress and feedback notes auto-save locally and export cleanly as a printable PDF summary.</p>
+                <div class="mod-head-wrap">
+                    <span class="mod-icon-badge"><?= _d702_icon('check', 21); ?></span>
+                    <div>
+                        <span class="pill pill-green">Module 12 · Client Sign-Off</span>
+                        <h2>702 Restaurant &amp; Lounge — Review &amp; Sign-Off Checklist</h2>
+                        <p>Verify each built capability during your walkthrough with 702. Progress and feedback notes auto-save locally and export cleanly as a printable PDF summary.</p>
+                    </div>
                 </div>
                 <button type="button" class="btn btn-gold no-print" onclick="window.print()">Print / Save PDF Summary</button>
             </div>
@@ -1435,6 +1534,12 @@ let codSettled = false;
 
 const money = v => '₦' + Number(v || 0).toLocaleString('en-NG', { maximumFractionDigits: 0 });
 const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+const KITCHEN_ICONS = {
+    kitchen: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>',
+    grill: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    bar: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>'
+};
+const stIcon = st => KITCHEN_ICONS[st] || KITCHEN_ICONS.kitchen;
 
 /* ---- Navigation & Role Lens ---- */
 function goStep(step) {
@@ -1513,7 +1618,10 @@ function renderPosTiles() {
     const list = D702.menu.filter(m => posCat === 'all' || m.category === posCat);
     host.innerHTML = list.map(m => `
         <button type="button" class="pos-tile" onclick="addToCart('${esc(m.sku)}')">
-            <div class="pos-tile-name">${esc(m.name)}</div>
+            <div class="pos-tile-name" style="display:flex;align-items:flex-start;gap:7px;">
+                <span style="color:${m.station === 'grill' ? '#EA580C' : (m.station === 'bar' ? '#9333EA' : '#2563EB')};margin-top:2px;">${stIcon(m.station)}</span>
+                <span>${esc(m.name)}</span>
+            </div>
             <div class="pos-tile-meta">
                 <span class="pos-price">${money(m.price)}</span>
                 <span class="pill ${m.stock <= m.low ? 'pill-red' : 'pill-slate'}"><span class="st-dot st-${esc(m.station)}"></span>${m.stock} left</span>
@@ -1662,7 +1770,7 @@ function renderKds() {
     host.innerHTML = items.map(t => `
         <div class="kds-card ${t.status}">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span class="pill pill-dark"><span class="st-dot st-${esc(t.station)}"></span>${t.station.toUpperCase()}</span>
+                <span class="pill pill-dark" style="color:${t.station === 'grill' ? '#FDBA74' : (t.station === 'bar' ? '#E9D5FF' : '#93C5FD')};">${stIcon(t.station)}${t.station.toUpperCase()}</span>
                 <span class="mono ${t.mins >= 15 && t.status !== 'served' ? 'kds-urgent' : ''}" style="font-size:12px;font-weight:700;color:#CBD5E1;">${t.mins}m</span>
             </div>
             <div class="mono" style="font-size:11.5px;color:#94A3B8;">${esc(t.order_no)} · <strong style="color:#E2E8F0;">${esc(t.table)}</strong></div>
