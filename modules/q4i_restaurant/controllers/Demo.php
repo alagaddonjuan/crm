@@ -11,8 +11,7 @@ class Demo extends ClientsController
     public function __construct()
     {
         parent::__construct();
-        $this->load->helper('q4i_restaurant/q4i_restaurant');
-        $this->load->model('q4i_restaurant/q4i_restaurant_model', 'rest_model');
+        require_once dirname(__DIR__) . '/services/Demo702SeederService.php';
     }
 
     /**
@@ -22,7 +21,8 @@ class Demo extends ClientsController
      */
     public function index()
     {
-        $payload = $this->rest_model->demo_702()->getShowcasePayload();
+        $demoSvc = new Demo702SeederService($this);
+        $payload = $demoSvc->getShowcasePayload();
         $isStaff = function_exists('is_staff_logged_in') && is_staff_logged_in();
 
         $data = [
