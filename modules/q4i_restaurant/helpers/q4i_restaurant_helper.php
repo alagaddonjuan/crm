@@ -616,9 +616,14 @@ function q4i_restaurant_ensure_schema($CI = null)
         return;
     }
     $checked = true;
+    $p = db_prefix();
     if (get_option('q4i_restaurant_db_version') !== Q4I_RESTAURANT_DB_VERSION
-        || !$db->table_exists(db_prefix() . 'q4i_rest_branches')
-        || !$db->table_exists(db_prefix() . 'q4i_rest_categories')) {
+        || !$db->table_exists($p . 'q4i_rest_branches')
+        || !$db->table_exists($p . 'q4i_rest_categories')
+        || !$db->table_exists($p . 'q4i_rest_loans')
+        || !$db->table_exists($p . 'q4i_rest_feedback')
+        || !$db->table_exists($p . 'q4i_rest_petty_req')
+        || ($db->table_exists($p . 'q4i_rest_orders') && !$db->field_exists('consumption_tax_amt', $p . 'q4i_rest_orders'))) {
         q4i_restaurant_install_schema($CI);
         q4i_restaurant_seed_defaults($CI);
     }

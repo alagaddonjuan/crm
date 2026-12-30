@@ -1158,23 +1158,37 @@ class Q4i_restaurant extends AdminController
         $fin      = $this->rest_model->branch_finance();
         $loansSvc = $this->rest_model->loans();
         $fbAi     = $this->rest_model->feedback_ai();
-        $branches = $fin->getBranches(true, false);
         $branchId = (int) ($this->input->get('branch_id') ?: 0);
         $targetDt = trim((string) ($this->input->get('nrs_date', true) ?: date('Y-m-d')));
 
-        $data['title']             = _l('q4i_rest_executive');
-        $data['settings']          = q4i_restaurant_get_settings();
-        $data['branches']          = $branches;
-        $data['filter_branch_id']  = $branchId;
-        $data['nrs_date']          = $targetDt;
-        $data['comparison']        = $fin->getGroupBranchComparison(date('Y-m-01'), date('Y-m-d'));
-        $data['loan_summary']      = $loansSvc->getPortfolioSummary(-1);
-        $data['leaderboard']       = $fbAi->getWaiterLeaderboard($branchId, date('Y-m-01'), date('Y-m-d'));
-        $data['feedback_rows']     = $fbAi->getRecentFeedback($branchId, 40);
-        $data['nrs_summary']       = $fbAi->getNrsComplianceSummary($targetDt, $branchId);
-        $data['ai_wallet']         = $fbAi->getAiWalletSnapshot();
-        $data['ai_reply']          = isset($this->session) ? $this->session->flashdata('q4i_rest_ai_reply') : null;
-        $data['has_acc_module']    = file_exists(FCPATH . 'modules/q4i_accounting/services/AiWalletService.php');
+        $safe = static function ($label, callable $fn, $fallback) {
+            try {
+                return $fn();
+            } catch (\Throwable $e) {
+                if (function_exists('log_message')) {
+                    log_message('error', 'q4i_restaurant executive [' . $label . ']: ' . $e->getMessage());
+                }
+                return $fallback;
+            }
+        };
+
+        $data['title']            = _l('q4i_rest_executive');
+        $data['settings']         = q4i_restaurant_get_settings();
+        $data['branches']         = $safe('branches', static function () use ($fin) { return $fin->getBranches(true, false); }, []);
+        $data['filter_branch_id'] = $branchId;
+        $data['nrs_date']         = $targetDt;
+        $data['comparison']       = $safe('comparison', static function () use ($fin) { return $fin->getGroupBranchComparison(date('Y-m-01'), date('Y-m-d')); }, []);
+        $data['loan_summary']     = $safe('loan_summary', static function () use ($loansSvc) { return $loansSvc->getPortfolioSummary(-1); }, [
+            'active_count' => 0, 'total_outstanding' => 0.0, 'next_30d_repayment_due' => 0.0, 'weighted_avg_interest_pct' => 0.0,
+        ]);
+        $data['leaderboard']      = $safe('leaderboard', static function () use ($fbAi, $branchId) { return $fbAi->getWaiterLeaderboard($branchId, date('Y-m-01'), date('Y-m-d')); }, []);
+        $data['feedback_rows']    = $safe('feedback_rows', static function () use ($fbAi, $branchId) { return $fbAi->getRecentFeedback($branchId, 40); }, []);
+        $data['nrs_summary']      = $safe('nrs_summary', static function () use ($fbAi, $targetDt, $branchId) { return $fbAi->getNrsComplianceSummary($targetDt, $branchId); }, [
+            'date' => $targetDt, 'b2c_summaries' => [], 'b2b_invoices' => [],
+        ]);
+        $data['ai_wallet']        = $safe('ai_wallet', static function () use ($fbAi) { return $fbAi->getAiWalletSnapshot(); }, null);
+        $data['ai_reply']         = isset($this->session) ? $this->session->flashdata('q4i_rest_ai_reply') : null;
+        $data['has_acc_module']   = file_exists(FCPATH . 'modules/q4i_accounting/services/AiWalletService.php');
 
         $this->load->view('q4i_restaurant/executive', $data);
     }

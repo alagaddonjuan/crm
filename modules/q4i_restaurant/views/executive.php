@@ -8,9 +8,9 @@
             <?php
             $totSales = 0.0; $totProfit = 0.0; $totImprest = 0.0;
             foreach ($comparison as $c) {
-                $totSales   += (float) $c['net_sales'];
-                $totProfit  += (float) $c['net_operating_profit'];
-                $totImprest += (float) $c['branch']->imprest_balance;
+                $totSales   += (float) ($c['net_sales'] ?? 0);
+                $totProfit  += (float) ($c['net_operating_profit'] ?? 0);
+                $totImprest += (float) ($c['branch']->imprest_balance ?? 0);
             }
             ?>
 
@@ -39,8 +39,8 @@
             <div class="col-md-3 col-sm-6 tw-mb-4">
                 <div class="panel_s tw-mb-0"><div class="panel-body">
                     <span class="small text-muted">ACTIVE LOANS (NEXT 30D DUE)</span>
-                    <h3 class="tw-my-1 tw-font-bold text-warning"><?= q4i_restaurant_money($loan_summary['total_outstanding']); ?></h3>
-                    <small class="text-muted">Due 30d: <?= q4i_restaurant_money($loan_summary['next_30d_repayment_due']); ?></small>
+                    <h3 class="tw-my-1 tw-font-bold text-warning"><?= q4i_restaurant_money($loan_summary['total_outstanding'] ?? 0); ?></h3>
+                    <small class="text-muted">Due 30d: <?= q4i_restaurant_money($loan_summary['next_30d_repayment_due'] ?? 0); ?></small>
                 </div></div>
             </div>
 
@@ -184,7 +184,7 @@
                     <div class="panel-body">
                         <div class="tw-flex tw-justify-between tw-items-center tw-mb-3">
                             <h4 class="tw-my-0 tw-font-bold" style="color:#0B3A75;">
-                                <i class="fa fa-file-invoice text-success tw-mr-1"></i>NRS E-Invoicing Compliance (<?= html_escape($nrs_summary['date']); ?>)
+                                <i class="fa fa-file-invoice text-success tw-mr-1"></i>NRS E-Invoicing Compliance (<?= html_escape($nrs_summary['date'] ?? $nrs_date); ?>)
                             </h4>
                             <form method="get" class="form-inline">
                                 <input type="date" name="nrs_date" class="form-control input-sm" value="<?= html_escape($nrs_date); ?>" onchange="this.form.submit()">
@@ -198,7 +198,7 @@
                                 <?php if (empty($nrs_summary['b2c_summaries'])) : ?>
                                     <tr><td colspan="4" class="text-center text-muted">No B2C retail orders on this date.</td></tr>
                                 <?php else : ?>
-                                    <?php foreach ($nrs_summary['b2c_summaries'] as $b2c) : ?>
+                                    <?php foreach (($nrs_summary['b2c_summaries'] ?? []) as $b2c) : ?>
                                         <tr>
                                             <td><code><?= html_escape($b2c['fiscal_batch_ref']); ?></code></td>
                                             <td><?= (int) $b2c['ticket_count']; ?></td>
@@ -217,7 +217,7 @@
                                 <?php if (empty($nrs_summary['b2b_invoices'])) : ?>
                                     <tr><td colspan="4" class="text-center text-muted">No qualifying B2B orders on this date.</td></tr>
                                 <?php else : ?>
-                                    <?php foreach ($nrs_summary['b2b_invoices'] as $b2b) : ?>
+                                    <?php foreach (($nrs_summary['b2b_invoices'] ?? []) as $b2b) : ?>
                                         <tr>
                                             <td><strong><?= html_escape($b2b['order_number']); ?></strong><br><small><?= html_escape($b2b['customer_name']); ?></small></td>
                                             <td class="text-right"><?= q4i_restaurant_money($b2b['total']); ?></td>

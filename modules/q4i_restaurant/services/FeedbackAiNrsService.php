@@ -233,12 +233,22 @@ class FeedbackAiNrsService
     {
         $walletFile = FCPATH . 'modules/q4i_accounting/services/AiWalletService.php';
         $p          = db_prefix();
-        if (!file_exists($walletFile) || !$this->db->table_exists($p . 'q4i_ai_wallets')) {
+        if (!file_exists($walletFile)
+            || !$this->db->table_exists($p . 'q4i_ai_wallets')
+            || !$this->db->table_exists($p . 'q4i_ai_txns')) {
             return null;
         }
-        require_once $walletFile;
-        $svc = new AiWalletService($this->CI);
-        return $svc->getWallet();
+        try {
+            require_once $walletFile;
+            $ciRef = function_exists('get_instance') ? get_instance() : $this->CI;
+            $svc   = new AiWalletService($ciRef);
+            return $svc->getWallet();
+        } catch (\Throwable $e) {
+            if (function_exists('log_message')) {
+                log_message('error', 'q4i_restaurant getAiWalletSnapshot: ' . $e->getMessage());
+            }
+            return null;
+        }
     }
 
     /**

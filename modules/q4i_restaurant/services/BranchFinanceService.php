@@ -162,52 +162,65 @@ class BranchFinanceService
     {
         $ledgerFile = FCPATH . 'modules/q4i_accounting/services/LedgerService.php';
         $p          = db_prefix();
-        if (!file_exists($ledgerFile) || !$this->db->table_exists($p . 'q4i_acc_clients')) {
+        if (!file_exists($ledgerFile)
+            || !$this->db->table_exists($p . 'q4i_acc_clients')
+            || !$this->db->table_exists($p . 'q4i_acc_accounts')
+            || !$this->db->table_exists($p . 'q4i_acc_audit_log')
+            || !$this->db->table_exists($p . 'q4i_acc_journals')
+            || !$this->db->table_exists($p . 'q4i_acc_jlines')
+            || !$this->db->field_exists('entity_code', $p . 'q4i_acc_clients')) {
             return 0;
         }
-        require_once $ledgerFile;
+        try {
+            require_once $ledgerFile;
 
-        $existing = $this->db->where('entity_code', 'REST_GROUP')->get($p . 'q4i_acc_clients')->row();
-        if (!$existing) {
-            $existing = $this->db->order_by('id', 'ASC')->get($p . 'q4i_acc_clients')->row();
-        }
-        $ledger = new LedgerService($this->db);
+            $existing = $this->db->where('entity_code', 'REST_GROUP')->get($p . 'q4i_acc_clients')->row();
+            if (!$existing) {
+                $existing = $this->db->order_by('id', 'ASC')->get($p . 'q4i_acc_clients')->row();
+            }
+            $ledger = new LedgerService($this->db);
 
-        if ($existing) {
-            $accId = (int) $existing->id;
-            $ledger->seedClientCoa($accId, 'hospitality_food');
-            $ledger->saveAccount($accId, [
-                'code'         => '6060',
-                'name'         => 'Loan Interest & Finance Charges',
-                'account_type' => 'expense',
-                'sub_type'     => 'finance_cost',
+            if ($existing) {
+                $accId = (int) $existing->id;
+                $ledger->seedClientCoa($accId, 'hospitality_food');
+                $ledger->saveAccount($accId, [
+                    'code'         => '6060',
+                    'name'         => 'Loan Interest & Finance Charges',
+                    'account_type' => 'expense',
+                    'sub_type'     => 'finance_cost',
+                ]);
+                return $accId;
+            }
+
+            $companyName = function_exists('get_option') ? (get_option('companyname') ?: 'Restaurant Group Operations') : 'Restaurant Group Operations';
+            $this->db->insert($p . 'q4i_acc_clients', [
+                'entity_code'          => 'REST_GROUP',
+                'portal_token'         => bin2hex(random_bytes(16)),
+                'clientid'             => 0,
+                'entity_name'          => $companyName . ' (Hospitality)',
+                'tax_office'           => 'NRS / State IRS',
+                'turnover_tier'        => 'medium',
+                'fiscal_year_end'      => '12-31',
+                'monthly_retainer_fee' => 0.00,
+                'created_at'           => date('Y-m-d H:i:s'),
             ]);
+            $accId = (int) $this->db->insert_id();
+            if ($accId > 0) {
+                $ledger->seedClientCoa($accId, 'hospitality_food');
+                $ledger->saveAccount($accId, [
+                    'code'         => '6060',
+                    'name'         => 'Loan Interest & Finance Charges',
+                    'account_type' => 'expense',
+                    'sub_type'     => 'finance_cost',
+                ]);
+            }
             return $accId;
+        } catch (\Throwable $e) {
+            if (function_exists('log_message')) {
+                log_message('error', 'q4i_restaurant ensureHospitalityLedgerClient: ' . $e->getMessage());
+            }
+            return 0;
         }
-
-        $companyName = function_exists('get_option') ? (get_option('companyname') ?: 'Restaurant Group Operations') : 'Restaurant Group Operations';
-        $this->db->insert($p . 'q4i_acc_clients', [
-            'entity_code'          => 'REST_GROUP',
-            'portal_token'         => bin2hex(random_bytes(16)),
-            'clientid'             => 0,
-            'entity_name'          => $companyName . ' (Hospitality)',
-            'tax_office'           => 'NRS / State IRS',
-            'turnover_tier'        => 'medium',
-            'fiscal_year_end'      => '12-31',
-            'monthly_retainer_fee' => 0.00,
-            'created_at'           => date('Y-m-d H:i:s'),
-        ]);
-        $accId = (int) $this->db->insert_id();
-        if ($accId > 0) {
-            $ledger->seedClientCoa($accId, 'hospitality_food');
-            $ledger->saveAccount($accId, [
-                'code'         => '6060',
-                'name'         => 'Loan Interest & Finance Charges',
-                'account_type' => 'expense',
-                'sub_type'     => 'finance_cost',
-            ]);
-        }
-        return $accId;
     }
 
     protected function provisionPerfexWarehouse($code, $name)
@@ -323,11 +336,18 @@ class BranchFinanceService
 
         $glSummary  = null;
         $ledgerFile = FCPATH . 'modules/q4i_accounting/services/LedgerService.php';
-        $accId      = (int) ($branch->acc_client_id ?: $this->ensureHospitalityLedgerClient());
-        if ($accId > 0 && file_exists($ledgerFile) && $this->db->table_exists($p . 'q4i_acc_journals')) {
-            require_once $ledgerFile;
-            $ledger    = new LedgerService($this->db);
-            $glSummary = $ledger->getFinancialSummary($accId, $dateFrom, $dateTo, $branch->branch_code);
+        try {
+            $accId = (int) ($branch->acc_client_id ?: $this->ensureHospitalityLedgerClient());
+            if ($accId > 0 && file_exists($ledgerFile) && $this->db->table_exists($p . 'q4i_acc_journals')) {
+                require_once $ledgerFile;
+                $ledger    = new LedgerService($this->db);
+                $glSummary = $ledger->getFinancialSummary($accId, $dateFrom, $dateTo, $branch->branch_code);
+            }
+        } catch (\Throwable $e) {
+            if (function_exists('log_message')) {
+                log_message('error', 'q4i_restaurant computeBranchPnl GL: ' . $e->getMessage());
+            }
+            $glSummary = null;
         }
 
         return [
