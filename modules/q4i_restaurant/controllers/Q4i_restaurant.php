@@ -2,16 +2,29 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 
+defined('Q4I_RESTAURANT_MODULE_NAME') or define('Q4I_RESTAURANT_MODULE_NAME', 'q4i_restaurant');
+
 class Q4i_restaurant extends AdminController
 {
     public function __construct()
     {
         parent::__construct();
-        if (staff_cant('view', Q4I_RESTAURANT_MODULE_NAME)) {
+        if (!is_admin() && staff_cant('view', Q4I_RESTAURANT_MODULE_NAME)) {
             access_denied(Q4I_RESTAURANT_MODULE_NAME);
+        }
+        if (_l('q4i_restaurant') === 'q4i_restaurant' && isset($this->lang)) {
+            $langFile = dirname(__DIR__) . '/language/english/q4i_restaurant_lang.php';
+            if (is_file($langFile)) {
+                $lang = [];
+                include $langFile;
+                if (!empty($lang) && is_array($lang)) {
+                    $this->lang->language = array_merge($this->lang->language, $lang);
+                }
+            }
         }
         $this->load->helper('q4i_restaurant/q4i_restaurant');
         $this->load->model('q4i_restaurant/q4i_restaurant_model', 'rest_model');
+        q4i_restaurant_ensure_schema($this);
     }
 
     public function index()

@@ -2,6 +2,7 @@
 
 defined('BASEPATH') or exit('No direct script access allowed');
 
+defined('Q4I_RESTAURANT_MODULE_NAME') or define('Q4I_RESTAURANT_MODULE_NAME', 'q4i_restaurant');
 define('Q4I_RESTAURANT_DB_VERSION', '2.0.0');
 
 /**
@@ -600,15 +601,24 @@ function q4i_restaurant_ensure_schema($CI = null)
     if ($checked) {
         return;
     }
-    $checked = true;
-    if (!$CI) {
+    if ((!$CI || (class_exists('CI_Model', false) && $CI instanceof CI_Model)) && function_exists('get_instance')) {
         $CI = &get_instance();
     }
-    if (!isset($CI->db)) {
+    $db = null;
+    if ($CI && is_object($CI)) {
+        if (isset($CI->db) && is_object($CI->db)) {
+            $db = $CI->db;
+        } elseif (method_exists($CI, '__get')) {
+            $db = $CI->db;
+        }
+    }
+    if (!$db) {
         return;
     }
+    $checked = true;
     if (get_option('q4i_restaurant_db_version') !== Q4I_RESTAURANT_DB_VERSION
-        || !$CI->db->table_exists(db_prefix() . 'q4i_rest_branches')) {
+        || !$db->table_exists(db_prefix() . 'q4i_rest_branches')
+        || !$db->table_exists(db_prefix() . 'q4i_rest_categories')) {
         q4i_restaurant_install_schema($CI);
         q4i_restaurant_seed_defaults($CI);
     }

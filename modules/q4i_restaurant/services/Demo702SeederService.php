@@ -22,8 +22,22 @@ class Demo702SeederService
 
     public function __construct($CI = null)
     {
-        $this->CI = $CI ?: get_instance();
-        $this->db = isset($this->CI->db) ? $this->CI->db : null;
+        if ((!$CI || (class_exists('CI_Model', false) && $CI instanceof CI_Model)) && function_exists('get_instance')) {
+            $this->CI = get_instance();
+        } else {
+            $this->CI = $CI;
+        }
+        if ($this->CI && is_object($this->CI)) {
+            if (isset($this->CI->db) && is_object($this->CI->db)) {
+                $this->db = $this->CI->db;
+            } elseif (method_exists($this->CI, '__get')) {
+                $this->db = $this->CI->db;
+            } else {
+                $this->db = null;
+            }
+        } else {
+            $this->db = null;
+        }
     }
 
     /**
